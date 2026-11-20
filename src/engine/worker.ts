@@ -11,13 +11,13 @@ let current = 0;
 let active: Promise<unknown> = Promise.resolve();
 
 export type EngineRequest =
-  | { type: "init"; modelUrl: string; preferGpu: boolean }
+  | { type: "init"; modelUrl: string; ortBase: string; preferGpu: boolean }
   | { type: "search"; id: number; game: Game; opts: Partial<SearchOptions> }
   | { type: "eval"; id: number; game: Game }
   | { type: "stop" };
 
 export type EngineResponse =
-  | { type: "ready"; backend: string }
+  | { type: "ready"; backend: string; threads: number }
   | { type: "error"; message: string }
   | { type: "progress"; id: number; info: SearchInfo }
   | { type: "result"; id: number; info: SearchInfo }
@@ -33,9 +33,9 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
   const m = e.data;
   try {
     if (m.type === "init") {
-      net = await Net.load(m.modelUrl, m.preferGpu);
+      net = await Net.load(m.modelUrl, m.preferGpu, m.ortBase);
       await net.evaluate([[0x10000000, 0x8, 0x8000000, 0x10]]); // warm-up
-      post({ type: "ready", backend: net.backend });
+      post({ type: "ready", backend: net.backend, threads: net.threads });
     } else if (m.type === "stop") {
       stopped = current;
     } else if (m.type === "eval") {

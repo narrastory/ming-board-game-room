@@ -26,19 +26,24 @@ function setBits(out: Float32Array, offset: number, l: number, h: number, order:
 export class Net {
   private session: ort.InferenceSession;
   backend: string;
+  threads = 1;
   private constructor(session: ort.InferenceSession, backend: string) { this.session = session; this.backend = backend; }
   calls = 0;
   rows = 0;
 
-  static async load(url: string, preferGpu: boolean): Promise<Net> {
+  static async load(url: string, preferGpu: boolean, base: string): Promise<Net> {
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    // ORT glue + wasm are served as static files so its pthread workers can be spawned from them.
+    ort.env.wasm.wasmPaths = { mjs: base + "ort-wasm-simd-threaded.mjs", wasm: base + "ort-wasm-simd-threaded.wasm" };
     const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
     const tries: string[][] = preferGpu && "gpu" in navigator ? [["webgpu"], ["wasm"]] : [["wasm"]];
     let last: unknown;
     for (const providers of tries) {
       try {
         const s = await ort.InferenceSession.create(bytes, { executionProviders: providers, graphOptimizationLevel: "all" });
-        return new Net(s, providers[0]);
+        const net = new Net(s, providers[0]);
+        net.threads = ort.env.wasm.numThreads as number;
+        return net;
       } catch (e) { last = e; }
     }
     throw last;

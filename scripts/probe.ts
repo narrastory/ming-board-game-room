@@ -1,0 +1,11 @@
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+const page = await browser.newPage();
+page.on("console", (m) => console.log("console:", m.type(), m.text().slice(0, 400)));
+page.on("pageerror", (e) => console.log("pageerror:", e.message));
+page.on("requestfailed", (r) => console.log("reqfail:", r.url()));
+page.on("response", (r) => { if (r.status() >= 400) console.log("http", r.status(), r.url()); });
+await page.goto("http://localhost:4173/");
+await page.waitForTimeout(20000);
+console.log(await page.locator(".engine-state").innerText(), await page.evaluate(() => crossOriginIsolated));
+await browser.close();

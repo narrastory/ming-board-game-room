@@ -6,5 +6,7 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   worker: { format: 'es' },
+  // Use ORT's build that loads its wasm from env.wasmPaths (served from public/ort) instead of bundling a copy.
+  resolve: { conditions: ['onnxruntime-web-use-extern-wasm'] },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
 })

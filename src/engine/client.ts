@@ -17,7 +17,7 @@ export class Engine {
     this.ready = new Promise((res, rej) => { readyResolve = res; readyReject = rej; });
     this.worker.onmessage = (e: MessageEvent<EngineResponse>) => {
       const m = e.data;
-      if (m.type === "ready") readyResolve(m.backend);
+      if (m.type === "ready") readyResolve(m.backend === "wasm" ? `WASM ×${m.threads}` : m.backend.toUpperCase());
       else if (m.type === "error") {
         console.error(m.message);
         readyReject(new Error(m.message));
@@ -34,7 +34,7 @@ export class Engine {
         p?.resolve({ value: m.value, score: m.score } as never);
       }
     };
-    this.post({ type: "init", modelUrl, preferGpu: false });
+    this.post({ type: "init", modelUrl, ortBase: new URL("../ort/", modelUrl).href, preferGpu: false });
   }
 
   private post(m: EngineRequest) { this.worker.postMessage(m); }

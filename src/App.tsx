@@ -243,7 +243,7 @@ export default function App() {
         </nav>
         <div className="engine-state">
           {engineError ? <span className="err" title={engineError}>引擎加载失败</span>
-            : backend ? <span className="ok">引擎就绪 · {backend.toUpperCase()}</span> : <span>引擎加载中…</span>}
+            : backend ? <span className="ok">引擎就绪 · {backend}</span> : <span>引擎加载中…</span>}
         </div>
       </header>
 
