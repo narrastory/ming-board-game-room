@@ -13,8 +13,8 @@ const LEVELS: Level[] = [
   { name: "新手", desc: "直觉落子，带随机性", opts: { sims: 1, exactRoot: 0 }, temperature: 1 },
   { name: "入门", desc: "网络直觉最优手", opts: { sims: 1, exactRoot: 8 }, temperature: 0 },
   { name: "中级", desc: "64 次搜索", opts: { sims: 64, timeMs: 2000, exactRoot: 12, exactLeaf: 6 }, temperature: 0 },
-  { name: "高级", desc: "400 次搜索，14 空精确", opts: { sims: 400, timeMs: 4000, exactRoot: 14 }, temperature: 0 },
-  { name: "大师", desc: "最长 8 秒搜索，18 空精确", opts: { sims: 4000, timeMs: 8000, exactRoot: 18, exactRootMs: 8000, exactLeaf: 9 }, temperature: 0 },
+  { name: "高级", desc: "800 次搜索，16 空精确", opts: { sims: 800, timeMs: 4000, exactRoot: 16, exactRootMs: 2500 }, temperature: 0 },
+  { name: "大师", desc: "最长 6 秒搜索，18 空精确", opts: { sims: 20000, timeMs: 6000, exactRoot: 18, exactRootMs: 5000, exactLeaf: 9 }, temperature: 0 },
 ];
 
 const LIVE: SearchParams = { sims: 1e9, timeMs: 1e9, exactRoot: 16, exactRootMs: 6000, exactLeaf: 8, batch: 8 };

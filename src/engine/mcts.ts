@@ -133,7 +133,7 @@ export class MCTS {
 
   async run(opt: SearchOptions): Promise<SearchInfo> {
     const root = this.root;
-    const t0 = performance.now();
+    let t0 = performance.now();
     const e = emptiesOf(root.pl, root.ph, root.ol, root.oh);
     if (!root.expanded && !root.terminal) {
       if (this.prepare(root)) return this.info(true);
@@ -142,13 +142,14 @@ export class MCTS {
     // Exact root when the endgame is small enough.
     if (e <= opt.exactRoot && root.moves[0] !== PASS) {
       try {
-        const vals = e <= Math.min(opt.exactRoot, 12)
+        const vals = e <= Math.min(opt.exactRoot, 14)
           ? solveMoves(root.pl, root.ph, root.ol, root.oh, opt.exactRootMs) : null;
         if (vals) return this.exactInfo(vals);
         const b = solveBest(root.pl, root.ph, root.ol, root.oh, opt.exactRootMs);
         return this.exactInfo(new Map([[b.move, b.score]]), b.move);
       } catch (err) {
         if (!(err instanceof Timeout)) throw err;
+        t0 = performance.now(); // the solve gave up: give the tree search its full budget
       }
     }
     let sims = 0, lastReport = t0, lastYield = t0;
