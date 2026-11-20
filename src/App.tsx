@@ -110,7 +110,9 @@ export default function App() {
     setThinking(true);
     const lv = LEVELS[level];
     const started = performance.now();
-    const { promise } = engine.search(game, { batch: 8, ...lv.opts });
+    // Long searches use big batches so they can run on the GPU when available.
+    const big = engine.gpu && (lv.opts.sims ?? 0) >= 2000;
+    const { promise } = engine.search(game, { batch: big ? 64 : 8, ...lv.opts });
     promise.then((info) => {
       if (cancelled) return;
       let mv = info.best;
@@ -134,7 +136,7 @@ export default function App() {
     if (mode !== "analysis" || !backend || !engine || review || terminal) return;
     let cancelled = false;
     const at = index;
-    const { promise } = engine.search(game, LIVE, (info) => {
+    const { promise } = engine.search(game, { ...LIVE, batch: engine.gpu ? 64 : 8 }, (info) => {
       if (!cancelled) setLive(info);
     });
     promise.then((info) => {
@@ -167,7 +169,7 @@ export default function App() {
     for (let i = 0; i < total; i++) {
       if (reviewCancel.current) break;
       if (!isTerminal(positions[i])) {
-        const info = await engine.search(positions[i], REVIEW).promise;
+        const info = await engine.search(positions[i], { ...REVIEW, batch: engine.gpu ? 32 : 8 }).promise;
         out[i] = info;
         setAnalyses((a) => ({ ...a, [i]: a[i] && a[i].sims > info.sims ? a[i] : info }));
       }

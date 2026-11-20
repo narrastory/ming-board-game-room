@@ -10,6 +10,7 @@ export class Engine {
   private nextId = 1;
   private pending = new Map<number, { resolve: (v: never) => void; reject: (e: Error) => void; progress?: (i: SearchInfo) => void }>();
   ready: Promise<string>;
+  gpu = false;
 
   constructor(modelUrl: string) {
     this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
@@ -17,7 +18,7 @@ export class Engine {
     this.ready = new Promise((res, rej) => { readyResolve = res; readyReject = rej; });
     this.worker.onmessage = (e: MessageEvent<EngineResponse>) => {
       const m = e.data;
-      if (m.type === "ready") readyResolve(m.backend === "wasm" ? `WASM ×${m.threads}` : m.backend.toUpperCase());
+      if (m.type === "ready") { this.gpu = m.gpu; readyResolve(m.gpu ? `WebGPU + WASM ×${m.threads}` : `WASM ×${m.threads}`); }
       else if (m.type === "error") {
         console.error(m.message);
         readyReject(new Error(m.message));
@@ -34,7 +35,7 @@ export class Engine {
         p?.resolve({ value: m.value, score: m.score } as never);
       }
     };
-    this.post({ type: "init", modelUrl, ortBase: new URL("../ort/", modelUrl).href, preferGpu: false });
+    this.post({ type: "init", modelUrl, ortBase: new URL("../ort/", modelUrl).href, preferGpu: true });
   }
 
   private post(m: EngineRequest) { this.worker.postMessage(m); }

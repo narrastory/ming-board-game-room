@@ -1,8 +1,9 @@
 import { chromium } from "playwright-core";
 const url = process.argv[2] ?? "http://localhost:4173/";
-const browser = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+const browser = await chromium.launch({ headless: process.argv[3] !== "headed", args: ["--enable-unsafe-webgpu"], executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
 const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
 page.on("console", (m) => { console.log("console:", m.type(), m.text().slice(0, 300)); });
+page.on("console", (m) => { if (m.type() === "warning") console.log("warn:", m.text().slice(0, 400)); });
 page.on("pageerror", (e) => console.log("pageerror:", e.message));
 await page.goto(url);
 await page.getByText("引擎就绪").waitFor({ timeout: 60000 });

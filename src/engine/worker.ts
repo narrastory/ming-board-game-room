@@ -17,7 +17,7 @@ export type EngineRequest =
   | { type: "stop" };
 
 export type EngineResponse =
-  | { type: "ready"; backend: string; threads: number }
+  | { type: "ready"; gpu: boolean; threads: number }
   | { type: "error"; message: string }
   | { type: "progress"; id: number; info: SearchInfo }
   | { type: "result"; id: number; info: SearchInfo }
@@ -35,7 +35,7 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
     if (m.type === "init") {
       net = await Net.load(m.modelUrl, m.preferGpu, m.ortBase);
       await net.evaluate([[0x10000000, 0x8, 0x8000000, 0x10]]); // warm-up
-      post({ type: "ready", backend: net.backend, threads: net.threads });
+      post({ type: "ready", gpu: net.hasGpu, threads: net.threads });
     } else if (m.type === "stop") {
       stopped = current;
     } else if (m.type === "eval") {
