@@ -1,0 +1,12 @@
+import { initialGame, play, relative } from "../src/engine/board.ts";
+import { MCTS, type Pos4 } from "../src/engine/mcts.ts";
+const ev = async (ps: Pos4[]) => ps.map(() => ({ policy: new Float32Array(64).fill(1 / 64), value: Math.random() * 0.2 - 0.1, score: 0 }));
+const g0 = initialGame(); const p0 = relative(g0);
+const t = new MCTS([p0.pl, p0.ph, p0.ol, p0.oh], ev);
+const opts = { sims: 2000, timeMs: 1e9, batch: 8, cpuct: 1.6, exactLeaf: 8, exactRoot: 14, exactRootMs: 1000 };
+let t0 = performance.now(); let info = await t.run(opts);
+console.log("first", info.sims, info.best, (performance.now() - t0).toFixed(0), "ms");
+const g1 = play(g0, 19).game; const p1 = relative(g1);
+t.reroot([p1.pl, p1.ph, p1.ol, p1.oh]);
+t0 = performance.now(); info = await t.run({ ...opts, sims: 400, timeMs: 4000 });
+console.log("reuse", info.sims, info.best, (performance.now() - t0).toFixed(0), "ms", info.moves.map(m => m.visits));
