@@ -1,7 +1,6 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, Navigate, RouterProvider } from 'react-router';
-import { useTranslation } from 'react-i18next';
 import './styles/globals.css';
 import './styles/game.css';
 import './styles/loader.css';
@@ -9,16 +8,13 @@ import './styles/settings.css';
 import { ensureServiceWorker } from './engine/serviceWorker';
 import { unlockAudio } from './audio/sound';
 import './i18n';
-import { AppShell, PageHeader } from './components/layout/AppShell';
+import { AppShell } from './components/layout/AppShell';
 import Home from './pages/Home';
 import PvP from './pages/PvP';
 import PlayAI from './pages/PlayAI';
 import Analysis from './pages/Analysis';
 
-function ModePage({ mode }: { mode: string }) {
-  const { t } = useTranslation();
-  return <div className="page"><PageHeader>{t('home.' + mode)}</PageHeader></div>;
-}
+const Learn = lazy(() => import('./pages/Learn'));
 
 const router = createHashRouter([{
   element: <AppShell />,
@@ -27,7 +23,7 @@ const router = createHashRouter([{
     { path: 'pvp', element: <PvP /> },
     { path: 'ai', element: <PlayAI /> },
     { path: 'analysis', element: <Analysis /> },
-    { path: 'learn', element: <ModePage mode="learn" /> },
+    { path: 'learn', element: <Suspense fallback={null}><Learn /></Suspense> },
     { path: '*', element: <Navigate to="/" replace /> },
   ],
 }]);
