@@ -1,4 +1,12 @@
-.ai-settings { display: grid; gap: 18px; }
+.ai-settings { display: grid; gap: 18px; border-radius: 12px 12px 0 0; border-bottom: 0; }
+.ai-sidebar { gap: 0; }
+.ai-actions { border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px; background: var(--surface); padding: 2px 16px 16px; }
+.retry-toast { pointer-events: auto; display: grid; justify-items: center; gap: 8px; }
+@media (width < 900px) {
+  .ai-sidebar { gap: 12px; }
+  .ai-settings { border: 1px solid var(--border); border-radius: 12px; }
+  .ai-actions { grid-row: 1; border: 0; border-radius: 0; padding: 0; background: none; }
+}
 .ai-settings h2 { margin: 0; }
 .ai-settings fieldset { min-width: 0; }
 .ai-settings legend, .time-setting > div:first-child { font-weight: 600; margin-bottom: 7px; }

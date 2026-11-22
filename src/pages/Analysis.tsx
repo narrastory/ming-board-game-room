@@ -1,7 +1,7 @@
 import { Tabs } from 'radix-ui';
 import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CandidateList, EngineStatus, MoveRecord, WinBar, toBlackTrend } from '../components/AnalysisPanels';
+import { CandidateList, EngineStatus, MoveRecord, WinBar } from '../components/AnalysisPanels';
 import { GameBoard } from '../components/board/GameBoard';
 import type { BoardMark } from '../components/board/Board';
 import { MoveNavigator } from '../components/board/MoveNavigator';
@@ -9,7 +9,7 @@ import { EngineLoader } from '../components/EngineLoader';
 import { GameOverDialog } from '../components/GameOverDialog';
 import { PageHeader } from '../components/layout/AppShell';
 import { useEngine } from '../engine/loader';
-import { candidateLabel, previewLine, rankedMoves } from '../game/analysis';
+import { candidateLabel, previewLine, rankedMoves, showBoardMark, toBlackTrend } from '../game/analysis';
 import { beginGame, navigate, type Frame } from '../game/state';
 import { useGame } from '../game/useGame';
 import { usePositionAnalysis } from '../game/usePositionAnalysis';
@@ -57,7 +57,7 @@ export default function Analysis() {
 
   const candidates = rankedMoves(info);
   const best = candidates.find(candidate => candidate.sq === info?.best);
-  const marks = new Map<number, BoardMark>(candidates.map(candidate => [candidate.sq, {
+  const marks = new Map<number, BoardMark>(candidates.filter(candidate => showBoardMark(candidate, info)).map(candidate => [candidate.sq, {
     value: candidateLabel(candidate),
     exact: candidate.exact !== undefined,
     best: candidate.sq === info?.best,
@@ -77,7 +77,7 @@ export default function Analysis() {
   const shortlist = (
     <>
       <CandidateList moves={candidates} best={info?.best} onHover={hoverSquare} />
-      {engine && <EngineStatus engine={engine} analysis={analysis} terminal={frame.terminal} />}
+      {engine && <EngineStatus engine={engine} analysis={analysis} terminal={frame.terminal} retryEngine={load.retry} />}
     </>
   );
   const record = <MoveRecord state={state} navigate={browse} replace={replace} reset={restart} />;

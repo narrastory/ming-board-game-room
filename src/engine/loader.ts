@@ -1,9 +1,10 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Engine } from './client';
 import { ensureServiceWorker } from './serviceWorker';
 
 type State =
-  | { phase: 'waiting' | 'starting' }
+  | { phase: 'waiting' | 'preparing' | 'starting' }
   | { phase: 'downloading'; loaded: number; total: number }
   | { phase: 'ready'; engine: Engine }
   | { phase: 'failed'; error: string; file?: string };
@@ -53,7 +54,7 @@ async function download(file: string, signal: AbortSignal, advance: (bytes: numb
 
 async function start() {
   if (state.phase !== 'waiting' && state.phase !== 'failed') return;
-  publish({ phase: 'starting' });
+  publish({ phase: 'preparing' });
   let engine: Engine | undefined;
   try {
     await ensureServiceWorker();
@@ -89,8 +90,21 @@ async function start() {
   }
 }
 
+export function useBackendLabel(engine: Engine) {
+  const { t } = useTranslation();
+  return t(engine.gpu ? 'backend.gpu' : engine.threads === 1 ? 'backend.single' : 'backend.cpu', { n: engine.threads });
+}
+
+function retry() {
+  if (state.phase === 'ready') {
+    state.engine.dispose();
+    publish({ phase: 'waiting' });
+  }
+  return start();
+}
+
 export function useEngine() {
   const snapshot = useSyncExternalStore(subscribe, () => state);
   useEffect(() => { if (state.phase === 'waiting') void start(); }, []);
-  return { state: snapshot, retry: start };
+  return { state: snapshot, retry };
 }

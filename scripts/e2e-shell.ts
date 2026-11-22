@@ -5,6 +5,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ locale: 'en-US', viewport: { width: 1280, height: 720 } })
   await page.goto(process.argv[2] ?? 'http://localhost:4173/')
+  await page.waitForFunction(() => crossOriginIsolated)
   await page.getByRole('heading', { name: 'Reversi Online', exact: true }).waitFor({ timeout: 5000 })
   for (const [label, path] of [
     ['Play vs AI', 'ai'], ['Analysis', 'analysis'], ['Two Players', 'pvp'], ['Rules & About', 'learn'],

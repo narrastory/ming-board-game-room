@@ -61,6 +61,7 @@ export interface SearchOptions {
   exactRoot: number;
   exactRootMs: number;
   exactAll?: boolean; // solve the outcome of each root move
+  solveRoot?: (pos: Pos4, all: boolean, timeMs: number) => Promise<Map<number, number>>;
   onProgress?: (info: SearchInfo) => void;
   shouldStop?: () => boolean;
 }
@@ -146,9 +147,14 @@ export class MCTS {
     const exactMs = Math.min(opt.exactRootMs, remaining() - reserve);
     if (e <= opt.exactRoot && root.moves[0] !== PASS && exactMs > 0 && !opt.shouldStop?.()) {
       try {
-        if (opt.exactAll || e <= 14) {
-          const vals = solveMoves(root.pl, root.ph, root.ol, root.oh, exactMs, opt.shouldStop);
-          const variationDeadline = Math.min(t0 + exactMs, performance.now() + (opt.exactAll ? 300 : 0));
+        const all = opt.exactAll || e <= 14;
+        if (opt.solveRoot || all) {
+          const pos: Pos4 = [root.pl, root.ph, root.ol, root.oh];
+          const vals = opt.solveRoot
+            ? await opt.solveRoot(pos, all, exactMs)
+            : solveMoves(...pos, exactMs, opt.shouldStop);
+          const variationBudget = opt.exactAll ? (opt.solveRoot ? 25 : 300) : 0;
+          const variationDeadline = Math.min(t0 + exactMs, performance.now() + variationBudget);
           return this.exactInfo(vals, t0, variationDeadline, opt.shouldStop);
         }
         const best = solveBest(root.pl, root.ph, root.ol, root.oh, exactMs, opt.shouldStop);
@@ -195,7 +201,13 @@ export class MCTS {
         leaves.push({ path, leaf: n });
       }
       if (leaves.length) {
-        const evals = await this.evaluate(leaves.map(({ leaf }) => [leaf.pl, leaf.ph, leaf.ol, leaf.oh]));
+        let evals: Evaluation[];
+        try {
+          evals = await this.evaluate(leaves.map(({ leaf }) => [leaf.pl, leaf.ph, leaf.ol, leaf.oh]));
+        } catch (error) {
+          for (const { path } of leaves) for (const node of path) node.virtual--;
+          throw error;
+        }
         leaves.forEach(({ path, leaf }, j) => {
           const ev = evals[j];
           if (leaf.moves[0] === PASS) leaf.priors = [1];

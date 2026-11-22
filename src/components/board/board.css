@@ -85,3 +85,14 @@
   .stone.placed, .stone.flip { animation: none; }
   .before-flip { display: none; }
 }
+@media (width < 375px) {
+  .game-board .board-wrap { --frame: 4px; }
+  .game-board .board-grid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--board-frame);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+}

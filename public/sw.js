@@ -5,6 +5,8 @@ const prefix = 'reversi:' + scope + ':';
 const engineCache = prefix + 'engine-' + build?.engine.version;
 const appCache = prefix + 'app-' + build?.appVersion;
 const pendingWrites = new Map();
+// These same-origin files are static. Preload and module requests can carry different Origin headers.
+const staticMatch = { ignoreVary: true };
 
 self.addEventListener('install', event => {
   if (!build) return;
@@ -12,8 +14,9 @@ self.addEventListener('install', event => {
     try {
       const cache = await caches.open(appCache);
       await cache.addAll(build.appFiles.map(path => new Request(new URL(path, scope), { cache: 'reload' })));
-    } catch {
-      // Isolation can still work when caching is unavailable.
+    } catch (error) {
+      // Keep the active offline bundle if an update is only partially deployed.
+      if (self.registration.active) throw error;
     }
     await self.skipWaiting();
   })());
@@ -25,9 +28,10 @@ self.addEventListener('activate', event => {
       const names = await caches.keys();
       await Promise.all(names.filter(name => name.startsWith(prefix) && name !== engineCache && name !== appCache)
         .map(name => caches.delete(name)));
-    } finally {
-      await self.clients.claim();
+    } catch {
+      // The worker still supplies isolation in profiles where Cache Storage is restricted.
     }
+    await self.clients.claim();
   })());
 });
 
@@ -48,7 +52,7 @@ async function engineResponse(event) {
   const request = event.request;
   const cache = await openCache(engineCache);
   await pendingWrites.get(request.url);
-  const existing = await cache?.match(request);
+  const existing = await cache?.match(request, staticMatch);
   if (existing) return existing;
 
   const response = await fetch(request, { cache: 'reload' });
@@ -62,17 +66,17 @@ async function engineResponse(event) {
 
 async function appResponse(event, path) {
   const request = event.request;
+  if (path === 'engine-manifest.json') return Response.json(build.engine);
   const cache = await openCache(appCache);
   try {
     const response = await fetch(request);
-    if (cache && response.ok && path !== 'engine-manifest.json') {
+    if (cache && response.ok) {
       event.waitUntil(cache.put(request, response.clone()).catch(() => undefined));
     }
     return response;
   } catch (error) {
-    if (path === 'engine-manifest.json') return Response.json(build.engine);
-    const existing = await cache?.match(request)
-      ?? (request.mode === 'navigate' ? await cache?.match(new URL('index.html', scope)) : undefined);
+    const existing = await cache?.match(request, staticMatch)
+      ?? (request.mode === 'navigate' ? await cache?.match(new URL('index.html', scope), staticMatch) : undefined);
     if (existing) return existing;
     throw error;
   }

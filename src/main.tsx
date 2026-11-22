@@ -14,6 +14,7 @@ import PvP from './pages/PvP';
 import PlayAI from './pages/PlayAI';
 import Analysis from './pages/Analysis';
 
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
 const Learn = lazy(() => import('./pages/Learn'));
 
 const router = createHashRouter([{
@@ -30,6 +31,7 @@ const router = createHashRouter([{
 
 void ensureServiceWorker();
 window.addEventListener('pointerdown', unlockAudio, { capture: true });
+window.addEventListener('click', unlockAudio, { capture: true });
 window.addEventListener('keydown', unlockAudio, { capture: true });
 
 createRoot(document.getElementById('root')!).render(

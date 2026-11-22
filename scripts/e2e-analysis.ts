@@ -96,6 +96,10 @@ try {
   await page.getByRole('tab', { name: 'Candidates' }).click();
   await state.getByText('Done').waitFor({ timeout: 120000 });
   assert.match(await page.locator('.engine-metrics').innerText(), /30,000 searches/);
+  await cell('d3').click();
+  await page.locator('.board-cell.best .board-mark').waitFor();
+  await page.getByRole('button', { name: 'Previous move' }).click();
+  await state.getByText('Done').waitFor();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await state.getByText('Analysing').waitFor();
   await page.waitForFunction(() => {

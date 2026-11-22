@@ -3,10 +3,12 @@
 import { relative, type Game } from "./board";
 import { MCTS, type SearchInfo, type SearchOptions, type Pos4 } from "./mcts";
 import { Net } from "./net";
+import { solveAsync } from "./solveAsync";
 import type { SearchParams } from "./client";
 
 let net: Net | null = null;
 let tree: MCTS | null = null;
+const analysisTrees = new Map<number, MCTS>();
 let stopped = -1; // id of the search a stop request targeted
 let current = 0;
 let active: Promise<unknown> = Promise.resolve();
@@ -54,11 +56,23 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
       const p = relative(m.game);
       const pos: Pos4 = [p.pl, p.ph, p.ol, p.oh];
       const evaluator = (ps: Pos4[]) => net!.evaluate(ps);
-      if (!tree || opts.reuseTree === false) tree = new MCTS(pos, evaluator);
-      else tree.reroot(pos);
-      const job = tree.run({
-        ...DEFAULTS, ...opts,
+      let searchTree: MCTS;
+      if (opts.treeKey !== undefined) {
+        searchTree = analysisTrees.get(opts.treeKey) ?? new MCTS(pos, evaluator);
+        analysisTrees.delete(opts.treeKey);
+        analysisTrees.set(opts.treeKey, searchTree);
+        // Bound memory independently of the number of historical positions.
+        if (analysisTrees.size > 3) analysisTrees.delete(analysisTrees.keys().next().value!);
+      } else {
+        if (!tree || opts.reuseTree === false) tree = new MCTS(pos, evaluator);
+        else tree.reroot(pos);
+        searchTree = tree;
+      }
+      const sims = Math.min(opts.sims ?? DEFAULTS.sims, (opts.rootVisitLimit ?? Infinity) - searchTree.root.N);
+      const job = searchTree.run({
+        ...DEFAULTS, ...opts, sims,
         shouldStop,
+        solveRoot: flag ? undefined : (position, all, timeMs) => solveAsync({ position, all, timeMs }, shouldStop),
         onProgress: (i) => post({ type: "progress", id, info: i }),
       });
       active = job.catch(() => undefined);

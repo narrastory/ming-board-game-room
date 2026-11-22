@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Engine } from '../engine/client';
-import { useEngine } from '../engine/loader';
-
-export function useBackendLabel(engine: Engine) {
-  const { t } = useTranslation();
-  return t(engine.gpu ? 'backend.gpu' : engine.threads === 1 ? 'backend.single' : 'backend.cpu', { n: engine.threads });
-}
+import { useBackendLabel, type useEngine } from '../engine/loader';
 
 function Ready({ engine }: { engine: Engine }) {
   const { t } = useTranslation();

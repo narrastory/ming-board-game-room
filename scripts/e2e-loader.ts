@@ -34,11 +34,9 @@ try {
   });
   assert.ok(assets.some(asset => asset.endsWith('/models/model.onnx')));
   assert.ok(assets.some(asset => asset.endsWith('/ort/ort-wasm-simd-threaded.wasm')));
-  await cdp.send('Network.emulateNetworkConditions', {
-    offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1,
-  });
+  await context.setOffline(true);
   await page.reload();
-  await page.getByText('Engine ready').waitFor({ timeout: 30000 });
+  await page.getByText('Engine ready').waitFor({ timeout: 10000 });
   assert.equal(await page.evaluate(() => crossOriginIsolated), true);
   assert.deepEqual(errors, []);
   console.log('Download progress, threaded WASM, engine cache and offline reload passed');

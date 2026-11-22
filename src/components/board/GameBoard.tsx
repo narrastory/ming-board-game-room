@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { BLACK, WHITE, counts } from '../../engine/board';
-import { Board, describeSide, stoneColor } from './Board';
+import { stoneColor } from '../../game/state';
+import { Board } from './Board';
 import type { ComponentProps } from 'react';
 
 interface Props extends ComponentProps<typeof Board> { thinking?: boolean; passedSide?: number }
@@ -19,7 +20,7 @@ export function GameBoard({ thinking, passedSide, ...props }: Props) {
           </div>
         ))}
         <span className="score-turn" aria-live="polite">
-          {terminal ? t('common.gameOver') : thinking ? <>{t('ai.thinking')}<span className="thinking-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></> : t('common.toMove', { side: t(describeSide(game)) })}
+          {terminal ? t('common.gameOver') : thinking ? <>{t('ai.thinking')}<span className="thinking-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></> : t('common.toMove', { side: t('common.' + stoneColor(game.toPlay)) })}
         </span>
       </div>
       <Board {...props} overlay={passedSide === undefined ? props.overlay :

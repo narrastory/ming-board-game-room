@@ -1,9 +1,10 @@
 let context: AudioContext | undefined;
+let unlocked: Promise<void> | undefined;
 
 export function unlockAudio() {
   try {
     context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume().catch(() => undefined);
+    if (context.state === 'suspended') unlocked = context.resume().catch(() => undefined);
   } catch {
     // Browsers without Web Audio can still play the game.
   }
@@ -20,9 +21,14 @@ function tone(audio: AudioContext, frequency: number, volume: number, start: num
   oscillator.stop(start + duration);
 }
 
-export function playMoveSound() {
-  if (!context || context.state !== 'running') return;
+function withAudio(play: (audio: AudioContext) => void) {
   const audio = context;
+  if (!audio) return;
+  if (audio.state === 'running') play(audio);
+  else void unlocked?.then(() => { if (audio.state === 'running') play(audio); });
+}
+
+function moveSound(audio: AudioContext) {
   const start = audio.currentTime;
   tone(audio, 180, 0.35, start, 0.07);
 
@@ -40,8 +46,11 @@ export function playMoveSound() {
   source.start(start);
 }
 
+export function playMoveSound() { withAudio(moveSound); }
+
 export function playEndSound() {
-  if (!context || context.state !== 'running') return;
-  tone(context, 523, 0.1, context.currentTime, 0.25);
-  tone(context, 659, 0.1, context.currentTime + 0.08, 0.25);
+  withAudio(audio => {
+    tone(audio, 523, 0.1, audio.currentTime, 0.25);
+    tone(audio, 659, 0.1, audio.currentTime + 0.08, 0.25);
+  });
 }

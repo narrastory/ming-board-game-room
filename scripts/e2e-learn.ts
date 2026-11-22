@@ -8,6 +8,7 @@ try {
   page.on('pageerror', error => failures.push(error.message));
   await page.route('**/{models,ort}/**', route => route.abort());
   await page.goto((process.argv[2] ?? 'http://localhost:4173/') + '#/learn');
+  await page.waitForFunction(() => crossOriginIsolated);
   await page.getByRole('heading', { name: '黑白棋是什么？' }).waitFor();
   assert.equal(await page.getByRole('group', { name: '黑白棋棋盘' }).count(), 2);
   await page.screenshot({ path: 'shots/rules-1280.png', fullPage: true });

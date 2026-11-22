@@ -22,8 +22,11 @@ export default function PlayAI() {
   const [level, setLevel] = useState<Level>('medium');
   const [seconds, setSeconds] = useState(5);
   const [confirmSide, setConfirmSide] = useState<number>();
+  const [failedFrame, setFailedFrame] = useState<typeof frame>();
   const engine = load.state.phase === 'ready' ? load.state.engine : undefined;
-  const thinking = Boolean(engine && !frame.terminal && frame.game.toPlay !== side);
+  const aiTurn = !frame.terminal && frame.game.toPlay !== side;
+  const failed = failedFrame === frame;
+  const thinking = Boolean(engine && aiTurn && !failed);
   const readSettings = useEffectEvent(() => ({ level, seconds }));
 
   useEffect(() => {
@@ -53,7 +56,12 @@ export default function PlayAI() {
       else revealTimer = window.setTimeout(() => finish(info), delay);
     }
 
-    void promise.then(info => reveal(info), () => reveal(latest));
+    void promise.then(info => reveal(info), () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(deadline);
+      setFailedFrame(frame);
+    });
     return () => {
       finished = true;
       window.clearTimeout(deadline);
@@ -79,10 +87,17 @@ export default function PlayAI() {
       <PageHeader>{t('home.ai')}</PageHeader>
       <div className="game-layout">
         <div className="game-board">
-          {engine ? <GameBoard frame={frame} animated={animated} passedSide={passedSide} onMove={place} thinking={thinking} locked={thinking} />
-            : <EngineLoader load={load} />}
+          {engine ? (
+            <GameBoard frame={frame} animated={animated} passedSide={passedSide} onMove={place} thinking={thinking} locked={aiTurn}
+              overlay={failed && (
+                <div className="pass-toast retry-toast" role="alert">
+                  <p>{t('ai.error')}</p>
+                  <button className="button" type="button" onClick={() => { setFailedFrame(undefined); void load.retry(); }}>{t('ai.retry')}</button>
+                </div>
+              )} />
+          ) : <EngineLoader load={load} />}
         </div>
-        <aside className="game-sidebar">
+        <aside className="game-sidebar ai-sidebar">
           <section className="panel ai-settings">
             <h2>{t('ai.settings')}</h2>
             <fieldset>
@@ -114,11 +129,11 @@ export default function PlayAI() {
               </Slider.Root>
               <p className="muted">{t('ai.maxTimeDesc')}</p>
             </div>
-            <div className="button-row ai-actions">
-              <button type="button" className="button" disabled={previousTurn(state, side) < 0} onClick={() => replace(undoToSide(state, side))}><Undo2 size={16} />{t('common.undo')}</button>
-              <button type="button" className="button primary" onClick={() => restart()}><RotateCcw size={16} />{t('common.newGame')}</button>
-            </div>
           </section>
+          <div className="button-row ai-actions">
+            <button type="button" className="button" disabled={previousTurn(state, side) < 0} onClick={() => replace(undoToSide(state, side))}><Undo2 size={16} />{t('common.undo')}</button>
+            <button type="button" className="button primary" onClick={() => restart()}><RotateCcw size={16} />{t('common.newGame')}</button>
+          </div>
         </aside>
       </div>
       <GameOverDialog open={showResult && confirmSide === undefined} game={frame.game} side={side} onClose={() => setShowResult(false)} onAgain={() => restart()} />

@@ -2,7 +2,7 @@ import type { Game } from './board';
 import type { SearchInfo, SearchOptions } from './mcts';
 import type { EngineRequest, EngineResponse } from './worker';
 
-export type SearchParams = Partial<Omit<SearchOptions, 'onProgress' | 'shouldStop'>> & { reuseTree?: boolean };
+export type SearchParams = Partial<Omit<SearchOptions, 'onProgress' | 'shouldStop' | 'solveRoot'>> & { reuseTree?: boolean; treeKey?: number; rootVisitLimit?: number };
 
 interface Pending {
   resolve: (value: never) => void;
@@ -76,7 +76,7 @@ export class Engine {
     if (this.failure) return { id, promise: Promise.reject<SearchInfo>(this.failure) };
     this.currentSearch = id;
     // The shared flag lets a synchronous exact solve notice cancellation between deadline checks.
-    const cancel = typeof SharedArrayBuffer === 'function' ? new Int32Array(new SharedArrayBuffer(4)) : undefined;
+    const cancel = self.crossOriginIsolated && typeof SharedArrayBuffer === 'function' ? new Int32Array(new SharedArrayBuffer(4)) : undefined;
     const promise = new Promise<SearchInfo>((resolve, reject) => {
       this.pending.set(id, { resolve, reject, progress, cancel });
     });

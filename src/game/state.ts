@@ -1,4 +1,6 @@
-import { gameLegal, initialGame, isTerminal, play, squareName, type Game } from '../engine/board';
+import { BLACK, gameLegal, initialGame, isTerminal, play, squareName, type Game } from '../engine/board';
+
+export const stoneColor = (side: number) => side === BLACK ? 'black' : 'white';
 
 export interface Move {
   square: number;

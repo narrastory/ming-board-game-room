@@ -43,6 +43,8 @@ export default defineConfig({
       'Cross-Origin-Embedder-Policy': 'require-corp',
     },
   },
+  // Use the built service worker to test isolation in preview, independently of development headers.
+  preview: { headers: {} },
   worker: { format: 'es' },
   // ORT uses the glue and WASM in public/ort, including in its pthread workers.
   resolve: { conditions: ['onnxruntime-web-use-extern-wasm'] },

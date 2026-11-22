@@ -1,10 +1,9 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BLACK, cell, gameLegal, squareName, type Game } from '../../engine/board';
-import type { Frame } from '../../game/state';
+import { cell, gameLegal, squareName } from '../../engine/board';
+import { stoneColor, type Frame } from '../../game/state';
 import './board.css';
 
-export const stoneColor = (side: number) => side === BLACK ? 'black' : 'white';
 const columns = 'abcdefgh'.split('');
 const rows = Array.from({ length: 8 }, (_, i) => i + 1);
 const squares = Array.from({ length: 64 }, (_, i) => i);
@@ -87,8 +86,4 @@ export function Board({ frame, animated, onMove, onHover, onWheelStep, marks, pr
       {overlay}
     </div>
   );
-}
-
-export function describeSide(game: Game) {
-  return 'common.' + stoneColor(game.toPlay);
 }

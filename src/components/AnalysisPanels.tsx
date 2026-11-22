@@ -7,7 +7,7 @@ import type { MoveStat, SearchInfo } from '../engine/mcts';
 import { blackWinRate, candidateLabel, signedScore, variationText } from '../game/analysis';
 import { exportRecord, importRecord, type Frame, type GameState } from '../game/state';
 import type { usePositionAnalysis } from '../game/usePositionAnalysis';
-import { useBackendLabel } from './EngineLoader';
+import { useBackendLabel } from '../engine/loader';
 import { Modal } from './ui/Modal';
 
 export function WinBar({ frame, info }: { frame: Frame; info?: SearchInfo }) {
@@ -60,13 +60,17 @@ export function CandidateList({ moves, best, onHover }: { moves: MoveStat[]; bes
   );
 }
 
-export function EngineStatus({ engine, analysis, terminal }: {
-  engine: Engine; analysis: ReturnType<typeof usePositionAnalysis>; terminal: boolean;
+export function EngineStatus({ engine, analysis, terminal, retryEngine }: {
+  engine: Engine; analysis: ReturnType<typeof usePositionAnalysis>; terminal: boolean; retryEngine: () => Promise<void>;
 }) {
   const { t, i18n } = useTranslation();
   const backend = useBackendLabel(engine);
   const { result, status, toggle } = analysis;
   const format = new Intl.NumberFormat(i18n.resolvedLanguage);
+  const onAction = () => {
+    if (status === 'failed') void retryEngine();
+    toggle();
+  };
   const speed = status === 'running' && result.info?.elapsedMs
     ? Math.round(result.info.sims * 1000 / result.info.elapsedMs) : 0;
   return (
@@ -74,9 +78,9 @@ export function EngineStatus({ engine, analysis, terminal }: {
       <h2>{t('analysis.engine')}</h2>
       <div className="engine-status-row">
         <span className={'run-status ' + status}><i />{t('analysis.' + status)}</span>
-        <button className="button compact" type="button" onClick={toggle} disabled={terminal || result.info?.exact}>
+        <button className="button compact" type="button" onClick={onAction} disabled={terminal || result.info?.exact}>
           {status === 'running' ? <Pause size={15} /> : <Play size={15} />}
-          {t(status === 'running' ? 'analysis.pause' : 'analysis.resume')}
+          {t(status === 'failed' ? 'loader.retry' : status === 'running' ? 'analysis.pause' : 'analysis.resume')}
         </button>
       </div>
       <div className="engine-metrics">
@@ -91,16 +95,18 @@ export function MoveRecord({ state, navigate, replace, reset }: {
   state: GameState; navigate: (ply: number) => void; replace: (state: GameState) => void; reset: () => void;
 }) {
   const { t } = useTranslation();
-  const [copy, setCopy] = useState<'copied' | 'copyError'>();
+  const [copy, setCopy] = useState<{ text: string; outcome: 'copied' | 'copyError' }>();
+  const exported = exportRecord(state);
+  const feedback = copy?.text === exported ? copy.outcome : undefined;
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [error, setError] = useState<number>();
   async function copyMoves() {
     try {
-      await navigator.clipboard.writeText(exportRecord(state));
-      setCopy('copied');
+      await navigator.clipboard.writeText(exported);
+      setCopy({ text: exported, outcome: 'copied' });
     } catch {
-      setCopy('copyError');
+      setCopy({ text: exported, outcome: 'copyError' });
     }
   }
   function submit(event: FormEvent) {
@@ -130,7 +136,7 @@ export function MoveRecord({ state, navigate, replace, reset }: {
           <button className="button" type="button" disabled={state.frames.length === 1} onClick={() => void copyMoves()}><Copy size={15} />{t('analysis.copy')}</button>
           <button className="button" type="button" onClick={() => { setText(''); setError(undefined); setOpen(true); }}><Upload size={15} />{t('analysis.import')}</button>
         </div>
-        {copy && <p role="status" className={copy === 'copyError' ? 'loader-error' : 'muted'}>{t('analysis.' + copy)}</p>}
+        {feedback && <p role="status" className={feedback === 'copyError' ? 'loader-error' : 'muted'}>{t('analysis.' + feedback)}</p>}
       </section>
       <button className="button primary reset-analysis" type="button" onClick={() => { setCopy(undefined); reset(); }}><RotateCcw size={15} />{t('analysis.reset')}</button>
       <Modal open={open} onOpenChange={setOpen} title={t('analysis.import')}>
@@ -146,12 +152,4 @@ export function MoveRecord({ state, navigate, replace, reset }: {
       </Modal>
     </>
   );
-}
-
-export function toBlackTrend(frame: Frame, info?: SearchInfo) {
-  if (frame.terminal) {
-    const [black, white] = counts(frame.game);
-    return black === white ? 50 : black > white ? 100 : 0;
-  }
-  return info ? blackWinRate(info.value, frame.game.toPlay) : null;
 }

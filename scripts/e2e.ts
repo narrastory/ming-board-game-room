@@ -1,23 +1,22 @@
-import { chromium } from "playwright-core";
-const url = process.argv[2] ?? "http://localhost:4173/";
-const browser = await chromium.launch({ headless: process.argv[3] !== "headed", args: ["--enable-unsafe-webgpu"], executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
-const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
-page.on("console", (m) => { console.log("console:", m.type(), m.text().slice(0, 300)); });
-page.on("console", (m) => { if (m.type() === "warning") console.log("warn:", m.text().slice(0, 400)); });
-page.on("pageerror", (e) => console.log("pageerror:", e.message));
-await page.goto(url);
-await page.getByText("引擎就绪").waitFor({ timeout: 60000 });
-console.log("ready:", await page.locator(".engine-state").innerText());
-await page.screenshot({ path: "shots/1-start.png" });
-await page.getByRole("button", { name: "分析模式" }).click();
-await page.waitForTimeout(5000);
-console.log("analysis stats:", (await page.locator(".stats").innerText()).replace(/\n/g, " "));
-await page.screenshot({ path: "shots/2-analysis.png" });
-await page.getByRole("button", { name: "人机对战" }).click();
-await page.getByRole("button", { name: "高级" }).click();
-await page.getByRole("button", { name: "d3", exact: true }).click();
-const t0 = Date.now();
-await page.waitForFunction(() => document.querySelectorAll(".movelist li:not(.empty)").length >= 2, null, { timeout: 20000 }); console.log("status:", await page.locator(".status").innerText(), "moves:", await page.locator(".movelist").innerText());
-console.log("AI replied in", Date.now() - t0, "ms");
-await page.screenshot({ path: "shots/3-ai.png" });
-await browser.close();
+import { spawn } from 'node:child_process';
+import type { AddressInfo } from 'node:net';
+import { preview } from 'vite';
+
+const mount = '/reversi-review/';
+const server = await preview({ base: mount, preview: { host: '127.0.0.1', port: 0, strictPort: true } });
+const { port } = server.httpServer.address() as AddressInfo;
+const url = 'http://127.0.0.1:' + port + mount;
+const suites = ['shell', 'loader', 'pvp', 'ai', 'analysis', 'learn', 'layout', 'version', 'fallback'];
+
+try {
+  for (const suite of suites) {
+    console.log('\n' + suite);
+    await new Promise<void>((resolve, reject) => {
+      const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/e2e-' + suite + '.ts', url], { stdio: 'inherit' });
+      child.on('error', reject);
+      child.on('exit', code => code === 0 ? resolve() : reject(new Error(suite + ' exited with ' + code)));
+    });
+  }
+} finally {
+  await server.close();
+}
