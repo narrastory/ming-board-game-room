@@ -30,11 +30,12 @@ const SQUARE_RANK = new Int8Array(64);
 }
 
 let deadline = Infinity;
+let cancelled: (() => boolean) | undefined;
 export class Timeout extends Error {}
 
 function negamax(pl: number, ph: number, ol: number, oh: number, alpha: number, beta: number,
   empties: number, passed: boolean): number {
-  if ((++nodes & 0xffff) === 0 && performance.now() > deadline) throw new Timeout();
+  if ((++nodes & 0xffff) === 0 && (performance.now() > deadline || cancelled?.())) throw new Timeout();
   legalMoves(pl, ph, ol, oh);
   const ml = movesL, mh = movesH;
   if (!(ml | mh)) {
@@ -83,15 +84,17 @@ export function emptiesOf(pl: number, ph: number, ol: number, oh: number): numbe
 
 /** Exact score of the position (side to move). Throws Timeout past timeLimitMs. */
 export function solve(pl: number, ph: number, ol: number, oh: number, alpha = -64, beta = 64,
-  timeLimitMs = Infinity): number {
+  timeLimitMs = Infinity, shouldStop?: () => boolean): number {
   deadline = performance.now() + timeLimitMs;
+  cancelled = shouldStop;
   return negamax(pl, ph, ol, oh, alpha, beta, emptiesOf(pl, ph, ol, oh), false);
 }
 
 /** Exact value of every legal move (from the mover's view). */
 export function solveMoves(pl: number, ph: number, ol: number, oh: number,
-  timeLimitMs = Infinity): Map<number, number> {
+  timeLimitMs = Infinity, shouldStop?: () => boolean): Map<number, number> {
   deadline = performance.now() + timeLimitMs;
+  cancelled = shouldStop;
   legalMoves(pl, ph, ol, oh);
   const list: number[] = [];
   const n = lowBits(movesL, movesH, list);
@@ -109,8 +112,9 @@ export function solveMoves(pl: number, ph: number, ol: number, oh: number,
 
 /** Best move and exact score, using a null-window sweep after the first move. */
 export function solveBest(pl: number, ph: number, ol: number, oh: number,
-  timeLimitMs = Infinity): { move: number; score: number } {
+  timeLimitMs = Infinity, shouldStop?: () => boolean): { move: number; score: number } {
   deadline = performance.now() + timeLimitMs;
+  cancelled = shouldStop;
   legalMoves(pl, ph, ol, oh);
   const list: number[] = [];
   const n = lowBits(movesL, movesH, list);

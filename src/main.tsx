@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next';
 import './styles/globals.css';
 import './styles/game.css';
 import './styles/loader.css';
+import './styles/settings.css';
 import { ensureServiceWorker } from './engine/serviceWorker';
 import { unlockAudio } from './audio/sound';
 import './i18n';
 import { AppShell, PageHeader } from './components/layout/AppShell';
 import Home from './pages/Home';
 import PvP from './pages/PvP';
+import PlayAI from './pages/PlayAI';
 
 function ModePage({ mode }: { mode: string }) {
   const { t } = useTranslation();
@@ -22,7 +24,8 @@ const router = createHashRouter([{
   children: [
     { index: true, element: <Home /> },
     { path: 'pvp', element: <PvP /> },
-    ...['ai', 'analysis', 'learn'].map(mode => ({ path: mode, element: <ModePage mode={mode} /> })),
+    { path: 'ai', element: <PlayAI /> },
+    ...['analysis', 'learn'].map(mode => ({ path: mode, element: <ModePage mode={mode} /> })),
     { path: '*', element: <Navigate to="/" replace /> },
   ],
 }]);

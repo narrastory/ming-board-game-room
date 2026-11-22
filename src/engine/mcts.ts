@@ -38,7 +38,7 @@ function child(n: Node, sq: number): Node {
 }
 
 export interface MoveStat {
-  sq: number; visits: number; q: number; score: number; prior: number; exact?: number;
+  sq: number; visits: number; q: number; score: number; prior: number; exact?: number; pv?: number[];
 }
 export interface SearchInfo {
   moves: MoveStat[];
@@ -48,6 +48,8 @@ export interface SearchInfo {
   pv: number[];
   sims: number;
   exact: boolean;
+  elapsedMs: number;
+  rootVisits: number;
 }
 
 export interface SearchOptions {
@@ -58,6 +60,7 @@ export interface SearchOptions {
   exactLeaf: number;
   exactRoot: number;
   exactRootMs: number;
+  exactAll?: boolean; // solve the outcome of each root move
   onProgress?: (info: SearchInfo) => void;
   shouldStop?: () => boolean;
 }
@@ -133,32 +136,33 @@ export class MCTS {
 
   async run(opt: SearchOptions): Promise<SearchInfo> {
     const root = this.root;
-    let t0 = performance.now();
+    const t0 = performance.now();
+    const elapsed = () => performance.now() - t0;
+    const remaining = () => opt.timeMs - elapsed();
     const e = emptiesOf(root.pl, root.ph, root.ol, root.oh);
-    if (!root.expanded && !root.terminal) {
-      if (this.prepare(root)) return this.info(true);
-    }
-    if (root.terminal) return this.info(true);
-    // Exact root when the endgame is small enough.
-    if (e <= opt.exactRoot && root.moves[0] !== PASS) {
+    if (!root.expanded && !root.terminal) this.prepare(root);
+    if (root.terminal) return this.info(true, 0, elapsed());
+    const reserve = Math.min(300, opt.timeMs * 0.15);
+    const exactMs = Math.min(opt.exactRootMs, remaining() - reserve);
+    if (e <= opt.exactRoot && root.moves[0] !== PASS && exactMs > 0 && !opt.shouldStop?.()) {
       try {
-        const vals = e <= Math.min(opt.exactRoot, 14)
-          ? solveMoves(root.pl, root.ph, root.ol, root.oh, opt.exactRootMs) : null;
-        if (vals) return this.exactInfo(vals);
-        const b = solveBest(root.pl, root.ph, root.ol, root.oh, opt.exactRootMs);
-        return this.exactInfo(new Map([[b.move, b.score]]), b.move);
+        if (opt.exactAll || e <= 14) {
+          const vals = solveMoves(root.pl, root.ph, root.ol, root.oh, exactMs, opt.shouldStop);
+          return this.exactInfo(vals, elapsed());
+        }
+        const best = solveBest(root.pl, root.ph, root.ol, root.oh, exactMs, opt.shouldStop);
+        return this.exactInfo(new Map([[best.move, best.score]]), elapsed(), best.move);
       } catch (err) {
         if (!(err instanceof Timeout)) throw err;
-        t0 = performance.now(); // the solve gave up: give the tree search its full budget
       }
     }
     let sims = 0, lastReport = t0, lastYield = t0;
-    while (sims < opt.sims && performance.now() - t0 < opt.timeMs) {
+    while (sims < opt.sims && remaining() > 0) {
       if (performance.now() - lastYield > 25) { await yieldMacrotask(); lastYield = performance.now(); }
       if (opt.shouldStop?.()) break;
       const leaves: { path: Node[]; leaf: Node }[] = [];
       const want = Math.min(opt.batch, opt.sims - sims);
-      for (let k = 0; k < want; k++) {
+      for (let k = 0; k < want && remaining() > 0 && !opt.shouldStop?.(); k++) {
         const path: Node[] = [root];
         let n = root;
         while (n.expanded && !n.terminal && n.exact === null) {
@@ -171,7 +175,11 @@ export class MCTS {
         if (!n.expanded && !n.terminal && n.exact === null) {
           if (this.prepare(n)) { /* terminal */ }
           else if (emptiesOf(n.pl, n.ph, n.ol, n.oh) <= opt.exactLeaf) {
-            n.exact = solve(n.pl, n.ph, n.ol, n.oh);
+            try {
+              n.exact = solve(n.pl, n.ph, n.ol, n.oh, -64, 64, remaining(), opt.shouldStop);
+            } catch (err) {
+              if (!(err instanceof Timeout)) throw err;
+            }
           }
         }
         if (n.terminal || n.exact !== null) {
@@ -203,10 +211,10 @@ export class MCTS {
       }
       if (opt.onProgress && performance.now() - lastReport > 150) {
         lastReport = performance.now();
-        opt.onProgress(this.info(false, sims));
+        opt.onProgress(this.info(false, sims, elapsed()));
       }
     }
-    return this.info(false, sims);
+    return this.info(false, sims, elapsed());
   }
 
   // value/score are from the leaf's side to move.
@@ -220,44 +228,48 @@ export class MCTS {
     }
   }
 
-  private exactInfo(vals: Map<number, number>, best?: number): SearchInfo {
+  private exactInfo(vals: Map<number, number>, elapsedMs: number, best?: number): SearchInfo {
     let b = best ?? -1, bv = -Infinity;
     const moves: MoveStat[] = [];
     for (const [sq, v] of vals) {
-      moves.push({ sq, visits: 0, q: nodeValue(v), score: v, prior: 0, exact: v });
+      moves.push({ sq, visits: 0, q: nodeValue(v), score: v, prior: 0, exact: v, pv: [sq] });
       if (best === undefined && v > bv) { bv = v; b = sq; }
     }
     const top = vals.get(b)!;
-    return { moves, value: nodeValue(top), score: top, best: b, pv: [b], sims: 0, exact: true };
+    return { moves, value: nodeValue(top), score: top, best: b, pv: [b], sims: 0, exact: true, elapsedMs, rootVisits: this.root.N };
   }
 
-  info(exact: boolean, sims = 0): SearchInfo {
+  info(exact: boolean, sims = 0, elapsedMs = 0): SearchInfo {
     const r = this.root;
-    if (r.terminal) return { moves: [], value: nodeValue(r.exact!), score: r.exact!, best: -1, pv: [], sims, exact: true };
+    if (r.terminal) return { moves: [], value: nodeValue(r.exact!), score: r.exact!, best: -1, pv: [], sims, exact: true, elapsedMs, rootVisits: r.N };
     const moves: MoveStat[] = r.moves.map((sq, i) => {
       const c = r.children[i];
       const n = c?.N ?? 0;
       return { sq, visits: n, q: c && c.exact !== null ? -nodeValue(c.exact) : n ? c!.W / n : NaN,
         score: c && c.exact !== null ? -c.exact : n ? c!.S / n : NaN, prior: r.priors[i],
-        exact: c && c.exact !== null ? -c.exact : undefined };
+        exact: c && c.exact !== null ? -c.exact : undefined, pv: [sq, ...this.variation(c, 11)] };
     });
     let best = 0;
     moves.forEach((m, i) => {
       const b = moves[best];
       if (m.visits > b.visits || (m.visits === b.visits && m.prior > b.prior)) best = i;
     });
+    return {
+      moves, best: moves[best]?.sq ?? -1, pv: moves[best]?.pv ?? [], sims, exact, elapsedMs, rootVisits: r.N,
+      value: r.N ? -r.W / r.N : r.netValue, score: r.N ? -r.S / r.N : r.netScore,
+    };
+  }
+
+  private variation(start: Node | null, depth: number): number[] {
     const pv: number[] = [];
-    let n: Node | null = r;
-    while (n && n.moves.length && pv.length < 12) {
+    let n = start;
+    while (n && n.moves.length && pv.length < depth) {
       let bi = -1, bn = 0;
       n.children.forEach((c, i) => { if (c && c.N > bn) { bn = c.N; bi = i; } });
       if (bi < 0) break;
       pv.push(n.moves[bi]);
       n = n.children[bi];
     }
-    return {
-      moves, best: moves[best]?.sq ?? -1, pv, sims, exact,
-      value: r.N ? -r.W / r.N : r.netValue, score: r.N ? -r.S / r.N : r.netScore,
-    };
+    return pv;
   }
 }

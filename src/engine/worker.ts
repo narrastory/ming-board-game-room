@@ -3,6 +3,7 @@
 import { relative, type Game } from "./board";
 import { MCTS, type SearchInfo, type SearchOptions, type Pos4 } from "./mcts";
 import { Net } from "./net";
+import type { SearchParams } from "./client";
 
 let net: Net | null = null;
 let tree: MCTS | null = null;
@@ -12,13 +13,14 @@ let active: Promise<unknown> = Promise.resolve();
 
 export type EngineRequest =
   | { type: "init"; modelUrl: string; ortBase: string; preferGpu: boolean }
-  | { type: "search"; id: number; game: Game; opts: Partial<SearchOptions> }
+  | { type: "search"; id: number; game: Game; opts: SearchParams; cancel?: SharedArrayBuffer }
   | { type: "eval"; id: number; game: Game }
-  | { type: "stop" };
+  | { type: "stop"; id: number };
 
 export type EngineResponse =
   | { type: "ready"; gpu: boolean; threads: number }
-  | { type: "error"; message: string }
+  | { type: "error"; message: string; id?: number }
+  | { type: "cancelled"; id: number }
   | { type: "progress"; id: number; info: SearchInfo }
   | { type: "result"; id: number; info: SearchInfo }
   | { type: "evaluated"; id: number; value: number; score: number };
@@ -37,30 +39,32 @@ self.onmessage = async (e: MessageEvent<EngineRequest>) => {
       await net.evaluate([[0x10000000, 0x8, 0x8000000, 0x10]]); // warm-up
       post({ type: "ready", gpu: net.hasGpu, threads: net.threads });
     } else if (m.type === "stop") {
-      stopped = current;
+      stopped = m.id;
     } else if (m.type === "eval") {
       const p = relative(m.game);
       const [ev] = await net!.evaluate([[p.pl, p.ph, p.ol, p.oh]], false);
       post({ type: "evaluated", id: m.id, value: ev.value, score: ev.score });
     } else if (m.type === "search") {
-      current = m.id;
-      await active; // let the previous search unwind (it stops because current changed)
-      if (current !== m.id) return;
+      const { id, opts, cancel } = m;
+      const flag = cancel ? new Int32Array(cancel) : undefined;
+      current = id;
+      const shouldStop = () => stopped === id || current !== id || (flag !== undefined && Atomics.load(flag, 0) !== 0);
+      await active; // let the previous search unwind before touching its tree
+      if (shouldStop()) { post({ type: "cancelled", id }); return; }
       const p = relative(m.game);
       const pos: Pos4 = [p.pl, p.ph, p.ol, p.oh];
       const evaluator = (ps: Pos4[]) => net!.evaluate(ps);
-      if (!tree) tree = new MCTS(pos, evaluator);
+      if (!tree || opts.reuseTree === false) tree = new MCTS(pos, evaluator);
       else tree.reroot(pos);
-      const id = m.id;
       const job = tree.run({
-        ...DEFAULTS, ...m.opts,
-        shouldStop: () => stopped === id || current !== id,
+        ...DEFAULTS, ...opts,
+        shouldStop,
         onProgress: (i) => post({ type: "progress", id, info: i }),
       });
       active = job.catch(() => undefined);
       post({ type: "result", id, info: await job });
     }
   } catch (err) {
-    post({ type: "error", message: String(err instanceof Error ? err.stack || err.message : err) });
+    post({ type: "error", id: "id" in m ? m.id : undefined, message: err instanceof Error ? err.message : String(err) });
   }
 };
