@@ -1,6 +1,6 @@
 """Export the bundled weights to ONNX (FP16 weights), e.g. for onnxruntime-web in the browser.
 
-    python tools/export_onnx.py weights/ming-reversi-high1.onnx
+    python tools/export_onnx.py ming_reversi/weights/ming-reversi-h1.onnx
 
 Input  `states` float32 [B,4,8,8] (own, opponent, own legal, opponent legal).
 Output `policy` [B,64] probabilities over legal moves, `wdl` [B,3] (loss, draw, win),

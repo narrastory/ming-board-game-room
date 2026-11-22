@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "pybind11>=2.12"]
+requires = ["setuptools>=77", "pybind11>=2.12"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,7 @@ name = "ming-reversi"
 version = "1.0.0"
 description = "A 1.7 MB Othello engine: MingNet policy-value network with Gumbel MCTS and an exact endgame solver"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "torch>=2.1"]
 

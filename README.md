@@ -133,10 +133,10 @@ board.play(engine.best_move(board, simulations=400))
 
 ```bash
 pip install -e ".[onnx]"
-python tools/export_onnx.py ming_reversi/weights/ming-reversi-high1.onnx
+python tools/export_onnx.py ming_reversi/weights/ming-reversi-h1.onnx
 ```
 
-ONNX 模型的输入为 `states`（float32 [B,4,8,8]），输出为 `policy`、`wdl`、`score`、`ownership`，可直接用 [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/) 在浏览器里推理。参考速度（Chrome，4 线程 WASM）：每秒约 600–800 次局面评估。仓库自带的 `ming-reversi-high1.onnx` 即由此脚本生成。
+ONNX 模型的输入为 `states`（float32 [B,4,8,8]），输出为 `policy`、`wdl`、`score`、`ownership`，可直接用 [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/) 在浏览器里推理。参考速度（Chrome，4 线程 WASM）：每秒约 600–800 次局面评估。仓库自带的 `ming-reversi-h1.onnx` 即由此脚本生成。
 
 ## 复现对 Edax 的测试
 
@@ -145,7 +145,7 @@ ONNX 模型的输入为 `states`（float32 [B,4,8,8]），输出为 `policy`、`
 python benchmarks/edax_match.py --edax path/to/wEdax-x86-64-v3.exe --depth 10 --pairs 100 --simulations 400
 ```
 
-开局由固定种子生成，同样的参数会得到同样的开局。上表的原始结果保存在 `benchmarks/results/edax-high1.jsonl`。
+开局由固定种子生成，同样的参数会得到同样的开局。上表的原始结果保存在 `benchmarks/results/edax-h1.jsonl`。
 
 ## 目录结构
 
@@ -161,13 +161,17 @@ Ming-Reversi/
 │   ├── search.py             # 搜索接口
 │   ├── engine.py             # 高层接口：加载权重、分析、选点
 │   └── weights/
-│       ├── ming-reversi-high1.pt     PyTorch 权重（FP16，1.7 MB）
-│       └── ming-reversi-high1.onnx   ONNX 权重（FP16，1.95 MB）
+│       ├── ming-reversi-h1.pt     PyTorch 权重（FP16，1.7 MB）
+│       └── ming-reversi-h1.onnx   ONNX 权重（FP16，1.95 MB）
 ├── examples/                 # 终端对弈、局面分析
 ├── benchmarks/edax_match.py  # 与 Edax 对战
 ├── tools/export_onnx.py      # 导出 ONNX
 └── tests/                    # 棋盘、残局求解、模型、引擎测试
 ```
+
+## 许可证
+
+[MIT](LICENSE)
 
 ## 致谢
 

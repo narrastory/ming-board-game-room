@@ -10,7 +10,7 @@ from ._native import Board
 from .network import MingNet
 from .search import MCTS, search_params, solve_endgame
 
-WEIGHTS = Path(__file__).with_name("weights") / "ming-reversi-high1.pt"
+WEIGHTS = Path(__file__).with_name("weights") / "ming-reversi-h1.pt"
 
 
 def square_name(square: int) -> str:
