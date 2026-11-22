@@ -4,6 +4,8 @@ import { createHashRouter, Navigate, RouterProvider } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import './styles/globals.css';
 import './styles/game.css';
+import './styles/loader.css';
+import { ensureServiceWorker } from './engine/serviceWorker';
 import { unlockAudio } from './audio/sound';
 import './i18n';
 import { AppShell, PageHeader } from './components/layout/AppShell';
@@ -25,6 +27,7 @@ const router = createHashRouter([{
   ],
 }]);
 
+void ensureServiceWorker();
 window.addEventListener('pointerdown', unlockAudio, { capture: true });
 window.addEventListener('keydown', unlockAudio, { capture: true });
 

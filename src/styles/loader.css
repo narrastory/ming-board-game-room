@@ -1,0 +1,16 @@
+.home .loader-card, .engine-ready { margin-top: 18px; }
+.loader-card { display: grid; gap: 10px; }
+.loader-card h2 { margin: 0; }
+.loader-card .button { justify-self: start; }
+.loader-heading, .loader-progress { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.loader-heading strong, .loader-progress span { color: var(--primary); font-size: 13px; white-space: nowrap; }
+.loader-card p { font-size: 12px; }
+.loader-card progress { display: block; flex: 1; min-width: 0; height: 6px; accent-color: var(--primary); border-radius: 4px; overflow: hidden; }
+.loader-card progress::-webkit-progress-bar { background: var(--surface-2); border-radius: 4px; }
+.loader-card progress::-webkit-progress-value { background: var(--primary); }
+.loader-card progress::-moz-progress-bar { background: var(--primary); }
+.loader-error { color: var(--danger); }
+.engine-ready { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text); font-size: 13px; min-height: 28px; transition: color .35s; }
+.engine-ready.quiet { color: var(--text-muted); }
+.ready-dot { width: 7px; height: 7px; background: var(--primary); border-radius: 50%; transition: opacity .35s; }
+.quiet .ready-dot { opacity: .65; }

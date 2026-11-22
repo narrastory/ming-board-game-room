@@ -1,13 +1,50 @@
-import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { readdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+import { engineManifest, makeServiceWorker } from './scripts/gen-manifest.mjs';
 
-// Relative base so the built site works from any static host or sub-path.
+function engineAssets(): Plugin {
+  let publicDir: string;
+  let outDir: string;
+  let building: boolean;
+  return {
+    name: 'reversi-engine-assets',
+    configResolved(config) {
+      publicDir = config.publicDir;
+      building = config.command === 'build' && !config.isWorker;
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      const manifest = JSON.stringify(engineManifest(publicDir));
+      server.middlewares.use('/engine-manifest.json', (_request, response) => {
+        response.setHeader('Content-Type', 'application/json');
+        response.end(manifest);
+      });
+    },
+    closeBundle() {
+      if (!building) return;
+      const manifest = engineManifest(publicDir);
+      const assets = readdirSync(join(outDir, 'assets')).sort().map(name => 'assets/' + name);
+      const appFiles = ['index.html', 'favicon.svg', ...assets];
+      writeFileSync(join(outDir, 'engine-manifest.json'), JSON.stringify(manifest));
+      writeFileSync(join(outDir, 'sw.js'), makeServiceWorker(publicDir, outDir, manifest, appFiles));
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), engineAssets()],
+  server: {
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp',
+    },
+  },
   worker: { format: 'es' },
-  // Use ORT's build that loads its wasm from env.wasmPaths (served from public/ort) instead of bundling a copy.
+  // ORT uses the glue and WASM in public/ort, including in its pthread workers.
   resolve: { conditions: ['onnxruntime-web-use-extern-wasm'] },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
-})
+});

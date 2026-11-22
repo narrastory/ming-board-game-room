@@ -11,16 +11,16 @@ export class Engine {
   private pending = new Map<number, { resolve: (v: never) => void; reject: (e: Error) => void; progress?: (i: SearchInfo) => void }>();
   ready: Promise<string>;
   gpu = false;
+  threads = 1;
 
-  constructor(modelUrl: string) {
+  constructor(modelUrl: string, preferGpu = true) {
     this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
     let readyResolve!: (b: string) => void, readyReject!: (e: Error) => void;
     this.ready = new Promise((res, rej) => { readyResolve = res; readyReject = rej; });
     this.worker.onmessage = (e: MessageEvent<EngineResponse>) => {
       const m = e.data;
-      if (m.type === "ready") { this.gpu = m.gpu; readyResolve(m.gpu ? `WebGPU + WASM ×${m.threads}` : `WASM ×${m.threads}`); }
+      if (m.type === "ready") { this.gpu = m.gpu; this.threads = m.threads; readyResolve(m.gpu ? `WebGPU + WASM ×${m.threads}` : `WASM ×${m.threads}`); }
       else if (m.type === "error") {
-        console.error(m.message);
         readyReject(new Error(m.message));
         for (const p of this.pending.values()) p.reject(new Error(m.message));
         this.pending.clear();
@@ -35,7 +35,8 @@ export class Engine {
         p?.resolve({ value: m.value, score: m.score } as never);
       }
     };
-    this.post({ type: "init", modelUrl, ortBase: new URL("../ort/", modelUrl).href, preferGpu: true });
+    this.worker.onerror = (event) => { event.preventDefault(); readyReject(new Error(event.message)); };
+    this.post({ type: "init", modelUrl, ortBase: new URL("../ort/", modelUrl).href, preferGpu });
   }
 
   private post(m: EngineRequest) { this.worker.postMessage(m); }
@@ -59,4 +60,5 @@ export class Engine {
   }
 
   stop() { this.post({ type: "stop" }); }
+  dispose() { this.worker.terminate(); }
 }

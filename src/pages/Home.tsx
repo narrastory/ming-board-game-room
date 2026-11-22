@@ -1,6 +1,8 @@
 import { BookOpen, Bot, ChartNoAxesCombined, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { EngineLoader } from '../components/EngineLoader';
+import { useEngine } from '../engine/loader';
 import logo from '../assets/logo.svg';
 
 const modes = [
@@ -12,6 +14,7 @@ const modes = [
 
 export default function Home() {
   const { t } = useTranslation();
+  const load = useEngine();
   return (
     <div className="home">
       <div className="home-intro">
@@ -27,6 +30,7 @@ export default function Home() {
           </Link>
         ))}
       </nav>
+      <EngineLoader compact load={load} />
     </div>
   );
 }
