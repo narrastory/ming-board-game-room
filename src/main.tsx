@@ -13,6 +13,7 @@ import { AppShell, PageHeader } from './components/layout/AppShell';
 import Home from './pages/Home';
 import PvP from './pages/PvP';
 import PlayAI from './pages/PlayAI';
+import Analysis from './pages/Analysis';
 
 function ModePage({ mode }: { mode: string }) {
   const { t } = useTranslation();
@@ -25,7 +26,8 @@ const router = createHashRouter([{
     { index: true, element: <Home /> },
     { path: 'pvp', element: <PvP /> },
     { path: 'ai', element: <PlayAI /> },
-    ...['analysis', 'learn'].map(mode => ({ path: mode, element: <ModePage mode={mode} /> })),
+    { path: 'analysis', element: <Analysis /> },
+    { path: 'learn', element: <ModePage mode="learn" /> },
     { path: '*', element: <Navigate to="/" replace /> },
   ],
 }]);

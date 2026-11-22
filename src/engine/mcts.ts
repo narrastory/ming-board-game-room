@@ -148,10 +148,11 @@ export class MCTS {
       try {
         if (opt.exactAll || e <= 14) {
           const vals = solveMoves(root.pl, root.ph, root.ol, root.oh, exactMs, opt.shouldStop);
-          return this.exactInfo(vals, elapsed());
+          const variationDeadline = Math.min(t0 + exactMs, performance.now() + (opt.exactAll ? 300 : 0));
+          return this.exactInfo(vals, t0, variationDeadline, opt.shouldStop);
         }
         const best = solveBest(root.pl, root.ph, root.ol, root.oh, exactMs, opt.shouldStop);
-        return this.exactInfo(new Map([[best.move, best.score]]), elapsed(), best.move);
+        return this.exactInfo(new Map([[best.move, best.score]]), t0, 0, opt.shouldStop);
       } catch (err) {
         if (!(err instanceof Timeout)) throw err;
       }
@@ -228,15 +229,39 @@ export class MCTS {
     }
   }
 
-  private exactInfo(vals: Map<number, number>, elapsedMs: number, best?: number): SearchInfo {
-    let b = best ?? -1, bv = -Infinity;
-    const moves: MoveStat[] = [];
-    for (const [sq, v] of vals) {
-      moves.push({ sq, visits: 0, q: nodeValue(v), score: v, prior: 0, exact: v, pv: [sq] });
-      if (best === undefined && v > bv) { bv = v; b = sq; }
+  private exactInfo(values: Map<number, number>, started: number, deadline: number, shouldStop?: () => boolean): SearchInfo {
+    const moves: MoveStat[] = [...values]
+      .sort((a, b) => b[1] - a[1])
+      .map(([sq, score]) => ({
+        sq, visits: 0, q: nodeValue(score), score, prior: 0, exact: score,
+        pv: this.exactVariation(sq, deadline, shouldStop),
+      }));
+    const best = moves[0];
+    return { moves, value: best.q, score: best.score, best: best.sq, pv: best.pv!, sims: 0, exact: true,
+      elapsedMs: performance.now() - started, rootVisits: this.root.N };
+  }
+
+  private exactVariation(square: number, deadline: number, shouldStop?: () => boolean): number[] {
+    const pv = [square];
+    let position = this.root;
+    for (let next = square, placements = 1; placements < 6 && performance.now() < deadline && !shouldStop?.();) {
+      position = child(position, next);
+      if (this.prepare(position)) break;
+      if (position.moves[0] === PASS) {
+        next = PASS;
+      } else {
+        try {
+          const { pl, ph, ol, oh } = position;
+          next = solveBest(pl, ph, ol, oh, deadline - performance.now(), shouldStop).move;
+          placements++;
+        } catch (err) {
+          if (!(err instanceof Timeout)) throw err;
+          break;
+        }
+      }
+      pv.push(next);
     }
-    const top = vals.get(b)!;
-    return { moves, value: nodeValue(top), score: top, best: b, pv: [b], sims: 0, exact: true, elapsedMs, rootVisits: this.root.N };
+    return pv;
   }
 
   info(exact: boolean, sims = 0, elapsedMs = 0): SearchInfo {

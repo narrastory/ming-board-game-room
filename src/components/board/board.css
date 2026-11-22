@@ -1,4 +1,4 @@
- .board-wrap {
+.board-wrap {
   --frame: 7px;
   width: 100%;
   position: relative;
@@ -38,6 +38,7 @@
   color: var(--text);
 }
 .board-cell.pale { background: var(--board-a); }
+.board-cell.best { background: var(--board-frame); }
 .board-cell.best::before,
 .board-cell[data-legal]:hover::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 .board-cell.best::before { background: var(--primary-soft); }
@@ -57,7 +58,7 @@
 .legal-dot { width: 22%; aspect-ratio: 1; opacity: .35; }
 .board-mark { position: relative; display: grid; justify-items: center; line-height: 1.1; font-size: clamp(12px, 2.4vw, 16px); font-weight: 650; }
 .board-mark.faint { color: var(--text-muted); }
-.board-cell.best .board-mark { color: var(--primary-hover); font-weight: 800; }
+.board-cell.best .board-mark { color: var(--primary); font-weight: 800; }
 .board-mark small { font-size: 10px; font-weight: 500; }
 .stone.ghost { opacity: .45; font-weight: 750; color: var(--text); }
 .stone.ghost.white { color: var(--bg); }
