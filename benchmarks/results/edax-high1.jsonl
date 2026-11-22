@@ -1,0 +1,4 @@
+{"edax_depth": 5, "simulations": 400, "games": 200, "wins": 173, "draws": 4, "losses": 23, "score": 0.875, "mean_disc_margin": 0.55, "median_disc_margin": 3, "seconds": 96}
+{"edax_depth": 10, "simulations": 400, "games": 200, "wins": 86, "draws": 13, "losses": 101, "score": 0.4625, "mean_disc_margin": -16.095, "median_disc_margin": -6, "seconds": 116}
+{"edax_depth": 12, "simulations": 400, "games": 200, "wins": 71, "draws": 13, "losses": 116, "score": 0.3875, "mean_disc_margin": -19.505, "median_disc_margin": -22, "seconds": 111}
+{"edax_depth": 15, "simulations": 400, "games": 200, "wins": 52, "draws": 14, "losses": 134, "score": 0.295, "mean_disc_margin": -24.09, "median_disc_margin": -30, "seconds": 130}

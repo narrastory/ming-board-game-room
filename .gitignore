@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+ming_reversi/_native*.pyd
+ming_reversi/_native*.so
+.pytest_cache/
