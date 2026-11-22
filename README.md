@@ -1,6 +1,6 @@
 # 黑白棋 · 神经网络引擎（纯静态网页）
 
-React + Vite 前端。模型权重（ONNX，FP16，约 2 MB）随网页一起发布，推理和搜索全部在用户浏览器里完成，不需要后端。
+React + Vite 前端。模型权重（Ming-Reversi h1，ONNX，FP16，1.95 MB）随网页一起发布，推理和搜索全部在用户浏览器里完成，不需要后端。
 
 ## 功能
 
@@ -32,4 +32,4 @@ npm run test:engine  # 位棋盘 + 求解器对照 C++ 参考实现（300 个局
 
 `scripts/e2e.ts`、`scripts/e2e2.ts` 用本机 Chrome（playwright-core）跑端到端测试：加载引擎、分析、人机对局一整盘、全盘分析、手机宽度截图。
 
-更换模型：在 `../reversi-core-v0.3` 中运行 `tools/export_onnx.py <weights.pt> public/models/model.onnx --fp16`。
+当前模型：Ming-Reversi h1（`../Ming-Reversi/ming_reversi/weights/ming-reversi-h1.onnx`，1.95 MB）。更换模型时把新的 ONNX 文件复制为 `public/models/model.onnx`。
