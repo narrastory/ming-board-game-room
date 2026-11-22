@@ -1,0 +1,86 @@
+ .board-wrap {
+  --frame: 7px;
+  width: 100%;
+  position: relative;
+  padding-top: 18px;
+}
+.board-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  background: var(--board-frame);
+  border: var(--frame) solid var(--board-frame);
+  border-radius: 10px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.board-columns, .board-rows {
+  position: absolute;
+  display: grid;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 12px;
+  align-items: center;
+  line-height: 1;
+}
+.board-columns { inset: 0 var(--frame) auto; height: 16px; grid-template-columns: repeat(8, 1fr); }
+.board-rows { inset: calc(18px + var(--frame)) 100% var(--frame) auto; width: 16px; grid-template-rows: repeat(8, 1fr); }
+.board-cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: var(--board-b);
+  color: var(--text);
+}
+.board-cell.pale { background: var(--board-a); }
+.board-cell.best::before,
+.board-cell[data-legal]:hover::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.board-cell.best::before { background: var(--primary-soft); }
+.board-cell[data-legal]:hover::after { background: rgb(255 255 255 / .06); }
+.board-cell:not([data-legal]) { cursor: default; }
+.board-cell:focus-visible { outline-offset: -3px; z-index: 1; }
+.stone, .legal-dot, .before-flip, .score-stone { border-radius: 50%; display: block; }
+.black { background-color: var(--stone-black); }
+.white { background-color: var(--stone-white); }
+.stone { width: 78%; aspect-ratio: 1; position: relative; display: grid; place-items: center; }
+.stone.white, .before-flip.white { border: 1px solid rgb(0 0 0 / .25); }
+.stone.highlight { outline: 2px solid var(--primary); outline-offset: 2px; }
+.stone.placed { animation: place-stone 120ms ease-out both; }
+.stone.flip { animation: flip-stone 240ms ease-in-out var(--flip-delay) both; }
+.before-flip { position: absolute; inset: -1px; animation: flip-color 240ms step-end var(--flip-delay) both; }
+.last-move { width: 14%; aspect-ratio: 1; border-radius: 50%; background: var(--warning); }
+.legal-dot { width: 22%; aspect-ratio: 1; opacity: .35; }
+.board-mark { position: relative; display: grid; justify-items: center; line-height: 1.1; font-size: clamp(12px, 2.4vw, 16px); font-weight: 650; }
+.board-mark.faint { color: var(--text-muted); }
+.board-cell.best .board-mark { color: var(--primary-hover); font-weight: 800; }
+.board-mark small { font-size: 10px; font-weight: 500; }
+.stone.ghost { opacity: .45; font-weight: 750; color: var(--text); }
+.stone.ghost.white { color: var(--bg); }
+.pass-toast {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% + 9px);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 92%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  text-align: center;
+  pointer-events: none;
+}
+@keyframes place-stone { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes flip-stone { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0); } }
+@keyframes flip-color { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .stone.placed, .stone.flip { animation: none; }
+  .before-flip { display: none; }
+}

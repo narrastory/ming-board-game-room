@@ -2,11 +2,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, Navigate, RouterProvider } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import '@fontsource-variable/inter';
 import './styles/globals.css';
+import './styles/game.css';
+import { unlockAudio } from './audio/sound';
 import './i18n';
 import { AppShell, PageHeader } from './components/layout/AppShell';
 import Home from './pages/Home';
+import PvP from './pages/PvP';
 
 function ModePage({ mode }: { mode: string }) {
   const { t } = useTranslation();
@@ -17,10 +19,14 @@ const router = createHashRouter([{
   element: <AppShell />,
   children: [
     { index: true, element: <Home /> },
-    ...['ai', 'analysis', 'pvp', 'learn'].map(mode => ({ path: mode, element: <ModePage mode={mode} /> })),
+    { path: 'pvp', element: <PvP /> },
+    ...['ai', 'analysis', 'learn'].map(mode => ({ path: mode, element: <ModePage mode={mode} /> })),
     { path: '*', element: <Navigate to="/" replace /> },
   ],
 }]);
+
+window.addEventListener('pointerdown', unlockAudio, { capture: true });
+window.addEventListener('keydown', unlockAudio, { capture: true });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><RouterProvider router={router} /></StrictMode>,
