@@ -1,0 +1,58 @@
+export default {
+  site: {
+    name: 'Reversi Online', shortName: 'Reversi',
+    tagline: 'Play against AI in your browser — everything runs on your device',
+    language: '中文',
+  },
+  home: {
+    ai: 'Play vs AI', aiDesc: 'Five difficulty levels',
+    analysis: 'Analysis', analysisDesc: 'Live evaluation of every move',
+    pvp: 'Two Players', pvpDesc: 'Take turns with a friend',
+    learn: 'Rules & About', learnDesc: 'Learn Reversi in three minutes',
+  },
+  common: {
+    back: 'Back', newGame: 'New game', undo: 'Undo', black: 'Black', white: 'White',
+    toMove: '{{side}} to move', pass: '{{side}} has no moves and passes', cancel: 'Cancel',
+    gameOver: 'Game over', history: 'Game history', noMoves: 'Moves will appear here.',
+    board: 'Reversi board',
+  },
+  ai: {
+    youPlay: 'You play', black: 'Black (first)', white: 'White (second)', strength: 'AI strength',
+    maxTime: 'Max AI thinking time', maxTimeDesc: 'The longest the AI may think per move',
+    seconds: '{{n}} s', thinking: 'AI is thinking', restartConfirm: 'Start a new game?',
+    settings: 'Game settings', error: 'The AI could not move.', retry: 'Retry move',
+    levels: {
+      beginner: 'Beginner', beginnerDesc: 'Win even if you just learned the rules',
+      easy: 'Easy', easyDesc: 'A relaxed game',
+      medium: 'Medium', mediumDesc: 'A game worth thinking through',
+      hard: 'Hard', hardDesc: 'A challenge for experienced players',
+      master: 'Master', masterDesc: 'Uses the full power of your device',
+    },
+  },
+  over: {
+    youWin: 'You win!', youLose: 'You lose', draw: 'Draw', blackWins: 'Black wins',
+    whiteWins: 'White wins', again: 'Play again', view: 'View board',
+  },
+  analysis: {
+    winrate: 'Win rate', trend: 'Trend', candidates: 'Candidate moves', candidateTab: 'Candidates',
+    engine: 'Engine', running: 'Analysing', done: 'Done', paused: 'Paused', pause: 'Pause',
+    resume: 'Continue', searches: '{{n}} searches', speed: '{{n}}/s', exact: 'exact',
+    exactWin: 'Win', exactLoss: 'Loss', exactDraw: 'Draw', exactBlack: 'Black wins {{score}}',
+    exactWhite: 'White wins {{score}}', moves: 'Moves', copy: 'Copy moves', copied: 'Copied',
+    copyError: 'Could not copy moves', import: 'Import', importLabel: 'Move record',
+    importError: 'Move {{n}} is illegal', reset: 'New position', empty: 'Waiting for analysis',
+    failed: 'Analysis failed', move: 'Move {{current}} / {{total}}', first: 'First position',
+    previous: 'Previous move', next: 'Next move', last: 'Latest position',
+  },
+  loader: {
+    title: 'Loading the Ming-Reversi engine',
+    note: 'The model is only about 2 MB · downloaded once, instant afterwards',
+    starting: 'Starting the engine…', ready: 'Engine ready',
+    failed: 'Failed to load the engine', retry: 'Retry', download: '{{loaded}} / {{total}} MB',
+    requestFailed: 'Could not download {{file}}', workerFailed: 'Could not start the engine worker',
+  },
+  backend: { gpu: 'WebGPU + CPU ×{{n}}', cpu: 'CPU ×{{n}}', single: 'Single-threaded CPU' },
+  github: { soon: 'Coming soon', label: 'GitHub' },
+  learn: { rules: 'Rules', about: 'About', playNow: 'Play a game against the AI' },
+  footer: 'Copyright © 2026 narrastory',
+};

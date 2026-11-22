@@ -1,0 +1,58 @@
+export default {
+  site: {
+    name: '黑白棋在线对弈平台', shortName: '黑白棋',
+    tagline: '在浏览器里与 AI 对弈，所有计算都在你的设备上完成',
+    language: 'English',
+  },
+  home: {
+    ai: '对战 AI', aiDesc: '挑战五个难度',
+    analysis: '棋局分析', analysisDesc: '实时评估每一步',
+    pvp: '双人对战', pvpDesc: '和朋友轮流落子',
+    learn: '规则与关于', learnDesc: '三分钟学会黑白棋',
+  },
+  common: {
+    back: '返回', newGame: '重新开始', undo: '悔棋', black: '黑方', white: '白方',
+    toMove: '{{side}}行棋', pass: '{{side}}无子可下，跳过一手', cancel: '取消',
+    gameOver: '对局结束', history: '棋局历史', noMoves: '落子后将在此显示着法。',
+    board: '黑白棋棋盘',
+  },
+  ai: {
+    youPlay: '你执', black: '执黑（先手）', white: '执白（后手）', strength: 'AI 强度',
+    maxTime: 'AI 最长思考时间', maxTimeDesc: 'AI 每步最多思考的时间',
+    seconds: '{{n}} 秒', thinking: 'AI 思考中', restartConfirm: '重新开始一局？',
+    settings: '对局设置', error: 'AI 无法落子。', retry: '重试落子',
+    levels: {
+      beginner: '入门', beginnerDesc: '刚学会规则也能赢',
+      easy: '简单', easyDesc: '适合休闲对弈',
+      medium: '中等', mediumDesc: '需要认真思考',
+      hard: '困难', hardDesc: '有经验的玩家才能取胜',
+      master: '大师', masterDesc: '发挥你电脑的全部性能',
+    },
+  },
+  over: {
+    youWin: '你赢了！', youLose: '你输了', draw: '平局', blackWins: '黑方获胜',
+    whiteWins: '白方获胜', again: '再来一局', view: '查看棋盘',
+  },
+  analysis: {
+    winrate: '胜率', trend: '局势', candidates: '候选着法', candidateTab: '候选',
+    engine: '引擎状态', running: '分析中', done: '分析完成', paused: '已暂停', pause: '暂停',
+    resume: '继续', searches: '{{n}} 次', speed: '{{n}} 次/秒', exact: '精确',
+    exactWin: '必胜', exactLoss: '必败', exactDraw: '和棋', exactBlack: '黑方必胜 {{score}}',
+    exactWhite: '白方必胜 {{score}}', moves: '棋谱', copy: '复制棋谱', copied: '已复制',
+    copyError: '无法复制棋谱', import: '导入棋谱', importLabel: '棋谱字符串',
+    importError: '第 {{n}} 手不合法', reset: '新局面', empty: '等待分析结果',
+    failed: '分析失败', move: '第 {{current}} / {{total}} 手', first: '开局',
+    previous: '后退一步', next: '前进一步', last: '最新局面',
+  },
+  loader: {
+    title: '正在加载 Ming-Reversi 引擎',
+    note: '模型仅约 2 MB · 只有第一次需要下载，之后打开秒进',
+    starting: '正在启动引擎…', ready: '引擎已就绪',
+    failed: '引擎加载失败', retry: '重试', download: '{{loaded}} / {{total}} MB',
+    requestFailed: '无法下载 {{file}}', workerFailed: '无法启动引擎工作线程',
+  },
+  backend: { gpu: 'WebGPU + CPU {{n}} 线程', cpu: 'CPU {{n}} 线程', single: 'CPU 单线程' },
+  github: { soon: '即将开源', label: 'GitHub' },
+  learn: { rules: '规则', about: '关于', playNow: '去和 AI 下一盘' },
+  footer: 'Copyright © 2026 narrastory',
+};

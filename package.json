@@ -15,15 +15,24 @@
     "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.11.0"
+    "recharts": "^3.11.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "i18next": "^27.2.3",
+    "lucide-react": "^1.77.0",
+    "radix-ui": "^1.8.1",
+    "react-i18next": "^18.0.3",
+    "react-router": "^7.18.6"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "mathjax-full": "^3.2.1",
     "oxlint": "^1.90.0",
     "playwright-core": "^1.65.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.3.6"
