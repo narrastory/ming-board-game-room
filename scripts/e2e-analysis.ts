@@ -15,13 +15,13 @@ try {
   page.on('console', message => { if (message.type() === 'error' && !message.text().includes('VerifyEachNodeIsAssignedToAnEp')) errors.push(message.text()); });
   const base = process.argv[2] ?? 'http://localhost:4173/';
   await page.goto(base + '#/analysis');
-  const grid = page.locator('.board-grid');
+  const grid = page.locator('.grid');
   const board = page.getByRole('group', { name: 'Reversi board' });
-  const navigation = page.locator('.ply-label');
-  const state = page.locator('.run-status');
+  const navigation = page.locator('.ply');
+  const state = page.locator('.run');
   const cell = (name: string) => board.getByRole('button', { name, exact: true });
-  await page.locator('.board-cell.best .board-mark').waitFor({ timeout: 60000 });
-  assert.match(await page.locator('.board-cell.best .board-mark').innerText(), /\d+%/);
+  await page.locator('.sq.best .mark').waitFor({ timeout: 60000 });
+  assert.match(await page.locator('.sq.best .mark').innerText(), /\d+%/);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await state.getByText('Paused').waitFor();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -33,13 +33,13 @@ try {
     }, hidden);
     await state.getByText(hidden ? 'Paused' : 'Analysing').waitFor();
   }
-  await page.locator('.candidate-panel li').first().hover();
+  await page.locator('.candidates li').first().hover();
   await page.locator('.stone.ghost').nth(3).waitFor();
   await page.locator('h1').hover();
   await page.locator('.stone.ghost').first().waitFor({ state: 'hidden' });
   await cell('d3').click();
   await navigation.getByText('Move 1 / 1').waitFor();
-  await page.locator('.board-cell.best .board-mark').waitFor();
+  await page.locator('.sq.best .mark').waitFor();
   const scroll = await page.evaluate(() => window.scrollY);
   await grid.hover();
   await page.mouse.wheel(0, -100);
@@ -76,14 +76,14 @@ try {
   await record.fill(exportRecord(endgame));
   await submit.click();
   await navigation.getByText('Move 55 / 55').waitFor();
-  await page.locator('.win-panel .exact-tag').waitFor();
-  assert.match(await page.locator('.board-cell.best .board-mark').innerText(), /^[+−]?\d+\s*exact$/i);
-  assert.equal(await page.locator('.candidate-panel li').first().locator('strong').innerText(), await page.locator('.board-cell.best').getAttribute('aria-label'));
+  await page.locator('.verdict').waitFor();
+  assert.match(await page.locator('.sq.best .mark').innerText(), /^[+−]?\d+\s*exact$/i);
+  assert.equal(await page.locator('.candidates li').first().locator('strong').innerText(), await page.locator('.sq.best').getAttribute('aria-label'));
 
   await page.getByRole('button', { name: 'New position' }).click();
-  await page.locator('.board-cell.best .board-mark').waitFor();
+  await page.locator('.sq.best .mark').waitFor();
   await cell(squareName(19)).click();
-  await page.locator('.board-cell.best .board-mark').waitFor();
+  await page.locator('.sq.best .mark').waitFor();
   await page.locator('h1').hover();
   await page.screenshot({ path: 'shots/analysis-1280.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -95,15 +95,15 @@ try {
   await page.getByRole('button', { name: 'New position' }).click();
   await page.getByRole('tab', { name: 'Candidates' }).click();
   await state.getByText('Done').waitFor({ timeout: 120000 });
-  assert.match(await page.locator('.engine-metrics').innerText(), /30,000 searches/);
+  assert.match(await page.locator('.engine-numbers').innerText(), /30,000 searches/);
   await cell('d3').click();
-  await page.locator('.board-cell.best .board-mark').waitFor();
+  await page.locator('.sq.best .mark').waitFor();
   await page.getByRole('button', { name: 'Previous move' }).click();
   await state.getByText('Done').waitFor();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await state.getByText('Analysing').waitFor();
   await page.waitForFunction(() => {
-    const count = document.querySelector('.engine-metrics span')?.textContent;
+    const count = document.querySelector('.engine-numbers span')?.textContent;
     return count && Number(count.replace(/\D/g, '')) > 30000;
   });
   assert.deepEqual(errors, []);

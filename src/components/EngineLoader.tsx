@@ -1,50 +1,53 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Engine } from '../engine/client';
+import { beginGame } from '../game/state';
 import { useBackendLabel, type useEngine } from '../engine/loader';
+import { Board } from './board/Board';
 
-function Ready({ engine }: { engine: Engine }) {
-  const { t } = useTranslation();
-  const backend = useBackendLabel(engine);
-  const [quiet, setQuiet] = useState(false);
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setQuiet(true), 2000);
-    return () => window.clearTimeout(timeout);
-  }, []);
-  return <div className={'engine-ready' + (quiet ? ' quiet' : '')} role="status">
-    <span className="ready-dot" aria-hidden="true" /><span>{t('loader.ready')}</span><span aria-hidden="true">·</span><span>{backend}</span>
-  </div>;
-}
+const opening = beginGame().frames[0];
 
-export function EngineLoader({ compact = false, load }: {
-  compact?: boolean; load: ReturnType<typeof useEngine>;
-}) {
+function Progress({ load }: { load: ReturnType<typeof useEngine> }) {
   const { t, i18n } = useTranslation();
   const { state, retry } = load;
-  if (state.phase === 'ready') return compact ? <Ready engine={state.engine} /> : null;
+  if (state.phase === 'ready') return null;
+  if (state.phase === 'failed') {
+    return (
+      <div className="loading failed" role="alert">
+        <p><strong>{t('loader.failed')}</strong></p>
+        <p className="muted">{t(state.error, { file: state.file })}</p>
+        <button type="button" className="btn" onClick={() => void retry()}>{t('loader.retry')}</button>
+      </div>
+    );
+  }
   const downloading = state.phase === 'downloading';
   const format = new Intl.NumberFormat(i18n.resolvedLanguage, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const label = state.phase === 'failed' ? 'failed' : state.phase === 'starting' ? 'starting' : 'title';
   return (
-    <div className={'panel loader-card' + (compact ? ' compact-loader' : '')} aria-busy={state.phase !== 'failed'}>
-      <div className="loader-heading">
-        <h2>{t('loader.' + label)}</h2>
-        {downloading && compact && <strong>{Math.round(100 * state.loaded / state.total)}%</strong>}
+    <div className="loading" aria-busy="true">
+      <p><strong>{t(state.phase === 'starting' ? 'loader.starting' : 'loader.title')}</strong></p>
+      <div className="bar" role="progressbar" aria-label={t('loader.title')}
+        aria-valuemin={0} aria-valuemax={downloading ? state.total : undefined} aria-valuenow={downloading ? state.loaded : undefined}>
+        <span className={downloading ? '' : 'indeterminate'} style={downloading ? { width: (100 * state.loaded / state.total) + '%' } : undefined} />
       </div>
-      {state.phase === 'failed' ? (
-        <>
-          <p className="loader-error" role="alert">{t(state.error, { file: state.file })}</p>
-          <button type="button" className="button" onClick={() => void retry()}>{t('loader.retry')}</button>
-        </>
-      ) : (
-        <>
-          <div className="loader-progress">
-            <progress value={downloading ? state.loaded : undefined} max={downloading ? state.total : undefined} aria-label={t('loader.title')} />
-            {downloading && <span>{t('loader.download', { loaded: format.format(state.loaded / 1e6), total: format.format(state.total / 1e6) })}</span>}
-          </div>
-          <p className="muted">{t('loader.note')}</p>
-        </>
-      )}
+      <p className="muted num">
+        {downloading && <span>{t('loader.download', { loaded: format.format(state.loaded / 1e6), total: format.format(state.total / 1e6) })}</span>}
+        {' '}{t('loader.note')}
+      </p>
     </div>
   );
+}
+
+/** In place of the board while the engine loads: the opening position, dimmed, with the progress on top. */
+export function BoardLoader({ load }: { load: ReturnType<typeof useEngine> }) {
+  return <Board frame={opening} dim overlay={<div className="board-toast action loader-toast"><Progress load={load} /></div>} />;
+}
+
+/** One line on the home page: progress while loading, then where the engine runs. */
+export function EngineLine({ load }: { load: ReturnType<typeof useEngine> }) {
+  if (load.state.phase !== 'ready') return <Progress load={load} />;
+  return <Ready engine={load.state.engine} />;
+}
+
+function Ready({ engine }: { engine: Parameters<typeof useBackendLabel>[0] }) {
+  const { t } = useTranslation();
+  const backend = useBackendLabel(engine);
+  return <p className="engine-ready" role="status"><i className="disc white" aria-hidden="true" />{t('loader.readyOn', { backend })}</p>;
 }

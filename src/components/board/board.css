@@ -1,98 +1,73 @@
-.board-wrap {
-  --frame: 7px;
-  width: 100%;
-  position: relative;
-  padding-top: 18px;
+.board { --rim: 10px; --coord: 22px; position: relative; width: 100%; padding: var(--coord) 0 0 var(--coord); }
+.board.small { --rim: 5px; --coord: 0px; }
+.coords { position: absolute; display: grid; color: var(--sage-2); font-size: 13px; line-height: 1; text-align: center; align-items: center; }
+.coords.cols { left: calc(var(--coord) + var(--rim)); right: var(--rim); top: 0; height: var(--coord); grid-template-columns: repeat(8, 1fr); }
+.coords.rows { top: calc(var(--coord) + var(--rim)); bottom: var(--rim); left: 0; width: var(--coord); grid-template-rows: repeat(8, 1fr); padding-right: 6px; }
+
+/* The felt: rim, then drawn grid lines (1px gaps over the line colour), then four star points. */
+.felt { position: relative; padding: var(--rim); background: var(--felt-edge); border-radius: 14px; }
+.board.small .felt { border-radius: 9px; }
+.grid {
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: 1px; aspect-ratio: 1; background: var(--felt-line); border: 1px solid var(--felt-line); border-radius: 4px; overflow: hidden;
 }
-.board-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  aspect-ratio: 1;
-  background: var(--board-frame);
-  border: var(--frame) solid var(--board-frame);
-  border-radius: 10px;
-  overflow: hidden;
-  isolation: isolate;
+/* Star points sit on the line intersections c3/f3/c6/f6 (a quarter of the way in from each edge). */
+.star {
+  position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: var(--felt-line); pointer-events: none;
+  left: calc(var(--rim) + (100% - 2 * var(--rim)) * var(--x));
+  top: calc(var(--rim) + (100% - 2 * var(--rim)) * var(--y));
 }
-.board-columns, .board-rows {
-  position: absolute;
-  display: grid;
-  text-align: center;
-  color: var(--text-faint);
-  font-size: 12px;
-  align-items: center;
-  line-height: 1;
+.board.dim .grid, .board.dim .star { opacity: .45; }
+
+.sq {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0;
+  border: 0; border-radius: 0; background: var(--felt); color: var(--ivory);
 }
-.board-columns { inset: 0 var(--frame) auto; height: 16px; grid-template-columns: repeat(8, 1fr); }
-.board-rows { inset: calc(18px + var(--frame)) 100% var(--frame) auto; width: 16px; grid-template-rows: repeat(8, 1fr); }
-.board-cell {
-  display: grid;
-  place-items: center;
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  background: var(--board-b);
-  color: var(--text);
+.sq:not([data-legal]) { cursor: default; }
+.sq[data-legal]:hover { background: #237556; }
+.sq:focus-visible { outline: 2px solid var(--mint); outline-offset: -2px; z-index: 1; }
+.sq.best { background: #1a5a40; box-shadow: inset 0 0 0 2px var(--mint); }
+.sq.focus { box-shadow: inset 0 0 0 2px var(--mint); }
+
+.stone { position: relative; width: 80%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.stone.black, .before.black, .hint.black { background: var(--ink); }
+.stone.white, .before.white, .hint.white { background: var(--ivory); }
+.stone.highlight { box-shadow: 0 0 0 2px var(--felt), 0 0 0 4px var(--mint); }
+.before { position: absolute; inset: 0; border-radius: 50%; animation: flip-colour 260ms step-end var(--flip-delay) both; }
+.stone.placed { animation: place 150ms ease-out both; }
+.stone.flip { animation: flip 260ms ease-in-out var(--flip-delay) both; }
+.last { width: 16%; aspect-ratio: 1; border-radius: 50%; background: var(--mint); }
+.hint { width: 24%; aspect-ratio: 1; border-radius: 50%; opacity: .4; }
+.stone.ghost { opacity: .5; font-size: clamp(11px, 1.8vw, 15px); font-weight: 600; color: var(--ivory); }
+.stone.ghost.white { color: var(--ink); }
+
+.mark { display: grid; justify-items: center; line-height: 1.05; font-size: clamp(12px, 2.3vw, 17px); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ivory); }
+.mark.faint { color: var(--sage); }
+.mark small { font-size: 10px; font-weight: 400; color: var(--sage); }
+.sq.best .mark { color: var(--mint); font-weight: 700; }
+
+.board-toast {
+  position: absolute; z-index: 2; left: calc(50% + var(--coord) / 2); top: calc(50% + var(--coord) / 2); translate: -50% -50%;
+  width: max-content; max-width: 86%; padding: 12px 20px; border-radius: 999px;
+  background: var(--night-2); border: 1px solid var(--rule); text-align: center; pointer-events: none;
 }
-.board-cell.pale { background: var(--board-a); }
-.board-cell.best { background: var(--board-frame); }
-.board-cell.best::before,
-.board-cell[data-legal]:hover::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.board-cell.best::before { background: var(--primary-soft); }
-.board-cell[data-legal]:hover::after { background: rgb(255 255 255 / .06); }
-.board-cell:not([data-legal]) { cursor: default; }
-.board-cell:focus-visible { outline-offset: -3px; z-index: 1; }
-.stone, .legal-dot, .before-flip, .score-stone { border-radius: 50%; display: block; }
-.black { background-color: var(--stone-black); }
-.white { background-color: var(--stone-white); }
-.stone { width: 78%; aspect-ratio: 1; position: relative; display: grid; place-items: center; }
-.stone.white, .before-flip.white { border: 1px solid rgb(0 0 0 / .25); }
-.stone.highlight { outline: 2px solid var(--primary); outline-offset: 2px; }
-.stone.placed { animation: place-stone 120ms ease-out both; }
-.stone.flip { animation: flip-stone 240ms ease-in-out var(--flip-delay) both; }
-.before-flip { position: absolute; inset: -1px; animation: flip-color 240ms step-end var(--flip-delay) both; }
-.last-move { width: 14%; aspect-ratio: 1; border-radius: 50%; background: var(--warning); }
-.legal-dot { width: 22%; aspect-ratio: 1; opacity: .35; }
-.board-mark { position: relative; display: grid; justify-items: center; line-height: 1.1; font-size: clamp(12px, 2.4vw, 16px); font-weight: 650; }
-.board-mark.faint { color: var(--text-muted); }
-.board-cell.best .board-mark { color: var(--primary); font-weight: 800; }
-.board-mark small { font-size: 10px; font-weight: 500; }
-.stone.ghost { opacity: .45; font-weight: 750; color: var(--text); }
-.stone.ghost.white { color: var(--bg); }
-.pass-toast {
-  position: absolute;
-  z-index: 2;
-  top: calc(50% + 9px);
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: max-content;
-  max-width: 92%;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  text-align: center;
-  pointer-events: none;
+.board-toast.action { pointer-events: auto; border-radius: 18px; display: grid; gap: 10px; justify-items: center; padding: 16px 20px; }
+
+@keyframes place { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0); } }
+@keyframes flip-colour { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@media (width < 640px) {
+  .board { --rim: 6px; --coord: 16px; }
+  .coords { font-size: 11px; }
+  .star { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; }
 }
-@keyframes place-stone { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes flip-stone { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0); } }
-@keyframes flip-color { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .stone.placed, .stone.flip { animation: none; }
-  .before-flip { display: none; }
-}
-@media (width < 375px) {
-  .game-board .board-wrap { --frame: 4px; }
-  .game-board .board-grid::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 2px solid var(--board-frame);
-    border-radius: 6px;
-    pointer-events: none;
-  }
+@media (width < 400px) {
+  /* Small phones: every pixel goes to the squares (≥ 40px touch targets). The rim is drawn outside the box
+     with a box-shadow, and the coordinate labels are dropped. */
+  .board.full { --rim: 0px; --coord: 0px; }
+  .board.full .coords { display: none; }
+  .board.full .felt { box-shadow: 0 0 0 5px var(--felt-edge); border-radius: 3px; }
+  .board.full .grid { border: 0; border-radius: 2px; }
 }

@@ -22,9 +22,9 @@ try {
   // Give the exact solver time to start before superseding it with an opening search.
   await page.waitForTimeout(100);
   await page.getByRole('button', { name: 'First position' }).click();
-  await page.locator('.board-cell.best .board-mark').waitFor({ timeout: 1000 });
+  await page.locator('.sq.best .mark').waitFor({ timeout: 1000 });
   await page.getByRole('button', { name: 'Latest position' }).click();
-  await page.locator('.win-panel .exact-tag').waitFor({ timeout: 10000 });
+  await page.locator('.verdict').waitFor({ timeout: 10000 });
   assert.deepEqual(errors, []);
   console.log('Single-thread CPU and cancellable exact endgame passed without a service worker');
 } finally {

@@ -16,7 +16,7 @@ try {
   await page.getByRole('heading', { name: '模型结构' }).waitFor();
   assert.equal(await page.locator('.formula svg').count(), 4);
   assert.equal(await page.locator('[data-mjx-error]').count(), 0);
-  assert.deepEqual(await page.locator('.benchmark tbody tr').allTextContents(), ['517342387.5%', '10861310146.3%', '12711311638.8%', '15521413429.5%']);
+  assert.deepEqual(await page.locator('.bench tbody tr').allTextContents(), ['517342387.5%', '10861310146.3%', '12711311638.8%', '15521413429.5%']);
   await page.screenshot({ path: 'shots/about-1280.png', fullPage: true });
   await page.getByRole('button', { name: 'English' }).click();
   await page.getByRole('heading', { name: 'Model architecture' }).waitFor();

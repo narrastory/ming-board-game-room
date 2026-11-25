@@ -17,8 +17,9 @@ try {
   await page.goto(url);
   await page.getByRole('progressbar', { name: 'Loading the Ming-Reversi engine' }).waitFor();
   await page.waitForFunction(() => {
-    const bar = document.querySelector<HTMLProgressElement>('progress');
-    return bar && bar.value > 0 && bar.value < bar.max;
+    const bar = document.querySelector('[role=progressbar]');
+    const value = Number(bar?.getAttribute('aria-valuenow')), max = Number(bar?.getAttribute('aria-valuemax'));
+    return value > 0 && value < max;
   });
   await page.screenshot({ path: 'shots/loading-1280.png' });
   await page.setViewportSize({ width: 390, height: 844 });

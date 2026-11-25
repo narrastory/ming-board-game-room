@@ -2,8 +2,8 @@ import { RotateCcw, Undo2 } from 'lucide-react';
 import { Slider } from 'radix-ui';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GameBoard } from '../components/board/GameBoard';
-import { EngineLoader } from '../components/EngineLoader';
+import { GameBoard, Scoreboard } from '../components/board/GameBoard';
+import { BoardLoader } from '../components/EngineLoader';
 import { GameOverDialog } from '../components/GameOverDialog';
 import { PageHeader } from '../components/layout/AppShell';
 import { Modal } from '../components/ui/Modal';
@@ -20,6 +20,7 @@ export default function PlayAI() {
   const { state, frame, animated, passedSide, showResult, setShowResult, place, replace } = useGame();
   const [side, setSide] = useState(BLACK);
   const [level, setLevel] = useState<Level>('medium');
+  const [preview, setPreview] = useState<number>();
   const [seconds, setSeconds] = useState(5);
   const [confirmSide, setConfirmSide] = useState<number>();
   const [failedFrame, setFailedFrame] = useState<typeof frame>();
@@ -82,65 +83,73 @@ export default function PlayAI() {
     else restart(nextSide);
   }
 
+  const you = t('ai.you');
+  const names: [string, string] = side === BLACK ? [you, 'AI'] : ['AI', you];
+  const status = thinking ? <span className="thinking">{t('ai.thinking')}</span> : undefined;
+  const shown = levels.indexOf(preview !== undefined ? levels[preview] : level);
+  const scoreboard = <Scoreboard frame={frame} names={names} status={status} />;
+
   return (
     <div className="page">
       <PageHeader>{t('home.ai')}</PageHeader>
-      <div className="game-layout">
-        <div className="game-board">
+      <div className="play">
+        {scoreboard}
+        <div className="play-board">
           {engine ? (
-            <GameBoard frame={frame} animated={animated} passedSide={passedSide} onMove={place} thinking={thinking} locked={aiTurn}
+            <GameBoard frame={frame} animated={animated} passedSide={passedSide} onMove={place} locked={aiTurn}
               overlay={failed && (
-                <div className="pass-toast retry-toast" role="alert">
+                <div className="board-toast action" role="alert">
                   <p>{t('ai.error')}</p>
-                  <button className="button" type="button" onClick={() => { setFailedFrame(undefined); void load.retry(); }}>{t('ai.retry')}</button>
+                  <button className="btn" type="button" onClick={() => { setFailedFrame(undefined); void load.retry(); }}>{t('ai.retry')}</button>
                 </div>
               )} />
-          ) : <EngineLoader load={load} />}
+          ) : <BoardLoader load={load} />}
         </div>
-        <aside className="game-sidebar ai-sidebar">
-          <section className="panel ai-settings">
-            <h2>{t('ai.settings')}</h2>
-            <fieldset>
-              <legend>{t('ai.youPlay')}</legend>
-              <div className="segments side-segments">
-                {[BLACK, WHITE].map(color => (
-                  <button key={color} type="button" aria-pressed={side === color} onClick={() => selectSide(color)}>
-                    {t(color === BLACK ? 'ai.black' : 'ai.white')}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>{t('ai.strength')}</legend>
-              <div className="segments level-segments">
-                {levels.map(strength => (
-                  <button key={strength} type="button" aria-pressed={level === strength} onClick={() => setLevel(strength)}>
-                    {t('ai.levels.' + strength)}
-                  </button>
-                ))}
-              </div>
-              <p className="muted">{t('ai.levels.' + level + 'Desc')}</p>
-            </fieldset>
-            <div className="time-setting">
-              <div><span id="ai-time-label">{t('ai.maxTime')}</span><output>{t('ai.seconds', { n: seconds })}</output></div>
-              <Slider.Root className="time-slider" value={[seconds]} min={1} max={30} step={1} onValueChange={([value]) => setSeconds(value)}>
-                <Slider.Track className="slider-track"><Slider.Range className="slider-range" /></Slider.Track>
-                <Slider.Thumb className="slider-thumb" aria-labelledby="ai-time-label" aria-valuetext={t('ai.seconds', { n: seconds })} />
-              </Slider.Root>
-              <p className="muted">{t('ai.maxTimeDesc')}</p>
+        <aside className="side">
+          <section className="section">
+            <h2 id="ai-side">{t('ai.youPlay')}</h2>
+            <div className="choice" role="radiogroup" aria-labelledby="ai-side">
+              {[BLACK, WHITE].map(color => (
+                <button key={color} type="button" role="radio" className="btn" aria-checked={side === color} onClick={() => selectSide(color)}>
+                  <i className={'disc ' + (color === BLACK ? 'black' : 'white')} aria-hidden="true" />{t(color === BLACK ? 'ai.black' : 'ai.white')}
+                </button>
+              ))}
             </div>
           </section>
-          <div className="button-row ai-actions">
-            <button type="button" className="button" disabled={previousTurn(state, side) < 0} onClick={() => replace(undoToSide(state, side))}><Undo2 size={16} />{t('common.undo')}</button>
-            <button type="button" className="button primary" onClick={() => restart()}><RotateCcw size={16} />{t('common.newGame')}</button>
-          </div>
+          <section className="section">
+            <h2 id="ai-level">{t('ai.strength')}</h2>
+            <div className="levels" role="radiogroup" aria-labelledby="ai-level" onMouseLeave={() => setPreview(undefined)}>
+              {levels.map((strength, index) => (
+                <button key={strength} type="button" role="radio" aria-checked={level === strength} aria-label={t('ai.levels.' + strength)}
+                  title={t('ai.levels.' + strength)}
+                  className={'level' + (index <= levels.indexOf(level) ? ' on' : '') + (preview !== undefined && index <= preview ? ' preview' : '')}
+                  onMouseEnter={() => setPreview(index)} onClick={() => setLevel(strength)}><i /></button>
+              ))}
+              <span className="level-name" aria-hidden="true">{t('ai.levels.' + levels[shown])}</span>
+            </div>
+            <p className="level-desc">{t('ai.levels.' + levels[shown] + 'Desc')}</p>
+          </section>
+          <section className="section">
+            <div className="time-head"><h2 id="ai-time">{t('ai.maxTime')}</h2><output className="num">{t('ai.seconds', { n: seconds })}</output></div>
+            <Slider.Root className="slider" value={[seconds]} min={1} max={30} step={1} onValueChange={([value]) => setSeconds(value)}>
+              <Slider.Track className="slider-track"><Slider.Range className="slider-range" /></Slider.Track>
+              <Slider.Thumb className="slider-thumb" aria-labelledby="ai-time" aria-valuetext={t('ai.seconds', { n: seconds })} />
+            </Slider.Root>
+            <div className="slider-ticks num" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>30</span></div>
+            <p className="hint-text">{t('ai.maxTimeDesc')}</p>
+          </section>
+          <section className="section btn-row">
+            <button type="button" className="btn" disabled={previousTurn(state, side) < 0} onClick={() => replace(undoToSide(state, side))}><Undo2 size={16} aria-hidden="true" />{t('common.undo')}</button>
+            <button type="button" className="btn primary" onClick={() => restart()}><RotateCcw size={16} aria-hidden="true" />{t('common.newGame')}</button>
+          </section>
         </aside>
       </div>
       <GameOverDialog open={showResult && confirmSide === undefined} game={frame.game} side={side} onClose={() => setShowResult(false)} onAgain={() => restart()} />
       <Modal open={confirmSide !== undefined} onOpenChange={open => !open && setConfirmSide(undefined)} title={t('ai.restartConfirm')}>
-        <div className="button-row modal-actions confirm-actions">
-          <button className="button" type="button" onClick={() => setConfirmSide(undefined)}>{t('common.cancel')}</button>
-          <button className="button primary" type="button" onClick={() => restart(confirmSide)}>{t('common.newGame')}</button>
+        <p className="muted dialog-text">{t('ai.restartNote')}</p>
+        <div className="btn-row">
+          <button className="btn" type="button" onClick={() => setConfirmSide(undefined)}>{t('common.cancel')}</button>
+          <button className="btn primary" type="button" onClick={() => restart(confirmSide)}>{t('common.newGame')}</button>
         </div>
       </Modal>
     </div>

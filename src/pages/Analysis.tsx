@@ -2,10 +2,10 @@ import { Tabs } from 'radix-ui';
 import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CandidateList, EngineStatus, MoveRecord, WinBar } from '../components/AnalysisPanels';
-import { GameBoard } from '../components/board/GameBoard';
+import { GameBoard, Scoreboard } from '../components/board/GameBoard';
 import type { BoardMark } from '../components/board/Board';
 import { MoveNavigator } from '../components/board/MoveNavigator';
-import { EngineLoader } from '../components/EngineLoader';
+import { BoardLoader } from '../components/EngineLoader';
 import { GameOverDialog } from '../components/GameOverDialog';
 import { PageHeader } from '../components/layout/AppShell';
 import { useEngine } from '../engine/loader';
@@ -71,7 +71,7 @@ export default function Analysis() {
   const trend = (
     <>
       <WinBar frame={frame} info={info} />
-      <Suspense fallback={null}><Trend points={points} cursor={state.cursor} navigate={browse} /></Suspense>
+      <Suspense fallback={<section className="section trend-placeholder" />}><Trend points={points} cursor={state.cursor} navigate={browse} /></Suspense>
     </>
   );
   const shortlist = (
@@ -85,28 +85,29 @@ export default function Analysis() {
   return (
     <div className="page analysis-page">
       <PageHeader>{t('home.analysis')}</PageHeader>
-      <div className="game-layout">
-        <div className="game-board">
+      <div className="play">
+        <Scoreboard frame={frame} />
+        <div className="play-board">
           {engine ? (
             <>
               <GameBoard frame={frame} animated={animated} passedSide={passedSide} onMove={move}
                 marks={marks} onHover={hoverSquare} preview={ghosts} onWheelStep={step => browse(state.cursor + step)} />
               <MoveNavigator cursor={state.cursor} total={state.frames.length - 1} onNavigate={browse} />
             </>
-          ) : <EngineLoader load={load} />}
+          ) : <BoardLoader load={load} />}
         </div>
         {engine && (mobile ? (
-          <Tabs.Root defaultValue="trend" className="analysis-tabs">
-            <Tabs.List className="tabs-list" aria-label={t('home.analysis')}>
+          <Tabs.Root defaultValue="trend" className="side">
+            <Tabs.List className="tabs" aria-label={t('home.analysis')}>
               <Tabs.Trigger value="trend">{t('analysis.trend')}</Tabs.Trigger>
               <Tabs.Trigger value="candidates">{t('analysis.candidateTab')}</Tabs.Trigger>
               <Tabs.Trigger value="moves">{t('analysis.moves')}</Tabs.Trigger>
             </Tabs.List>
-            <Tabs.Content className="game-sidebar" value="trend">{trend}</Tabs.Content>
-            <Tabs.Content className="game-sidebar" value="candidates">{shortlist}</Tabs.Content>
-            <Tabs.Content className="game-sidebar" value="moves">{record}</Tabs.Content>
+            <Tabs.Content value="trend">{trend}</Tabs.Content>
+            <Tabs.Content value="candidates">{shortlist}</Tabs.Content>
+            <Tabs.Content value="moves">{record}</Tabs.Content>
           </Tabs.Root>
-        ) : <aside className="game-sidebar">{trend}{shortlist}{record}</aside>)}
+        ) : <aside className="side">{trend}{shortlist}{record}</aside>)}
       </div>
       <GameOverDialog open={showResult} game={frame.game} onClose={() => setShowResult(false)} onAgain={restart} />
     </div>

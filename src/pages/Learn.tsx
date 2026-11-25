@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -18,89 +17,92 @@ const benchmark = [
   [10, 86, 13, 101, '46.3%'],
   [12, 71, 13, 116, '38.8%'],
   [15, 52, 14, 134, '29.5%'],
-];
+] as const;
 
 function RichText({ text }: { text: string }) {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^)]+\)|\$B_\{c\(i,j\)\}\$)/g).map((part, index) => {
     if (part.startsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
     if (part.startsWith('$')) return <var key={index}>B<sub>c(i,j)</sub></var>;
     const link = /^\[([^\]]+)\]\((https:\/\/[^)]+)\)$/.exec(part);
-    if (link) return <a key={index} className="text-link" href={link[2]} target="_blank" rel="noopener">{link[1]}</a>;
+    if (link) return <a key={index} className="link" href={link[2]} target="_blank" rel="noopener">{link[1]}</a>;
     return part;
   });
-}
-
-function RuleBoards({ copy }: { copy: typeof learnCopy.en }) {
-  return (
-    <div className="rule-boards">
-      <figure><Board frame={before} /><figcaption>{copy.before}</figcaption></figure>
-      <figure><Board frame={after} highlight={after.square !== null ? after.flipped : undefined} /><figcaption>{copy.after}</figcaption></figure>
-    </div>
-  );
 }
 
 function Rules({ copy }: { copy: typeof learnCopy.en }) {
   const { t } = useTranslation();
   return (
-    <>
-      <section className="panel learn-panel"><h2>{copy.introTitle}</h2><p><RichText text={copy.intro} /></p></section>
-      <section className="panel learn-panel"><h2>{copy.howTitle}</h2>
-        <ol className="rules-list">
-          {copy.rules.map((rule, index) => <li key={rule}><RichText text={rule} />{index === 1 && <RuleBoards copy={copy} />}</li>)}
-        </ol>
-      </section>
-      <section className="panel learn-panel"><h2>{copy.tipsTitle}</h2>
-        <ul className="tips-list">{copy.tips.map(tip => <li key={tip}><RichText text={tip} /></li>)}</ul>
-      </section>
-      <Link className="button primary learn-cta" to="/ai">{t('learn.playNow')}<ArrowRight size={16} /></Link>
-    </>
+    <article className="prose">
+      <h2>{copy.introTitle}</h2>
+      <p className="intro"><RichText text={copy.intro} /></p>
+      <h2>{copy.howTitle}</h2>
+      <ol className="rules">
+        {copy.rules.map((rule, index) => (
+          <li key={rule}>
+            <RichText text={rule} />
+            {index === 1 && (
+              <div className="rule-boards">
+                <figure><Board frame={before} size="small" /><figcaption>{copy.before}</figcaption></figure>
+                <figure><Board frame={after} size="small" highlight={after.square !== null ? after.flipped : undefined} /><figcaption>{copy.after}</figcaption></figure>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      <h2>{copy.tipsTitle}</h2>
+      <ul className="tips">{copy.tips.map(tip => <li key={tip}><RichText text={tip} /></li>)}</ul>
+      <Link className="btn primary cta" to="/ai">{t('learn.playNow')}</Link>
+    </article>
   );
 }
 
 function About({ language }: { language: keyof typeof learnCopy }) {
   const copy = learnCopy[language];
   return (
-    <>
-      <section className="panel learn-panel">
-        <h2>{copy.overviewTitle}</h2>
-        <p><RichText text={copy.overview} /></p>
-        <div className="model-facts">
-          <div><strong>838,998</strong><span>{copy.modelParams}</span></div>
-          <div><strong>1.95 MB</strong><span>{copy.modelFile}</span></div>
-          <div><span>{copy.modelExecution}</span></div>
-        </div>
-      </section>
-      <section className="panel learn-panel">
-        <h2>{copy.edaxTitle}</h2><p><RichText text={copy.edax} /></p>
-        <table className="benchmark">
-          <thead><tr>{copy.table.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-          <tbody>{benchmark.map(([depth, wins, draws, losses, score]) => (
-            <tr key={depth}><th scope="row">{depth}</th><td>{wins}</td><td>{draws}</td><td>{losses}</td><td>{score}</td></tr>
-          ))}</tbody>
-        </table>
-        <p className="muted score-note">{copy.scoreNote}</p>
-      </section>
-      <section className="panel learn-panel">
-        <h2>{copy.architectureTitle}</h2>
-        <Architecture diagram={copy.diagram} title={copy.architectureTitle} />
-        <p><RichText text={copy.architecture} /></p>
-        <div className="formulas">
-          {equations[language].map((svg, index) => (
-            <figure className="formula" key={index}>
-              <h3>{copy.formulaNames[index]}</h3>
-              <div role="img" aria-label={copy.formulaNames[index]} dangerouslySetInnerHTML={{ __html: svg }} />
-              <figcaption><RichText text={copy.formulaNotes[index]} /></figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-      <section className="panel learn-panel"><h2>{copy.searchTitle}</h2><p><RichText text={copy.search} /></p></section>
-      <section className="panel learn-panel">
-        <h2>{copy.thanksTitle}</h2>
-        <p><RichText text={copy.thanks} /></p>
-        <p className="source-line"><span>{copy.source}</span><SourceLink /></p>
-      </section>
-    </>
+    <article className="prose">
+      <h2>{copy.overviewTitle}</h2>
+      <p><RichText text={copy.overview} /></p>
+      <dl className="facts">
+        <div><dt>{copy.modelParams}</dt><dd className="num">838,998</dd></div>
+        <div><dt>{copy.modelFile}</dt><dd className="num">1.95 MB</dd></div>
+      </dl>
+      <p className="muted">{copy.modelExecution}</p>
+
+      <h2>{copy.edaxTitle}</h2>
+      <p><RichText text={copy.edax} /></p>
+      <table className="bench num">
+        <thead><tr>{copy.table.map(label => <th scope="col" key={label}>{label}</th>)}<th scope="col" aria-hidden="true" /></tr></thead>
+        <tbody>{benchmark.map(([depth, wins, draws, losses, score]) => (
+          <tr key={depth}>
+            <th scope="row">{depth}</th><td>{wins}</td><td>{draws}</td><td>{losses}</td><td className="score">{score}</td>
+            <td className="wdl" aria-hidden="true">
+              <div className="wdl-bar"><span className="w" style={{ flexGrow: wins }} /><span className="d" style={{ flexGrow: draws }} /><span className="l" style={{ flexGrow: losses }} /></div>
+            </td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p className="muted small">{copy.scoreNote}</p>
+
+      <h2>{copy.architectureTitle}</h2>
+      <Architecture diagram={copy.diagram} title={copy.architectureTitle} />
+      <p><RichText text={copy.architecture} /></p>
+      <div className="formulas">
+        {equations[language].map((svg, index) => (
+          <figure className="formula" key={index}>
+            <figcaption><strong>{copy.formulaNames[index]}</strong></figcaption>
+            <div className="formula-math" role="img" aria-label={copy.formulaNames[index]} dangerouslySetInnerHTML={{ __html: svg }} />
+            <p className="muted small"><RichText text={copy.formulaNotes[index]} /></p>
+          </figure>
+        ))}
+      </div>
+
+      <h2>{copy.searchTitle}</h2>
+      <p><RichText text={copy.search} /></p>
+
+      <h2>{copy.thanksTitle}</h2>
+      <p><RichText text={copy.thanks} /></p>
+      <p className="source">{copy.source} <SourceLink /></p>
+    </article>
   );
 }
 
@@ -108,15 +110,15 @@ export default function Learn() {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage === 'zh' ? 'zh' : 'en';
   return (
-    <div className="page learn-page">
+    <div className="page learn">
       <PageHeader>{t('home.learn')}</PageHeader>
       <Tabs.Root defaultValue="rules">
-        <Tabs.List className="tabs-list learn-tabs" aria-label={t('home.learn')}>
+        <Tabs.List className="tabs" aria-label={t('home.learn')}>
           <Tabs.Trigger value="rules">{t('learn.rules')}</Tabs.Trigger>
           <Tabs.Trigger value="about">{t('learn.about')}</Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content className="learn-content" value="rules"><Rules copy={learnCopy[language]} /></Tabs.Content>
-        <Tabs.Content className="learn-content" value="about"><About language={language} /></Tabs.Content>
+        <Tabs.Content value="rules"><Rules copy={learnCopy[language]} /></Tabs.Content>
+        <Tabs.Content value="about"><About language={language} /></Tabs.Content>
       </Tabs.Root>
     </div>
   );

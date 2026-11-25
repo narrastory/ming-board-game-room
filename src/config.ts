@@ -1,1 +1,1 @@
-export const GITHUB_URL = '';
+export const GITHUB_URL: string = '';

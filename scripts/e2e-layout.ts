@@ -21,16 +21,17 @@ try {
       await page.goto(url + '#/' + route);
       await page.getByRole('heading', { name, exact: true, level: 1 }).waitFor();
       if (['ai', 'analysis', 'pvp'].includes(route)) {
-        const board = page.locator('.game-board .board-grid');
+        const board = page.locator('.play-board .grid');
         await board.waitFor();
         const box = await board.boundingBox();
         assert.ok(box && Math.abs(box.width - box.height) < 1, route + ' board is square');
         assert.ok(box.y >= 0 && box.y + box.height <= height + 1, route + ' board fits vertically at ' + width + '×' + height);
-        if (width < 900) assert.equal(Math.round(box.width), width - 32);
+        // The whole board (coordinates, rim and grid) spans the screen width minus the 16px gutters.
+        if (width < 900) assert.equal(Math.round((await page.locator('.play-board .board').boundingBox())!.width), width - 32);
         const cell = await board.locator('button').first().boundingBox();
         assert.ok(cell && cell.height >= 40, 'Playable cells are at least 40px at ' + width + '×' + height);
       }
-      if (route === 'analysis') await page.locator('.board-cell.best .board-mark').waitFor();
+      if (route === 'analysis') await page.locator('.sq.best .mark').waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' overflows at ' + width + '×' + height);
       await page.getByText('Copyright © 2026 narrastory').waitFor();
       await page.screenshot({ path: 'shots/layout-' + (route || 'home') + '-' + width + 'x' + height + '.png', fullPage: true });

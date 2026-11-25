@@ -1,62 +1,46 @@
-.analysis-page { --board-clearance: 268px; }
-.move-navigator { display: grid; grid-template-columns: 40px 40px 1fr 40px 40px; align-items: center; gap: 5px; margin-top: 10px; }
-.ply-label { text-align: center; color: var(--text-muted); font-size: 13px; }
-.win-caption { display: flex; justify-content: space-between; gap: 10px; color: var(--text-muted); }
-.win-caption > span { display: flex; align-items: center; gap: 7px; }
-.win-caption strong { color: var(--text); }
-.win-bar { display: flex; height: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--stone-white); overflow: hidden; margin-top: 10px; }
-.win-bar span { background: var(--stone-black); }
-.exact-result { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.exact-tag { border-radius: 6px; background: var(--surface-2); color: var(--text-muted); padding: 3px 7px; font-size: 11px; }
-.eval-chart { height: 137px; min-width: 0; cursor: pointer; }
-.candidate-panel ol { display: grid; gap: 3px; }
-.candidate-panel li {
-  padding: 6px 9px;
-  min-height: 37px;
-  display: grid;
-  grid-template-columns: 30px 55px minmax(0, 1fr);
-  gap: 6px;
-  align-items: center;
-  border-radius: 6px;
-}
-.candidate-panel li:hover { background: var(--surface-2); }
-.candidate-panel li.best-candidate { color: var(--primary); background: var(--primary-soft); }
-.candidate-value { font-weight: 650; line-height: 1.1; }
-.candidate-value small { display: block; color: var(--text-muted); font-size: 10px; font-weight: 500; }
-.candidate-pv { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-muted); white-space: normal; }
-.engine-status-row, .engine-metrics { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.run-status { display: flex; align-items: center; gap: 7px; }
-.run-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); }
-.run-status.running i, .run-status.done i { background: var(--primary); }
-.run-status.failed { color: var(--danger); }
-.engine-metrics { margin-top: 10px; font-weight: 650; }
-.engine-panel p { font-size: 12px; margin-top: 6px; }
-.record-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; max-height: 174px; overflow: auto; }
-.record-move { width: 100%; min-height: 40px; text-align: left; border-radius: 6px; padding: 5px 9px; }
-.record-move span { color: var(--text-muted); display: inline-block; min-width: 27px; }
-.record-move:hover { background: var(--surface-2); }
-.record-move[aria-current] { background: var(--primary-soft); color: var(--primary); }
-.record-actions { margin-top: 12px; }
-.record-actions .button { flex: 1; padding-inline: 5px; font-size: 13px; }
-.move-record p { font-size: 13px; }
-.move-record [role="status"] { margin-top: 8px; }
-.import-form { display: grid; gap: 10px; margin-top: 16px; }
-.import-form textarea { padding: 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); resize: vertical; min-width: 0; overflow-wrap: anywhere; }
-.tabs-list {
-  display: flex;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 8px;
-  padding: 3px;
-  gap: 4px;
-  margin-bottom: 12px;
-}
-.tabs-list button { flex: 1; min-height: 40px; border-radius: 6px; padding-inline: 10px; color: var(--text-muted); font-weight: 650; }
-.tabs-list button:hover { background: var(--surface-2); color: var(--text); }
-.tabs-list button[data-state="active"] { background: var(--primary-soft); color: var(--primary); }
-.analysis-tabs { min-width: 0; }
-.analysis-tabs [hidden] { display: none; }
-.reset-analysis { width: 100%; }
+/* Win rate */
+.odds { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--step-1); color: var(--sage); }
+.odds span { display: inline-flex; align-items: baseline; gap: 4px; }
+.odds strong { font-size: var(--step-3); font-weight: 300; color: var(--ivory); line-height: 1; }
+.odds .disc { width: 16px; height: 16px; margin-right: 8px; align-self: center; }
+.odds span:last-child .disc { margin: 0 0 0 8px; }
+.odds-bar { margin-top: 12px; height: 8px; border-radius: 4px; background: var(--ivory); overflow: hidden; }
+.odds-bar span { display: block; height: 100%; background: var(--ink); border-right: 2px solid var(--night); transition: width .4s ease; }
+.verdict { display: grid; gap: 2px; }
+.verdict strong { font-size: var(--step-2); font-weight: 500; color: var(--mint); }
+
+/* Trend */
+.trend { height: 140px; cursor: pointer; }
+.trend-placeholder { height: 190px; }
+
+/* Candidates: coordinate, win rate, the line that follows */
+.candidates { list-style: none; display: grid; }
+.candidates li { display: grid; grid-template-columns: 3em 4.2em 1fr; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.candidates li:last-child { border-bottom: 0; }
+.cand-sq { font-size: var(--step-1); font-weight: 500; }
+.cand-value { font-size: var(--step-1); }
+.cand-value small { display: block; font-size: 11px; color: var(--sage); }
+.cand-line { color: var(--sage); font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.candidates li.top .cand-sq, .candidates li.top .cand-value { color: var(--mint); font-weight: 600; }
+
+/* Engine */
+.engine-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.run { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.run i { width: 8px; height: 8px; border-radius: 50%; background: var(--sage-2); }
+.run.running i { background: var(--mint); animation: pulse 1.6s ease-in-out infinite; }
+.run.failed { color: var(--alarm); }
+.engine-numbers { display: flex; gap: 18px; margin-top: 8px; font-size: var(--step-0); }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* Record */
+.record-text { margin-top: 12px; color: var(--sage); font-size: var(--step--1); word-spacing: 2px; overflow-wrap: anywhere; }
+.record-actions { margin-top: 14px; }
+.reset { margin-top: 6px; padding-left: 0; }
+.import { display: grid; gap: 8px; margin-top: 16px; }
+.import textarea { resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); background: var(--night); font-variant-numeric: tabular-nums; }
+.import textarea[aria-invalid='true'] { border-color: var(--alarm); }
+.error { color: var(--alarm); font-size: var(--step--1); }
+
 @media (width < 900px) {
-  .candidate-pv { font-size: 11px; }
+  .side [role='tabpanel'] > .section:first-child { border-top: 0; padding-top: 4px; }
 }

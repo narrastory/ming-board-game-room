@@ -13,19 +13,19 @@ try {
   const legalMove = board.locator('[data-legal]').first();
   await legalMove.waitFor({ timeout: 60000 });
   for (const level of ['Beginner', 'Easy', 'Medium', 'Hard', 'Master']) {
-    const button = page.getByRole('button', { name: level, exact: true });
+    const button = page.getByRole('radio', { name: level, exact: true });
     await button.click();
-    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    assert.equal(await button.getAttribute('aria-checked'), 'true');
   }
   const slider = page.getByRole('slider', { name: 'Max AI thinking time' });
   await slider.focus();
   await slider.press('Home');
   assert.equal(await slider.getAttribute('aria-valuenow'), '1');
   const responseTime = page.evaluate(() => new Promise<number>(resolve => {
-    const score = document.querySelector('.score-turn')!;
+    const score = document.querySelector('.turn')!;
     let started = 0;
     let searched = false;
-    document.querySelector('.board-grid')!.addEventListener('click', () => {
+    document.querySelector('.grid')!.addEventListener('click', () => {
       started = performance.now();
     }, { once: true, capture: true });
     const observer = new MutationObserver(() => {
@@ -42,15 +42,15 @@ try {
   await page.getByText('Black to move', { exact: true }).waitFor();
   const elapsed = await responseTime;
   assert.ok(elapsed >= 390 && elapsed < 1100, 'Master response took ' + Math.round(elapsed) + ' ms');
-  await page.getByRole('button', { name: 'White (second)', exact: true }).click();
+  await page.getByRole('radio', { name: 'White (second)', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByText('Start a new game?').waitFor();
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   assert.equal(await board.locator('.stone').count(), 4);
-  const beginner = page.getByRole('button', { name: 'Beginner', exact: true });
+  const beginner = page.getByRole('radio', { name: 'Beginner', exact: true });
   await beginner.click();
-  await page.getByRole('button', { name: 'White (second)', exact: true }).click();
+  await page.getByRole('radio', { name: 'White (second)', exact: true }).click();
   await page.getByText('White to move', { exact: true }).waitFor();
   assert.equal(await board.locator('.stone').count(), 5);
   for (const [width, height] of [[1280, 720], [390, 844]]) {

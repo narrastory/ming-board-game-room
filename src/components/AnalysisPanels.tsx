@@ -8,8 +8,10 @@ import { blackWinRate, candidateLabel, signedScore, variationText } from '../gam
 import { exportRecord, importRecord, type Frame, type GameState } from '../game/state';
 import type { usePositionAnalysis } from '../game/usePositionAnalysis';
 import { useBackendLabel } from '../engine/loader';
+import { Scoresheet } from './board/GameBoard';
 import { Modal } from './ui/Modal';
 
+/** Black's chance as two numerals over a split bar (ink for black, ivory for white). */
 export function WinBar({ frame, info }: { frame: Frame; info?: SearchInfo }) {
   const { t } = useTranslation();
   const { game, terminal } = frame;
@@ -17,21 +19,20 @@ export function WinBar({ frame, info }: { frame: Frame; info?: SearchInfo }) {
   const difference = terminal ? black - white : info?.exact ? info.score * game.toPlay : undefined;
   const rate = info ? blackWinRate(info.value, game.toPlay) : 50;
   return (
-    <section className="panel win-panel">
+    <section className="section">
       <h2>{t('analysis.winrate')}</h2>
       {difference !== undefined ? (
-        <div className="exact-result">
-          <span className={'score-stone ' + (difference > 0 ? 'black' : 'white')} hidden={difference === 0} />
+        <p className="verdict">
           <strong>{difference === 0 ? t('analysis.exactDraw') : t(difference > 0 ? 'analysis.exactBlack' : 'analysis.exactWhite', { score: signedScore(Math.abs(difference)) })}</strong>
-          <span className="exact-tag">{t('analysis.exact')}</span>
-        </div>
+          <span className="muted">{t(terminal ? 'common.gameOver' : 'analysis.exactNote')}</span>
+        </p>
       ) : info ? (
         <>
-          <div className="win-caption">
-            <span><i className="score-stone black" />{t('common.black')} <strong>{rate}%</strong></span>
-            <span><strong>{100 - rate}%</strong> {t('common.white')}<i className="score-stone white" /></span>
+          <div className="odds num">
+            <span><i className="disc black" aria-hidden="true" /><strong>{rate}</strong>%</span>
+            <span><strong>{100 - rate}</strong>%<i className="disc white" aria-hidden="true" /></span>
           </div>
-          <div className="win-bar" role="img" aria-label={t('common.black') + ' ' + rate + '%'}>
+          <div className="odds-bar" role="img" aria-label={t('common.black') + ' ' + rate + '%, ' + t('common.white') + ' ' + (100 - rate) + '%'}>
             <span style={{ width: rate + '%' }} />
           </div>
         </>
@@ -43,15 +44,15 @@ export function WinBar({ frame, info }: { frame: Frame; info?: SearchInfo }) {
 export function CandidateList({ moves, best, onHover }: { moves: MoveStat[]; best?: number; onHover: (square: number | null) => void }) {
   const { t } = useTranslation();
   return (
-    <section className="panel candidate-panel">
+    <section className="section">
       <h2>{t('analysis.candidates')}</h2>
       {moves.length ? (
-        <ol>
+        <ol className="candidates">
           {moves.slice(0, 3).map(move => (
-            <li className={move.sq === best ? 'best-candidate' : undefined} key={move.sq} onMouseEnter={() => onHover(move.sq)} onMouseLeave={() => onHover(null)}>
-              <strong>{squareName(move.sq)}</strong>
-              <span className="candidate-value">{candidateLabel(move)}{move.exact !== undefined && <small>{t('analysis.exact')}</small>}</span>
-              <span className="candidate-pv">{variationText(move)}</span>
+            <li className={move.sq === best ? 'top' : undefined} key={move.sq} onMouseEnter={() => onHover(move.sq)} onMouseLeave={() => onHover(null)}>
+              <strong className="cand-sq">{squareName(move.sq)}</strong>
+              <span className="cand-value num">{candidateLabel(move)}{move.exact !== undefined && <small>{t('analysis.exact')}</small>}</span>
+              <span className="cand-line">{variationText(move)}</span>
             </li>
           ))}
         </ol>
@@ -74,19 +75,19 @@ export function EngineStatus({ engine, analysis, terminal, retryEngine }: {
   const speed = status === 'running' && result.info?.elapsedMs
     ? Math.round(result.info.sims * 1000 / result.info.elapsedMs) : 0;
   return (
-    <section className="panel engine-panel">
-      <h2>{t('analysis.engine')}</h2>
-      <div className="engine-status-row">
-        <span className={'run-status ' + status}><i />{t('analysis.' + status)}</span>
-        <button className="button compact" type="button" onClick={onAction} disabled={terminal || result.info?.exact}>
-          {status === 'running' ? <Pause size={15} /> : <Play size={15} />}
+    <section className="section engine">
+      <div className="engine-row">
+        <p className={'run ' + status}><i aria-hidden="true" />{t('analysis.' + status)}</p>
+        <button className="btn" type="button" onClick={onAction} disabled={terminal || result.info?.exact}>
+          {status === 'running' ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
           {t(status === 'failed' ? 'loader.retry' : status === 'running' ? 'analysis.pause' : 'analysis.resume')}
         </button>
       </div>
-      <div className="engine-metrics">
-        <span>{t('analysis.searches', { n: format.format(result.sims) })}</span><span>{t('analysis.speed', { n: format.format(speed) })}</span>
-      </div>
-      <p className="muted">{backend}</p>
+      <p className="engine-numbers num">
+        <span>{t('analysis.searches', { n: format.format(result.sims) })}</span>
+        {speed > 0 && <span>{t('analysis.speed', { n: format.format(speed) })}</span>}
+      </p>
+      <p className="hint-text">{backend}</p>
     </section>
   );
 }
@@ -119,34 +120,26 @@ export function MoveRecord({ state, navigate, replace, reset }: {
   }
   return (
     <>
-      <section className="panel move-record">
+      <section className="section">
         <h2>{t('analysis.moves')}</h2>
-        {state.frames.length > 1 ? (
-          <ol className="record-list">
-            {state.frames.map((frame, ply) => frame.square !== null && (
-              <li key={ply}>
-                <button className="record-move" type="button" aria-current={state.cursor === ply ? 'step' : undefined} onClick={() => navigate(ply)}>
-                  <span>{ply}.</span> {squareName(frame.square)}
-                </button>
-              </li>
-            ))}
-          </ol>
-        ) : <p className="muted">{t('common.noMoves')}</p>}
-        <div className="button-row record-actions">
-          <button className="button" type="button" disabled={state.frames.length === 1} onClick={() => void copyMoves()}><Copy size={15} />{t('analysis.copy')}</button>
-          <button className="button" type="button" onClick={() => { setText(''); setError(undefined); setOpen(true); }}><Upload size={15} />{t('analysis.import')}</button>
+        <Scoresheet frames={state.frames} cursor={state.cursor} onSelect={navigate} />
+        <p className="record-text num">{exported ? exported.match(/../g)!.join(' ') : t('analysis.noMoves')}</p>
+        <div className="btn-row record-actions">
+          <button className="btn" type="button" disabled={state.frames.length === 1} onClick={() => void copyMoves()}><Copy size={15} aria-hidden="true" />{t('analysis.' + (feedback ?? 'copy'))}</button>
+          <button className="btn" type="button" onClick={() => { setText(''); setError(undefined); setOpen(true); }}><Upload size={15} aria-hidden="true" />{t('analysis.import')}</button>
         </div>
-        {feedback && <p role="status" className={feedback === 'copyError' ? 'loader-error' : 'muted'}>{t('analysis.' + feedback)}</p>}
+        <button className="btn quiet reset" type="button" onClick={() => { setCopy(undefined); reset(); }}><RotateCcw size={15} aria-hidden="true" />{t('analysis.reset')}</button>
       </section>
-      <button className="button primary reset-analysis" type="button" onClick={() => { setCopy(undefined); reset(); }}><RotateCcw size={15} />{t('analysis.reset')}</button>
       <Modal open={open} onOpenChange={setOpen} title={t('analysis.import')}>
-        <form className="import-form" onSubmit={submit}>
-          <label htmlFor="move-record">{t('analysis.importLabel')}</label>
-          <textarea id="move-record" value={text} placeholder="d3c3c4" rows={3} spellCheck={false} autoCapitalize="off" aria-invalid={error !== undefined} onChange={event => { setError(undefined); setText(event.target.value); }} />
-          {error !== undefined && <p className="loader-error" role="alert">{t('analysis.importError', { n: error })}</p>}
-          <div className="button-row modal-actions">
-            <button type="button" className="button" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
-            <button type="submit" className="button primary">{t('analysis.import')}</button>
+        <form className="import" onSubmit={submit}>
+          <label htmlFor="move-record" className="muted">{t('analysis.importLabel')}</label>
+          <textarea id="move-record" value={text} placeholder="f5d6c3d3c4" rows={3} spellCheck={false} autoCapitalize="off"
+            aria-invalid={error !== undefined} aria-describedby={error !== undefined ? 'import-error' : undefined}
+            onChange={event => { setError(undefined); setText(event.target.value); }} />
+          {error !== undefined && <p id="import-error" className="error" role="alert">{t('analysis.importError', { n: error })}</p>}
+          <div className="btn-row">
+            <button type="button" className="btn" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
+            <button type="submit" className="btn primary">{t('analysis.import')}</button>
           </div>
         </form>
       </Modal>

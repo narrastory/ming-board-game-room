@@ -11,14 +11,14 @@ export function GameOverDialog({ open, game, side, onClose, onAgain }: {
     : (side === BLACK) === (black > white) ? 'youWin' : 'youLose';
   return (
     <Modal open={open} onOpenChange={value => !value && onClose()} title={t('over.' + title)}>
-      <div className="final-score">
-        <span className="score-stone black" aria-label={t('common.black')} />
-        <strong>{black} : {white}</strong>
-        <span className="score-stone white" aria-label={t('common.white')} />
+      <div className="final" aria-label={t('common.black') + ' ' + black + ', ' + t('common.white') + ' ' + white}>
+        <span><i className="disc black" /><strong className="num">{black}</strong></span>
+        <span className="final-sep" aria-hidden="true">:</span>
+        <span><strong className="num">{white}</strong><i className="disc white" /></span>
       </div>
-      <div className="button-row modal-actions">
-        <button className="button primary" type="button" onClick={onAgain}>{t('over.again')}</button>
-        <button className="button" type="button" onClick={onClose}>{t('over.view')}</button>
+      <div className="btn-row">
+        <button className="btn" type="button" onClick={onClose}>{t('over.view')}</button>
+        <button className="btn primary" type="button" onClick={onAgain}>{t('over.again')}</button>
       </div>
     </Modal>
   );

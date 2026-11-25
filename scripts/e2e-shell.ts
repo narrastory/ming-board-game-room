@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -10,8 +9,9 @@ try {
   for (const [label, path] of [
     ['Play vs AI', 'ai'], ['Analysis', 'analysis'], ['Two Players', 'pvp'], ['Rules & About', 'learn'],
   ]) {
-    await page.getByRole('link', { name: new RegExp(label.replace('&', '\\&')) }).click()
-    assert.equal(new URL(page.url()).hash, '#/' + path)
+    // Each mode is one of black's opening moves; the page changes after the move animation.
+    await page.getByRole('button', { name: new RegExp('^' + label.replace('&', '\\&')) }).click()
+    await page.waitForURL(url => new URL(url).hash === '#/' + path)
     await page.getByRole('heading', { name: label, exact: true, level: 1 }).waitFor()
     await page.getByText('Copyright © 2026 narrastory').waitFor()
     await page.getByRole('link', { name: 'Back', exact: true }).click()
