@@ -17,7 +17,8 @@
   --navy: #0f1622;         /* the room */
   --navy-2: #162031;       /* raised: dialogs, sticky headers */
   --rule: #26324a;         /* drawn lines between sections */
-  --felt: #1e6a4b;         /* the board, the only green on the page */
+  --felt: #21704f;         /* the board, the only green on the page: light squares */
+  --felt-dark: #1b6145;    /* dark squares */
   --felt-line: #154a35;    /* grid lines on the board */
   --felt-edge: #0e3326;    /* board rim */
   --ivory: #ece6d6;        /* white discs, primary text */
@@ -104,7 +105,9 @@ a { color: inherit; }
 .brand .short { display: none; }
 .top-actions { display: flex; align-items: center; gap: 4px; }
 .lang-switch { min-height: 36px; padding: 0 14px; font-size: var(--step--1); }
-.main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 8px var(--gutter) 48px; }
+.main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1320px; margin: 0 auto; padding: 8px var(--gutter) 48px; }
+.main > * { width: 100%; }
+.main:has(> .home) { padding-bottom: 16px; }
 .footer {
   display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap;
   width: 100%; max-width: 1320px; margin: 0 auto; padding: 20px var(--gutter) 28px;

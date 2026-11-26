@@ -72,7 +72,7 @@ export function Board({
             const ghost = preview?.find(disc => disc.square === square);
             return (
               <button type="button" key={square}
-                className={'sq' + (mark?.best ? ' best' : '') + (focus?.includes(square) ? ' focus' : '')}
+                className={'sq' + (((square >> 3) + (square & 7)) % 2 ? ' dark' : '') + (mark?.best ? ' best' : '') + (focus?.includes(square) ? ' focus' : '')}
                 aria-label={squareName(square)} disabled={!onMove} aria-disabled={!playable} data-legal={playable || undefined}
                 onClick={() => playable && onMove?.(square)}
                 onMouseEnter={() => onHover?.(isLegal ? square : null)}>

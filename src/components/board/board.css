@@ -5,7 +5,10 @@
 .coords.rows { top: calc(var(--coord) + var(--rim)); bottom: var(--rim); left: 0; width: var(--coord); grid-template-rows: repeat(8, 1fr); padding-right: 6px; }
 
 /* The felt: rim, then drawn grid lines (1px gaps over the line colour), then four star points. */
-.felt { position: relative; padding: var(--rim); background: var(--felt-edge); border-radius: 6px; }
+/* Rim with a fine inner bevel line, then the two-tone squares. */
+.felt { position: relative; padding: var(--rim); background: var(--felt-edge); border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); }
+.felt::after { content: ''; position: absolute; inset: calc(var(--rim) - 3px); border: 1px solid rgb(200 164 90 / .22); border-radius: 3px; pointer-events: none; }
+.board.small .felt::after, .board.full.compact .felt::after { display: none; }
 .board.small .felt { border-radius: 4px; }
 .grid {
   display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr));
@@ -25,9 +28,10 @@
   border: 0; border-radius: 0; background: var(--felt); color: var(--ivory);
 }
 .sq:not([data-legal]) { cursor: default; }
-.sq[data-legal]:hover { background: #24745a; }
+.sq.dark { background: var(--felt-dark); }
+.sq[data-legal]:hover { background: #287d5a; }
 .sq:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; z-index: 1; }
-.sq.best { background: #1a5a40; box-shadow: inset 0 0 0 2px var(--brass); }
+.sq.best { box-shadow: inset 0 0 0 2px var(--brass); }
 .sq.focus { box-shadow: inset 0 0 0 2px var(--brass); }
 
 .stone { position: relative; width: 80%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
