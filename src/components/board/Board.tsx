@@ -21,7 +21,7 @@ interface BoardProps {
   marks?: Map<number, BoardMark>;
   preview?: Preview[];
   highlight?: number[];
-  /** Squares drawn with a mint ring (e.g. the square a home-page entry points to). */
+  /** Squares drawn with a brass ring (e.g. the square a home-page entry points to). */
   focus?: number[];
   locked?: boolean;
   dim?: boolean;

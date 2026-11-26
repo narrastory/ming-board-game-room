@@ -14,7 +14,7 @@ export function GameBoard({ passedSide, ...props }: Props) {
     <div className="board-toast" role="status">{t('common.pass', { side: t('common.' + stoneColor(passedSide)) })}</div>} />;
 }
 
-/** Disc counts as large numerals; the side to move is underlined in mint. */
+/** Disc counts as large numerals; the side to move is underlined in brass. */
 export function Scoreboard({ frame, status, names }: { frame: Frame; status?: ReactNode; names?: [string, string] }) {
   const { t } = useTranslation();
   const { game, terminal } = frame;

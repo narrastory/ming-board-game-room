@@ -32,7 +32,10 @@ export function AppShell() {
         </div>
       </header>
       <main className="main"><Outlet /></main>
-      <footer className="footer">{t('footer')}</footer>
+      <footer className="footer">
+        <p><span>{t('footer')}</span><span>{t('footerNote.license')}</span></p>
+        <p><span>{t('footerNote.engine')}</span><span className="num">{t('footerNote.params')}</span><SourceLink /></p>
+      </footer>
     </div>
   );
 }

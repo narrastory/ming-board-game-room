@@ -31,7 +31,7 @@ export default {
     },
   },
   over: {
-    youWin: '你赢了！', youLose: '你输了', draw: '平局', blackWins: '黑方获胜',
+    youWin: '你获胜', youLose: '你落败', draw: '平局', blackWins: '黑方获胜',
     whiteWins: '白方获胜', again: '再来一局', view: '查看棋盘',
   },
   analysis: {
@@ -49,7 +49,7 @@ export default {
   },
   loader: {
     title: '正在加载 Ming-Reversi 引擎',
-    note: '模型仅约 2 MB，只有第一次需要下载，之后打开秒进。',
+    note: '模型约 2 MB。首次访问需要下载引擎文件，此后从本地缓存加载。',
     readyOn: '引擎已就绪，运行在 {{backend}}',
     starting: '正在启动引擎…', ready: '引擎已就绪',
     failed: '引擎加载失败', retry: '重试', download: '{{loaded}} / {{total}} MB',
@@ -61,4 +61,5 @@ export default {
   moves: { side: '执子', square: '落点', flips: '翻子', passNote: '（对方弃权）' },
   learn: { rules: '规则', about: '关于', playNow: '去和 AI 下一盘' },
   footer: 'Copyright © 2026 narrastory',
+  footerNote: { license: 'MIT 许可证', engine: '引擎 Ming-Reversi h1', params: '模型 838,998 参数' },
 };

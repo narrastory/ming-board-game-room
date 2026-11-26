@@ -1,6 +1,7 @@
 /* Ming-Reversi · "the board is the interface"
-   Night-green room, felt board with drawn grid lines, ivory and ink discs.
-   One accent (mint) for the move that matters: the best move, the side to move, focus. */
+   An ink-blue room; the felt board is the only green thing on the page.
+   One restrained accent, brass, for what matters: the best move, the side to move, focus.
+   Headings are set in serif (Source Serif 4 / Noto Serif SC); body text and numbers stay sans. */
 
 @font-face {
   font-family: 'Jost';
@@ -13,20 +14,21 @@
 
 :root {
   color-scheme: dark;
-  --night: #0c1a15;        /* the room */
-  --night-2: #112219;      /* raised: dialogs, menus */
-  --rule: #23392f;         /* drawn lines between sections */
-  --felt: #1d6448;         /* the board */
-  --felt-line: #134a35;    /* grid lines on the board */
-  --felt-edge: #0f3a2a;    /* board rim */
-  --ivory: #efe9da;        /* white discs, primary text */
-  --ink: #0a0e0c;          /* black discs */
-  --sage: #8da698;         /* secondary text */
-  --sage-2: #5e7a6c;       /* coordinates, hints */
-  --mint: #6fe3a5;         /* the accent */
-  --mint-ink: #0b2a1c;     /* text on mint */
-  --alarm: #ef8a75;
+  --navy: #0f1622;         /* the room */
+  --navy-2: #162031;       /* raised: dialogs, sticky headers */
+  --rule: #26324a;         /* drawn lines between sections */
+  --felt: #1e6a4b;         /* the board, the only green on the page */
+  --felt-line: #154a35;    /* grid lines on the board */
+  --felt-edge: #0e3326;    /* board rim */
+  --ivory: #ece6d6;        /* white discs, primary text */
+  --ink: #090c11;          /* black discs */
+  --mist: #9aa6b8;         /* secondary text */
+  --mist-2: #66738a;       /* coordinates, hints */
+  --brass: #c8a45a;        /* the accent */
+  --brass-ink: #1b1508;    /* text on brass */
+  --alarm: #e48a78;
 
+  --serif: 'Source Serif 4 Variable', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
   --font: 'Jost', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   --step--1: 13px;
   --step-0: 15px;
@@ -42,7 +44,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--night);
+  background: var(--navy);
   color: var(--ivory);
   font-family: var(--font);
   font-size: var(--step-0);
@@ -52,36 +54,38 @@ body {
 h1, h2, h3, p, ol, ul, figure { margin: 0; }
 ol, ul { padding: 0; }
 h1, h2, h3 { font-weight: 600; line-height: 1.25; letter-spacing: .005em; }
+/* Display headings: serif at a regular-to-medium weight. */
+h1, .page-head h1, .prose > h2, .dialog h2, .brand span { font-family: var(--serif); font-weight: 500; letter-spacing: .01em; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
-::selection { background: var(--mint); color: var(--mint-ink); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+::selection { background: var(--brass); color: var(--brass-ink); }
 .num { font-variant-numeric: tabular-nums; }
-.muted { color: var(--sage); }
+.muted { color: var(--mist); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- discs used outside the board ---------- */
 .disc { display: inline-block; width: 1em; height: 1em; border-radius: 50%; flex: none; vertical-align: -.12em; }
 .disc.black { background: var(--ink); box-shadow: inset 0 0 0 1.5px #3d5348; } /* a rim so black reads on the night background */
 .disc.white { background: var(--ivory); }
-.disc.hollow { background: transparent; box-shadow: inset 0 0 0 1.5px var(--sage-2); }
+.disc.hollow { background: transparent; box-shadow: inset 0 0 0 1.5px var(--mist-2); }
 
-/* ---------- buttons: pills, like discs ---------- */
+/* ---------- buttons: small-radius rectangles ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 40px; padding: 0 18px;
-  border-radius: 999px; border: 1px solid var(--rule);
+  border-radius: 3px; border: 1px solid var(--rule);
   background: transparent; color: var(--ivory);
   font-size: var(--step-0); font-weight: 500; text-decoration: none; white-space: nowrap;
   transition: border-color .15s, background-color .15s;
 }
-.btn:hover:not(:disabled) { border-color: var(--sage-2); }
+.btn:hover:not(:disabled) { border-color: var(--mist-2); }
 .btn:disabled { opacity: .4; cursor: default; }
-.btn.primary { background: var(--mint); border-color: var(--mint); color: var(--mint-ink); font-weight: 600; }
-.btn.primary:hover:not(:disabled) { background: #8aebb8; border-color: #8aebb8; }
+.btn.primary { background: var(--brass); border-color: var(--brass); color: var(--brass-ink); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: #d6b672; border-color: #d6b672; }
 .btn.icon { width: 40px; padding: 0; }
-.btn.quiet { border-color: transparent; color: var(--sage); }
+.btn.quiet { border-color: transparent; color: var(--mist); }
 .btn.quiet:hover:not(:disabled) { color: var(--ivory); border-color: transparent; }
 .btn[aria-disabled='true'] { cursor: default; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -96,25 +100,32 @@ a { color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; min-width: 0; }
 .brand img { width: 30px; height: 30px; flex: none; }
-.brand span { font-size: var(--step-1); font-weight: 600; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand span { font-size: var(--step-1); font-weight: 500; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand .short { display: none; }
 .top-actions { display: flex; align-items: center; gap: 4px; }
 .lang-switch { min-height: 36px; padding: 0 14px; font-size: var(--step--1); }
 .main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 8px var(--gutter) 48px; }
-.footer { padding: 22px var(--gutter); text-align: center; color: var(--sage-2); font-size: var(--step--1); }
+.footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap;
+  width: 100%; max-width: 1320px; margin: 0 auto; padding: 20px var(--gutter) 28px;
+  border-top: 1px solid var(--rule); color: var(--mist-2); font-size: var(--step--1);
+}
+.footer p { display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: center; }
+.footer a { color: var(--mist); text-decoration: none; }
+.footer a:hover { color: var(--ivory); }
 
 /* Page heading for the mode pages: back link and title on one line, left aligned with the board. */
 .page-head { display: flex; align-items: baseline; gap: 18px; margin: 6px 0 22px; }
 .page-head h1 { font-size: var(--step-2); }
-.back { display: inline-flex; align-items: center; gap: 4px; color: var(--sage); text-decoration: none; font-size: var(--step--1); }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--mist); text-decoration: none; font-size: var(--step--1); }
 .back:hover { color: var(--ivory); }
 
 /* ---------- dialog ---------- */
-.dialog-overlay { position: fixed; inset: 0; background: rgb(4 10 8 / .72); z-index: 40; }
+.dialog-overlay { position: fixed; inset: 0; background: rgb(4 7 12 / .72); z-index: 40; }
 .dialog {
   position: fixed; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(380px, calc(100vw - 32px)); padding: 28px;
-  background: var(--night-2); border: 1px solid var(--rule); border-radius: 18px;
+  background: var(--navy-2); border: 1px solid var(--rule); border-radius: 4px;
 }
 .dialog h2 { font-size: var(--step-2); text-align: center; }
 .dialog .btn-row { margin-top: 24px; }

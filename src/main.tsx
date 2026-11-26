@@ -1,6 +1,8 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, Navigate, RouterProvider } from 'react-router';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource/noto-serif-sc/500.css';
 import './styles/globals.css';
 import './styles/play.css';
 import { ensureServiceWorker } from './engine/serviceWorker';

@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14.08" fill="#2FC27A"/>
-  <circle cx="21" cy="21" r="9" fill="#F2F4F3"/>
-  <circle cx="43" cy="21" r="9" fill="#121614"/>
-  <circle cx="21" cy="43" r="9" fill="#121614"/>
-  <circle cx="43" cy="43" r="9" fill="#F2F4F3"/>
+  <!-- A seal: thin brass frame around the four discs of the opening position. -->
+  <rect x="3" y="3" width="58" height="58" rx="3" fill="#0f1622" stroke="#c8a45a" stroke-width="2.5"/>
+  <rect x="9" y="9" width="46" height="46" rx="1.5" fill="none" stroke="#c8a45a" stroke-width="1" opacity=".55"/>
+  <circle cx="23.5" cy="23.5" r="8.2" fill="#ece6d6"/>
+  <circle cx="40.5" cy="23.5" r="8.2" fill="#090c11" stroke="#c8a45a" stroke-width="1.4"/>
+  <circle cx="23.5" cy="40.5" r="8.2" fill="#090c11" stroke="#c8a45a" stroke-width="1.4"/>
+  <circle cx="40.5" cy="40.5" r="8.2" fill="#ece6d6"/>
 </svg>

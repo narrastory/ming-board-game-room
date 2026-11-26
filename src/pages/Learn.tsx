@@ -12,12 +12,22 @@ import '../styles/learn.css';
 const opening = beginGame();
 const before = opening.frames[0];
 const after = move(opening, 19).frames[1];
-const benchmark = [
-  [5, 173, 4, 23, '87.5%'],
-  [10, 86, 13, 101, '46.3%'],
-  [12, 71, 13, 116, '38.8%'],
-  [15, 52, 14, 134, '29.5%'],
-] as const;
+/* Raw results (benchmarks/results/edax-h1.jsonl in Ming-Reversi); score, interval and Elo are derived. */
+const results = [[5, 173, 4, 23], [10, 86, 13, 101], [12, 71, 13, 116], [15, 52, 14, 134]] as const;
+const minus = (text: string) => text.replace('-', '−');
+const benchmark = results.map(([depth, w, d, l]) => {
+  const n = w + d + l, score = (w + d / 2) / n;
+  const half = 1.96 * Math.sqrt(score * (1 - score) / n);
+  const elo = Math.round(-400 * Math.log10(1 / score - 1));
+  return { depth, w, d, l, score: (100 * score).toFixed(1) + '%', ci: '±' + (100 * half).toFixed(1) + '%', elo: elo > 0 ? '+' + elo : minus(String(elo)) };
+});
+
+const references = [
+  'D. Silver, T. Hubert, J. Schrittwieser, et al. A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play. Science, 362(6419):1140–1144, 2018.',
+  'I. Danihelka, A. Guez, J. Schrittwieser, D. Silver. Policy improvement by planning with Gumbel. In International Conference on Learning Representations (ICLR), 2022.',
+  'D. J. Wu. Accelerating self-play learning in Go. arXiv:1902.10565, 2019.',
+  'R. Delorme. Edax: a strong Othello program. https://github.com/abulmo/edax-reversi.',
+];
 
 function RichText({ text }: { text: string }) {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^)]+\)|\$B_\{c\(i,j\)\}\$)/g).map((part, index) => {
@@ -70,18 +80,19 @@ function About({ language }: { language: keyof typeof learnCopy }) {
 
       <h2>{copy.edaxTitle}</h2>
       <p><RichText text={copy.edax} /></p>
-      <table className="bench num">
-        <thead><tr>{copy.table.map(label => <th scope="col" key={label}>{label}</th>)}<th scope="col" aria-hidden="true" /></tr></thead>
-        <tbody>{benchmark.map(([depth, wins, draws, losses, score]) => (
-          <tr key={depth}>
-            <th scope="row">{depth}</th><td>{wins}</td><td>{draws}</td><td>{losses}</td><td className="score">{score}</td>
-            <td className="wdl" aria-hidden="true">
-              <div className="wdl-bar"><span className="w" style={{ flexGrow: wins }} /><span className="d" style={{ flexGrow: draws }} /><span className="l" style={{ flexGrow: losses }} /></div>
-            </td>
-          </tr>
-        ))}</tbody>
-      </table>
-      <p className="muted small">{copy.scoreNote}</p>
+      <div className="table-wrap">
+        <table className="bench num">
+          <caption>{copy.tableTitle}</caption>
+          <thead><tr>{[...copy.table, ...copy.tableColumns].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+          <tbody>{benchmark.map(row => (
+            <tr key={row.depth}>
+              <th scope="row">{row.depth}</th><td>{row.w}</td><td>{row.d}</td><td>{row.l}</td>
+              <td className="score">{row.score}</td><td>{row.ci}</td><td>{row.elo}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p className="muted small table-note">{copy.tableNote}</p>
 
       <h2>{copy.architectureTitle}</h2>
       <Architecture language={language} />
@@ -102,6 +113,9 @@ function About({ language }: { language: keyof typeof learnCopy }) {
       <h2>{copy.thanksTitle}</h2>
       <p><RichText text={copy.thanks} /></p>
       <p className="source">{copy.source} <SourceLink /></p>
+
+      <h2>{copy.referencesTitle}</h2>
+      <ol className="references">{references.map((ref, i) => <li key={i}><span className="ref-n">[{i + 1}]</span>{ref}</li>)}</ol>
     </article>
   );
 }

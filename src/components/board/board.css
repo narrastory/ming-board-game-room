@@ -1,15 +1,15 @@
 .board { --rim: 10px; --coord: 22px; position: relative; width: 100%; padding: var(--coord) 0 0 var(--coord); }
 .board.small { --rim: 5px; --coord: 0px; }
-.coords { position: absolute; display: grid; color: var(--sage-2); font-size: 13px; line-height: 1; text-align: center; align-items: center; }
+.coords { position: absolute; display: grid; color: var(--mist-2); font-size: 13px; line-height: 1; text-align: center; align-items: center; }
 .coords.cols { left: calc(var(--coord) + var(--rim)); right: var(--rim); top: 0; height: var(--coord); grid-template-columns: repeat(8, 1fr); }
 .coords.rows { top: calc(var(--coord) + var(--rim)); bottom: var(--rim); left: 0; width: var(--coord); grid-template-rows: repeat(8, 1fr); padding-right: 6px; }
 
 /* The felt: rim, then drawn grid lines (1px gaps over the line colour), then four star points. */
-.felt { position: relative; padding: var(--rim); background: var(--felt-edge); border-radius: 14px; }
-.board.small .felt { border-radius: 9px; }
+.felt { position: relative; padding: var(--rim); background: var(--felt-edge); border-radius: 6px; }
+.board.small .felt { border-radius: 4px; }
 .grid {
   display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr));
-  gap: 1px; aspect-ratio: 1; background: var(--felt-line); border: 1px solid var(--felt-line); border-radius: 4px; overflow: hidden;
+  gap: 1px; aspect-ratio: 1; background: var(--felt-line); border: 1px solid var(--felt-line); border-radius: 2px; overflow: hidden;
 }
 /* Star points sit on the line intersections c3/f3/c6/f6 (a quarter of the way in from each edge). */
 .star {
@@ -25,34 +25,34 @@
   border: 0; border-radius: 0; background: var(--felt); color: var(--ivory);
 }
 .sq:not([data-legal]) { cursor: default; }
-.sq[data-legal]:hover { background: #237556; }
-.sq:focus-visible { outline: 2px solid var(--mint); outline-offset: -2px; z-index: 1; }
-.sq.best { background: #1a5a40; box-shadow: inset 0 0 0 2px var(--mint); }
-.sq.focus { box-shadow: inset 0 0 0 2px var(--mint); }
+.sq[data-legal]:hover { background: #24745a; }
+.sq:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; z-index: 1; }
+.sq.best { background: #1a5a40; box-shadow: inset 0 0 0 2px var(--brass); }
+.sq.focus { box-shadow: inset 0 0 0 2px var(--brass); }
 
 .stone { position: relative; width: 80%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
 .stone.black, .before.black, .hint.black { background: var(--ink); }
 .stone.white, .before.white, .hint.white { background: var(--ivory); }
-.stone.highlight { box-shadow: 0 0 0 2px var(--felt), 0 0 0 4px var(--mint); }
+.stone.highlight { box-shadow: 0 0 0 2px var(--felt), 0 0 0 4px var(--brass); }
 .before { position: absolute; inset: 0; border-radius: 50%; animation: flip-colour 260ms step-end var(--flip-delay) both; }
 .stone.placed { animation: place 150ms ease-out both; }
 .stone.flip { animation: flip 260ms ease-in-out var(--flip-delay) both; }
-.last { width: 16%; aspect-ratio: 1; border-radius: 50%; background: var(--mint); }
+.last { width: 16%; aspect-ratio: 1; border-radius: 50%; background: var(--brass); }
 .hint { width: 24%; aspect-ratio: 1; border-radius: 50%; opacity: .4; }
 .stone.ghost { opacity: .5; font-size: clamp(11px, 1.8vw, 15px); font-weight: 600; color: var(--ivory); }
 .stone.ghost.white { color: var(--ink); }
 
 .mark { display: grid; justify-items: center; line-height: 1.05; font-size: clamp(12px, 2.3vw, 17px); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ivory); }
-.mark.faint { color: var(--sage); }
-.mark small { font-size: 10px; font-weight: 400; color: var(--sage); }
-.sq.best .mark { color: var(--mint); font-weight: 700; }
+.mark.faint { color: var(--mist); }
+.mark small { font-size: 10px; font-weight: 400; color: var(--mist); }
+.sq.best .mark { color: var(--brass); font-weight: 700; }
 
 .board-toast {
   position: absolute; z-index: 2; left: calc(50% + var(--coord) / 2); top: calc(50% + var(--coord) / 2); translate: -50% -50%;
-  width: max-content; max-width: 86%; padding: 12px 20px; border-radius: 999px;
-  background: var(--night-2); border: 1px solid var(--rule); text-align: center; pointer-events: none;
+  width: max-content; max-width: 86%; padding: 12px 20px; border-radius: 4px;
+  background: var(--navy-2); border: 1px solid var(--rule); text-align: center; pointer-events: none;
 }
-.board-toast.action { pointer-events: auto; border-radius: 18px; display: grid; gap: 10px; justify-items: center; padding: 16px 20px; }
+.board-toast.action { pointer-events: auto; border-radius: 4px; display: grid; gap: 10px; justify-items: center; padding: 16px 20px; }
 
 @keyframes place { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0); } }

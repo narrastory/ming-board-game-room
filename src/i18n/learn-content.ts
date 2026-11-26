@@ -23,7 +23,7 @@ const en = {
   "modelExecution": "Everything runs on your device; nothing is uploaded",
   "overview": "The AI on this site is **Ming-Reversi**: a neural network with only about 840,000 parameters, combined with Monte Carlo tree search and exact endgame solving. The whole model is under 2 MB, yet it holds its own against the classic engine Edax at medium search depths.",
   "edaxTitle": "Matches against Edax",
-  "edax": "**Edax**, written by Richard Delorme, is an open-source Othello program built on classic alpha-beta search and a position evaluation function, and is widely regarded as one of the strongest Othello programs. In these tests Edax ran single-threaded with its opening book off at a fixed search depth; Ming-Reversi used 400 search simulations per move and exact solving from 14 empty squares. Each depth: 200 games (100 random openings, each played with both colours).",
+  "edax": "**Edax**, written by Richard Delorme, is an open-source Othello program built on classic alpha-beta search and a position evaluation function, and is widely regarded as one of the strongest Othello programs [4]. In these tests Edax ran single-threaded with its opening book off at a fixed search depth; Ming-Reversi used 400 search simulations per move and exact solving from 14 empty squares. Each depth: 200 games (100 random openings, each played with both colours).",
   "table": [
     "Edax depth",
     "W",
@@ -67,13 +67,17 @@ const en = {
     "Win rate"
   ],
   "formulaNotes": [
-    "A residual block of two 3×3 convolutions; the board-wide mean and max are added back to every square as global context.",
+    "A residual block of two 3×3 convolutions; the board-wide mean and max are added back to every square as global context, following KataGo [3].",
     "The 8 squares on each line are mixed by a learned 8×8 matrix; the four directions are then merged.",
     "$B_{c(i,j)}$ is a learned bias based on the relative position of two squares (row and column distance), unchanged when the board is rotated or mirrored.",
     "The network outputs probabilities of a win, draw and loss; the win rate shown on this site is computed this way."
   ],
   "searchTitle": "Search algorithm",
-  "search": "On every move, Ming-Reversi uses Monte Carlo tree search to look ahead through hundreds or thousands of variations: the neural network suggests which moves are worth exploring and who is ahead, and the search combines those judgements to pick the best move. When only a dozen or so empty squares remain, it calculates every possibility exactly to find the proven best move.",
+  "tableTitle": "Table 1. Ming-Reversi against Edax at fixed search depths (n = 200 games per depth).",
+  "tableColumns": ["95% CI", "≈ Elo"],
+  "tableNote": "Score = (wins + 0.5 × draws) / games. The 95% confidence interval uses the normal approximation; Elo difference = −400 · log₁₀(1/score − 1).",
+  "referencesTitle": "References",
+  "search": "On every move, Ming-Reversi uses Monte Carlo tree search in the style of AlphaZero [1], with the Gumbel root selection of [2], to look ahead through hundreds or thousands of variations: the neural network suggests which moves are worth exploring and who is ahead, and the search combines those judgements to pick the best move. When only a dozen or so empty squares remain, it calculates every possibility exactly to find the proven best move.",
   "thanksTitle": "Acknowledgements & source code",
   "thanks": "Thanks to [Edax](https://github.com/abulmo/edax-reversi) (Richard Delorme) for serving as the benchmark; part of the training data comes from game records published by [Egaroucid](https://www.egaroucid.nyanyan.dev/).",
   "source": "Source code"
@@ -106,7 +110,7 @@ const zh: LearnCopy = {
   "modelExecution": "所有计算都在你的设备上完成，不上传任何数据",
   "overview": "本站的 AI 是 **Ming-Reversi**：一个只有约 84 万参数的神经网络，配合蒙特卡洛树搜索和残局精确计算。整个模型不到 2 MB，却能和经典强豪程序 Edax 的中等深度搜索打得有来有回。",
   "edaxTitle": "与 Edax 的对战",
-  "edax": "**Edax** 是由 Richard Delorme 开发的开源黑白棋程序，使用经典的 α-β 搜索和局面评估函数，是公认最强的黑白棋程序之一。测试中 Edax 使用单线程、关闭开局库、固定搜索深度；Ming-Reversi 每步搜索 400 次，剩余 14 个空格起精确计算。每个深度下 200 局（100 个随机开局，双方各执黑一次）。",
+  "edax": "**Edax** 是由 Richard Delorme 开发的开源黑白棋程序，使用经典的 α-β 搜索和局面评估函数，是公认最强的黑白棋程序之一 [4]。测试中 Edax 使用单线程、关闭开局库、固定搜索深度；Ming-Reversi 每步搜索 400 次，剩余 14 个空格起精确计算。每个深度下 200 局（100 个随机开局，双方各执黑一次）。",
   "table": [
     "Edax 深度",
     "胜",
@@ -150,13 +154,17 @@ const zh: LearnCopy = {
     "胜率"
   ],
   "formulaNotes": [
-    "两次 3×3 卷积组成残差块，全盘平均值和最大值作为全局信息加回每个格子。",
+    "两次 3×3 卷积组成残差块，全盘平均值和最大值作为全局信息加回每个格子，做法参考 KataGo [3]。",
     "每条线上的 8 个位置用一个可学习的 8×8 矩阵互相混合，四个方向的结果再融合。",
     "$B_{c(i,j)}$ 是按两个格子的相对位置（行距、列距）学习的偏置，棋盘旋转或翻转后保持不变。",
     "网络直接输出胜、和、负三种结果的概率，页面上显示的胜率按此计算。"
   ],
   "searchTitle": "搜索算法",
-  "search": "每一步，Ming-Reversi 都会用蒙特卡洛树搜索向前推演成百上千种变化：神经网络告诉它哪些着法值得看、局面对谁有利，搜索再把这些判断组合起来，选出最好的一手。当棋盘上只剩十几个空格时，它会直接算尽所有变化，找出确定的最优解。",
+  "tableTitle": "表 1　Ming-Reversi 与固定搜索深度的 Edax 对战结果（每个深度 n = 200 局）",
+  "tableColumns": ["95% 置信区间", "≈ Elo 差"],
+  "tableNote": "得分率 =（胜 + 0.5 × 和）/ 局数。95% 置信区间按正态近似计算；Elo 差 = −400 · log₁₀(1/得分率 − 1)。",
+  "referencesTitle": "参考文献",
+  "search": "每一步，Ming-Reversi 都会用 AlphaZero 式的蒙特卡洛树搜索 [1]（根节点采用 Gumbel 选择 [2]）向前推演成百上千种变化：神经网络告诉它哪些着法值得看、局面对谁有利，搜索再把这些判断组合起来，选出最好的一手。当棋盘上只剩十几个空格时，它会直接算尽所有变化，找出确定的最优解。",
   "thanksTitle": "致谢与开源",
   "thanks": "感谢 [Edax](https://github.com/abulmo/edax-reversi)（Richard Delorme）作为对战基准；部分训练数据来自 [Egaroucid](https://www.egaroucid.nyanyan.dev/) 公开的对局数据。",
   "source": "开源地址"

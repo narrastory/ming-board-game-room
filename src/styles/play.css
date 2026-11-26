@@ -13,25 +13,24 @@
 
 /* Sections are separated by drawn lines, like the board; no boxes. */
 .section { padding: 20px 0; border-top: 1px solid var(--rule); }
-.section > h2 { font-size: var(--step--1); font-weight: 500; color: var(--sage); margin-bottom: 12px; }
+.section > h2 { font-size: var(--step--1); font-weight: 500; color: var(--mist); margin-bottom: 12px; }
 .section > h2 + .hint-text { margin-top: -6px; }
-.hint-text { color: var(--sage); font-size: var(--step--1); margin-top: 8px; }
+.hint-text { color: var(--mist); font-size: var(--step--1); margin-top: 8px; }
 
 /* ---------- scoreboard ---------- */
 .scoreboard { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
 .tally { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 3px solid transparent; }
 .tally .disc { grid-row: span 2; width: 26px; height: 26px; }
 .tally strong { font-size: var(--step-4); font-weight: 300; line-height: 1; }
-.tally-name { color: var(--sage); font-size: var(--step--1); }
-.tally.to-move { border-bottom-color: var(--mint); }
-.turn { grid-column: 1 / -1; margin-top: 12px; color: var(--sage); min-height: 1.6em; }
-.thinking::after { content: ''; animation: dots 1.2s steps(4, end) infinite; }
-@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+.tally-name { color: var(--mist); font-size: var(--step--1); }
+.tally.to-move { border-bottom-color: var(--brass); }
+.turn { grid-column: 1 / -1; margin-top: 12px; color: var(--mist); min-height: 1.6em; }
+.thinking { color: var(--brass); }
 
 /* ---------- choices ---------- */
 .choice { display: flex; gap: 8px; flex-wrap: wrap; }
 .choice .btn { flex: 1 1 0; }
-.choice .btn[aria-checked='true'] { border-color: var(--mint); background: rgb(111 227 165 / .08); }
+.choice .btn[aria-checked='true'] { border-color: var(--brass); background: rgb(200 164 90 / .1); }
 .choice .disc { width: 14px; height: 14px; }
 
 /* Strength: five discs, filled up to the chosen level. */
@@ -39,57 +38,57 @@
 .level {
   width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center;
 }
-.level i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sage-2); transition: background-color .15s, box-shadow .15s; }
+.level i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mist-2); transition: background-color .15s, box-shadow .15s; }
 .level.on i { background: var(--ivory); box-shadow: none; }
-.levels:hover .level i { box-shadow: inset 0 0 0 1.5px var(--sage-2); background: transparent; }
-.levels:hover .level.preview i { background: var(--sage); box-shadow: none; }
+.levels:hover .level i { box-shadow: inset 0 0 0 1.5px var(--mist-2); background: transparent; }
+.levels:hover .level.preview i { background: var(--mist); box-shadow: none; }
 .level-name { margin-left: 10px; font-weight: 600; }
-.level-desc { color: var(--sage); font-size: var(--step--1); margin-top: 6px; }
+.level-desc { color: var(--mist); font-size: var(--step--1); margin-top: 6px; }
 
 /* Think time slider: the thumb is a disc. */
 .time-head { display: flex; justify-content: space-between; align-items: baseline; }
-.time-head h2 { font-size: var(--step--1); font-weight: 500; color: var(--sage); }
+.time-head h2 { font-size: var(--step--1); font-weight: 500; color: var(--mist); }
 .time-head output { font-size: var(--step-1); font-weight: 500; }
 .slider { position: relative; display: flex; align-items: center; height: 32px; touch-action: none; user-select: none; margin-top: 4px; }
 .slider-track { position: relative; flex: 1; height: 2px; background: var(--rule); }
-.slider-range { position: absolute; height: 100%; background: var(--mint); }
+.slider-range { position: absolute; height: 100%; background: var(--brass); }
 .slider-thumb { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--ivory); }
-.slider-ticks { display: flex; justify-content: space-between; color: var(--sage-2); font-size: 12px; }
+.slider-ticks { display: flex; justify-content: space-between; color: var(--mist-2); font-size: 12px; }
 
 /* ---------- move table ---------- */
 .moves-table { max-height: 264px; overflow-y: auto; position: relative; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
 .moves-table table { width: 100%; border-collapse: collapse; font-size: var(--step-0); }
-.moves-table th { position: sticky; top: 0; z-index: 1; background: var(--night); text-align: left; font-weight: 400; font-size: var(--step--1); color: var(--sage-2); padding: 0 8px 8px; border-bottom: 1px solid var(--rule); }
+.moves-table th { position: sticky; top: 0; z-index: 1; background: var(--navy); text-align: left; font-weight: 400; font-size: var(--step--1); color: var(--mist-2); padding: 0 8px 8px; border-bottom: 1px solid var(--rule); }
 .moves-table td { padding: 6px 8px; border-bottom: 1px solid rgb(35 57 47 / .5); }
-.moves-table th:first-child, .moves-table td:first-child { width: 3em; color: var(--sage-2); }
-.moves-table th:last-child, .moves-table td:last-child { text-align: right; color: var(--sage); }
+.moves-table th:first-child, .moves-table td:first-child { width: 3em; color: var(--mist-2); }
+.moves-table th:last-child, .moves-table td:last-child { text-align: right; color: var(--mist); }
 .moves-table .disc { width: 14px; height: 14px; }
-.moves-table tr[aria-current='step'] td { background: rgb(111 227 165 / .08); }
-.moves-table tr[aria-current='step'] td:first-child { box-shadow: inset 2px 0 0 var(--mint); color: var(--mint); }
+.moves-table tr[aria-current='step'] td { background: rgb(200 164 90 / .1); }
+.moves-table tr[aria-current='step'] td:first-child { box-shadow: inset 2px 0 0 var(--brass); color: var(--brass); }
 .moves-table tr.future td { opacity: .4; }
 .move-link { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline transparent; text-underline-offset: 3px; }
-.move-link:hover { text-decoration-color: var(--sage); }
-.pass-note { margin-left: 8px; color: var(--sage-2); font-size: 12px; }
+.move-link:hover { text-decoration-color: var(--mist); }
+.pass-note { margin-left: 8px; color: var(--mist-2); font-size: 12px; }
 
 /* ---------- navigator under the board ---------- */
 .navigator { display: flex; align-items: center; justify-content: center; gap: 6px; padding-left: 22px; }
-.ply { min-width: 9em; text-align: center; color: var(--sage); }
+.ply { min-width: 9em; text-align: center; color: var(--mist); }
 
 /* ---------- loading ---------- */
 .loading { display: grid; gap: 8px; text-align: left; min-width: min(320px, 70vw); }
-.loading .bar { height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; }
-.loading .bar span { display: block; height: 100%; background: var(--mint); transition: width .2s linear; }
+.loading .bar { height: 3px; background: var(--rule); overflow: hidden; }
+.loading .bar span { display: block; height: 100%; background: var(--brass); transition: width .2s linear; }
 .loading .bar .indeterminate { width: 30%; animation: slide 1.2s ease-in-out infinite; }
 .loading.failed .btn { justify-self: start; }
 .loader-toast { text-align: left; }
-.engine-ready { display: flex; align-items: center; gap: 10px; color: var(--sage); }
-.engine-ready .disc { width: 10px; height: 10px; background: var(--mint); }
+.engine-ready { display: flex; align-items: center; gap: 10px; color: var(--mist); }
+.engine-ready .disc { width: 10px; height: 10px; background: var(--brass); }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
 /* ---------- tabs (phones, learn page) ---------- */
 .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
-.tabs [role='tab'] { padding: 10px 0; border: 0; background: none; color: var(--sage); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: var(--step-0); }
-.tabs [role='tab'][data-state='active'] { color: var(--ivory); border-bottom-color: var(--mint); }
+.tabs [role='tab'] { padding: 10px 0; border: 0; background: none; color: var(--mist); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: var(--step-0); }
+.tabs [role='tab'][data-state='active'] { color: var(--ivory); border-bottom-color: var(--brass); }
 
 @media (width < 900px) {
   .play { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'score' 'board' 'side'; row-gap: 16px; }

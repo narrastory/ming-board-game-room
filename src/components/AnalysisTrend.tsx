@@ -17,14 +17,14 @@ export default function AnalysisTrend({ points, cursor, navigate }: {
             onClick={({ activeLabel }) => {
               if (activeLabel !== undefined && Number.isFinite(Number(activeLabel))) navigate(Number(activeLabel));
             }}>
-            <XAxis dataKey="ply" tick={{ fill: 'var(--sage-2)', fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={24} />
-            <YAxis width={34} domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={rate => rate + '%'} tick={{ fill: 'var(--sage-2)', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="ply" tick={{ fill: 'var(--mist-2)', fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={24} />
+            <YAxis width={34} domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={rate => rate + '%'} tick={{ fill: 'var(--mist-2)', fontSize: 11 }} axisLine={false} tickLine={false} />
             {/* Invisible, but Recharts only reports the clicked point (activeLabel) when a tooltip exists. */}
             <Tooltip trigger="click" cursor={false} content={() => null} />
             <ReferenceLine y={50} stroke="var(--rule)" />
-            <ReferenceLine x={cursor} stroke="var(--mint)" strokeWidth={1.5} />
+            <ReferenceLine x={cursor} stroke="var(--brass)" strokeWidth={1.5} />
             <Area type="linear" dataKey="winRate" baseValue={0} stroke="var(--ivory)" strokeWidth={1.5} fill="var(--ivory)" fillOpacity={0.07}
-              isAnimationActive={false} connectNulls={false} dot={{ r: 1.6, fill: 'var(--ivory)', strokeWidth: 0 }} activeDot={{ r: 3, fill: 'var(--mint)', strokeWidth: 0 }} />
+              isAnimationActive={false} connectNulls={false} dot={{ r: 1.6, fill: 'var(--ivory)', strokeWidth: 0 }} activeDot={{ r: 3, fill: 'var(--brass)', strokeWidth: 0 }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

@@ -31,7 +31,7 @@ export default {
     },
   },
   over: {
-    youWin: 'You win!', youLose: 'You lose', draw: 'Draw', blackWins: 'Black wins',
+    youWin: 'You win', youLose: 'You lose', draw: 'Draw', blackWins: 'Black wins',
     whiteWins: 'White wins', again: 'Play again', view: 'View board',
   },
   analysis: {
@@ -49,7 +49,7 @@ export default {
   },
   loader: {
     title: 'Loading the Ming-Reversi engine',
-    note: 'The model is only about 2 MB. It downloads once and opens instantly afterwards.',
+    note: 'The model is about 2 MB. The engine is downloaded on your first visit and loaded from the local cache afterwards.',
     readyOn: 'Engine ready, running on {{backend}}',
     starting: 'Starting the engine…', ready: 'Engine ready',
     failed: 'Failed to load the engine', retry: 'Retry', download: '{{loaded}} / {{total}} MB',
@@ -61,4 +61,5 @@ export default {
   moves: { side: 'Side', square: 'Square', flips: 'Flips', passNote: '(opponent passes)' },
   learn: { rules: 'Rules', about: 'About', playNow: 'Play a game against the AI' },
   footer: 'Copyright © 2026 narrastory',
+  footerNote: { license: 'MIT License', engine: 'Engine: Ming-Reversi h1', params: 'Model: 838,998 parameters' },
 };
