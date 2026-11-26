@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { BLACK, WHITE, counts } from '../../engine/board';
+import { useEffect, useRef } from 'react';
+import { BLACK, WHITE, counts, squareName } from '../../engine/board';
 import { stoneColor, type Frame } from '../../game/state';
 import { Board } from './Board';
 import type { ComponentProps, ReactNode } from 'react';
@@ -35,28 +36,39 @@ export function Scoreboard({ frame, status, names }: { frame: Frame; status?: Re
   );
 }
 
-/** The game record written the traditional Othello way: each move's number in the square it was played. */
-export function Scoresheet({ frames, cursor, onSelect }: {
+/** The game record as a plain table: move number, side, square, discs flipped. Newest move kept in view. */
+export function MoveTable({ frames, cursor, onSelect }: {
   frames: Frame[]; cursor: number; onSelect?: (ply: number) => void;
 }) {
   const { t } = useTranslation();
-  const played = new Map<number, { ply: number; side: number }>();
-  frames.forEach((frame, ply) => { if (frame.square !== null) played.set(frame.square, { ply, side: frame.side }); });
-  const start: Record<number, number> = { 27: WHITE, 28: BLACK, 35: BLACK, 36: WHITE };
+  const body = useRef<HTMLDivElement>(null);
+  const moves = frames.flatMap((frame, ply) => frame.square === null ? [] : [{ ply, frame }]);
+  useEffect(() => {
+    const row = body.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    const box = body.current;
+    if (!row || !box) return;
+    // Scroll only the table, never the page.
+    if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop - 34;
+    else if (row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = row.offsetTop + row.offsetHeight - box.clientHeight;
+  }, [cursor, moves.length]);
+  if (!moves.length) return <p className="muted">{t('analysis.noMoves')}</p>;
   return (
-    <div className="sheet" role="group" aria-label={t('common.history')}>
-      {Array.from({ length: 64 }, (_, square) => {
-        const entry = played.get(square);
-        if (!entry) {
-          return <span key={square} className="sheet-sq">{start[square] && <i className={'disc ' + stoneColor(start[square])} />}</span>;
-        }
-        const future = entry.ply > cursor;
-        const content = <i className={'disc ' + stoneColor(entry.side)}>{entry.ply}</i>;
-        const className = 'sheet-sq' + (entry.ply === cursor ? ' current' : '') + (future ? ' future' : '');
-        return onSelect
-          ? <button key={square} type="button" className={className} aria-label={t('analysis.goTo', { n: entry.ply })} onClick={() => onSelect(entry.ply)}>{content}</button>
-          : <span key={square} className={className}>{content}</span>;
-      })}
+    <div className="moves-table" ref={body}>
+      <table className="num">
+        <thead><tr><th scope="col">#</th><th scope="col">{t('moves.side')}</th><th scope="col">{t('moves.square')}</th><th scope="col">{t('moves.flips')}</th></tr></thead>
+        <tbody>
+          {moves.map(({ ply, frame }) => frame.square !== null && (
+            <tr key={ply} aria-current={ply === cursor ? 'step' : undefined} className={ply > cursor ? 'future' : undefined}>
+              <td>{ply}</td>
+              <td><i className={'disc ' + stoneColor(frame.side)} aria-label={t('common.' + stoneColor(frame.side))} /></td>
+              <td>{onSelect
+                ? <button type="button" className="move-link" aria-label={t('analysis.goTo', { n: ply })} onClick={() => onSelect(ply)}>{squareName(frame.square)}</button>
+                : squareName(frame.square)}{frame.passed && <span className="pass-note">{t('moves.passNote')}</span>}</td>
+              <td>{frame.flipped.length}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

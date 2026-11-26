@@ -8,7 +8,7 @@ import { blackWinRate, candidateLabel, signedScore, variationText } from '../gam
 import { exportRecord, importRecord, type Frame, type GameState } from '../game/state';
 import type { usePositionAnalysis } from '../game/usePositionAnalysis';
 import { useBackendLabel } from '../engine/loader';
-import { Scoresheet } from './board/GameBoard';
+import { MoveTable } from './board/GameBoard';
 import { Modal } from './ui/Modal';
 
 /** Black's chance as two numerals over a split bar (ink for black, ivory for white). */
@@ -122,8 +122,7 @@ export function MoveRecord({ state, navigate, replace, reset }: {
     <>
       <section className="section">
         <h2>{t('analysis.moves')}</h2>
-        <Scoresheet frames={state.frames} cursor={state.cursor} onSelect={navigate} />
-        <p className="record-text num">{exported ? exported.match(/../g)!.join(' ') : t('analysis.noMoves')}</p>
+        <MoveTable frames={state.frames} cursor={state.cursor} onSelect={navigate} />
         <div className="btn-row record-actions">
           <button className="btn" type="button" disabled={state.frames.length === 1} onClick={() => void copyMoves()}><Copy size={15} aria-hidden="true" />{t('analysis.' + (feedback ?? 'copy'))}</button>
           <button className="btn" type="button" onClick={() => { setText(''); setError(undefined); setOpen(true); }}><Upload size={15} aria-hidden="true" />{t('analysis.import')}</button>

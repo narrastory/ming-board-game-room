@@ -57,7 +57,8 @@ export default {
   },
   backend: { gpu: 'WebGPU + CPU {{n}} 线程', cpu: 'CPU {{n}} 线程', single: 'CPU 单线程' },
   github: { soon: '即将开源', label: 'GitHub' },
-  pvp: { last: '第 {{n}} 手：{{side}}下在 {{square}}', empty: '黑方先走。每一手的编号会写在它落下的格子里。' },
+  pvp: { empty: '黑方先走。每下一手，这里都会记下落点和翻子数。' },
+  moves: { side: '执子', square: '落点', flips: '翻子', passNote: '（对方弃权）' },
   learn: { rules: '规则', about: '关于', playNow: '去和 AI 下一盘' },
   footer: 'Copyright © 2026 narrastory',
 };

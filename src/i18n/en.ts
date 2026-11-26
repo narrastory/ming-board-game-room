@@ -57,7 +57,8 @@ export default {
   },
   backend: { gpu: 'WebGPU + CPU ×{{n}}', cpu: 'CPU ×{{n}}', single: 'Single-threaded CPU' },
   github: { soon: 'Coming soon', label: 'GitHub' },
-  pvp: { last: 'Move {{n}}: {{side}} played {{square}}', empty: 'Black moves first. Each move is numbered in the square where it was played.' },
+  pvp: { empty: 'Black moves first. Each move is listed here with its square and the discs it flipped.' },
+  moves: { side: 'Side', square: 'Square', flips: 'Flips', passNote: '(opponent passes)' },
   learn: { rules: 'Rules', about: 'About', playNow: 'Play a game against the AI' },
   footer: 'Copyright © 2026 narrastory',
 };

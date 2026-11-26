@@ -84,7 +84,7 @@ function About({ language }: { language: keyof typeof learnCopy }) {
       <p className="muted small">{copy.scoreNote}</p>
 
       <h2>{copy.architectureTitle}</h2>
-      <Architecture diagram={copy.diagram} title={copy.architectureTitle} />
+      <Architecture language={language} />
       <p><RichText text={copy.architecture} /></p>
       <div className="formulas">
         {equations[language].map((svg, index) => (

@@ -56,22 +56,20 @@
 .slider-thumb { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--ivory); }
 .slider-ticks { display: flex; justify-content: space-between; color: var(--sage-2); font-size: 12px; }
 
-/* ---------- scoresheet: move numbers written in the squares ---------- */
-.sheet {
-  display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; aspect-ratio: 1; width: 100%; max-width: 344px;
-  background: var(--felt-line); border: 5px solid var(--felt-edge); border-radius: 9px;
-}
-.sheet-sq { display: grid; place-items: center; background: var(--felt); border: 0; padding: 0; min-width: 0; color: inherit; }
-button.sheet-sq:hover { background: #237556; }
-.sheet-sq .disc {
-  width: 82%; height: 82%; display: grid; place-items: center; font-style: normal;
-  font-size: clamp(9px, 2.6vw, 12px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
-}
-.sheet-sq .disc.black { color: var(--ivory); }
-.sheet-sq .disc.white { color: var(--ink); }
-.sheet-sq.current .disc { box-shadow: 0 0 0 2px var(--felt), 0 0 0 3.5px var(--mint); }
-.sheet-sq.future .disc { opacity: .28; }
-.sheet-caption { margin-top: 10px; color: var(--sage); font-size: var(--step--1); }
+/* ---------- move table ---------- */
+.moves-table { max-height: 264px; overflow-y: auto; position: relative; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.moves-table table { width: 100%; border-collapse: collapse; font-size: var(--step-0); }
+.moves-table th { position: sticky; top: 0; z-index: 1; background: var(--night); text-align: left; font-weight: 400; font-size: var(--step--1); color: var(--sage-2); padding: 0 8px 8px; border-bottom: 1px solid var(--rule); }
+.moves-table td { padding: 6px 8px; border-bottom: 1px solid rgb(35 57 47 / .5); }
+.moves-table th:first-child, .moves-table td:first-child { width: 3em; color: var(--sage-2); }
+.moves-table th:last-child, .moves-table td:last-child { text-align: right; color: var(--sage); }
+.moves-table .disc { width: 14px; height: 14px; }
+.moves-table tr[aria-current='step'] td { background: rgb(111 227 165 / .08); }
+.moves-table tr[aria-current='step'] td:first-child { box-shadow: inset 2px 0 0 var(--mint); color: var(--mint); }
+.moves-table tr.future td { opacity: .4; }
+.move-link { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline transparent; text-underline-offset: 3px; }
+.move-link:hover { text-decoration-color: var(--sage); }
+.pass-note { margin-left: 8px; color: var(--sage-2); font-size: 12px; }
 
 /* ---------- navigator under the board ---------- */
 .navigator { display: flex; align-items: center; justify-content: center; gap: 6px; padding-left: 22px; }
