@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { beginGame } from '../game/state';
-import { useBackendLabel, type useEngine } from '../engine/loader';
+import { useBackendLabel, type EngineLoadView } from '../engine/loader';
 import { Board } from './board/Board';
 
 const opening = beginGame().frames[0];
 
-function Progress({ load }: { load: ReturnType<typeof useEngine> }) {
+function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: 'reversi' | 'gomoku' }) {
   const { t, i18n } = useTranslation();
   const { state, retry } = load;
   if (state.phase === 'ready') return null;
@@ -19,30 +19,31 @@ function Progress({ load }: { load: ReturnType<typeof useEngine> }) {
     );
   }
   const downloading = state.phase === 'downloading';
+  const copy = game === 'gomoku' ? 'gomoku.loader' : 'loader';
   const format = new Intl.NumberFormat(i18n.resolvedLanguage, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (
     <div className="loading" aria-busy="true">
-      <p><strong>{t(state.phase === 'starting' ? 'loader.starting' : 'loader.title')}</strong></p>
-      <div className="bar" role="progressbar" aria-label={t('loader.title')}
+      <p><strong>{t(state.phase === 'starting' ? 'loader.starting' : copy + '.title')}</strong></p>
+      <div className="bar" role="progressbar" aria-label={t(copy + '.title')}
         aria-valuemin={0} aria-valuemax={downloading ? state.total : undefined} aria-valuenow={downloading ? state.loaded : undefined}>
         <span className={downloading ? '' : 'indeterminate'} style={downloading ? { width: (100 * state.loaded / state.total) + '%' } : undefined} />
       </div>
       <p className="muted num">
         {downloading && <span>{t('loader.download', { loaded: format.format(state.loaded / 1e6), total: format.format(state.total / 1e6) })}</span>}
-        {' '}{t('loader.note')}
+        {' '}{t(copy + '.note')}
       </p>
     </div>
   );
 }
 
 /** In place of the board while the engine loads: the opening position, dimmed, with the progress on top. */
-export function BoardLoader({ load }: { load: ReturnType<typeof useEngine> }) {
+export function BoardLoader({ load }: { load: EngineLoadView }) {
   return <Board frame={opening} dim overlay={<div className="board-toast action loader-toast"><Progress load={load} /></div>} />;
 }
 
 /** One line on the home page: progress while loading, then where the engine runs. */
-export function EngineLine({ load }: { load: ReturnType<typeof useEngine> }) {
-  if (load.state.phase !== 'ready') return <Progress load={load} />;
+export function EngineLine({ load, game }: { load: EngineLoadView; game?: 'reversi' | 'gomoku' }) {
+  if (load.state.phase !== 'ready') return <Progress load={load} game={game} />;
   return <Ready engine={load.state.engine} />;
 }
 

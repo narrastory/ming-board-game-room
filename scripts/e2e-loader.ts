@@ -14,7 +14,7 @@ try {
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false, latency: 60, downloadThroughput: 2_000_000, uploadThroughput: 1_000_000,
   });
-  await page.goto(url);
+  await page.goto(url + '#/reversi/analysis');
   await page.getByRole('progressbar', { name: 'Loading the Ming-Reversi engine' }).waitFor();
   await page.waitForFunction(() => {
     const bar = document.querySelector('[role=progressbar]');
@@ -22,12 +22,10 @@ try {
     return value > 0 && value < max;
   });
   await page.screenshot({ path: 'shots/loading-1280.png' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: 'shots/loading-390.png' });
-  await page.getByText('Engine ready').waitFor({ timeout: 60000 });
+  const backend = page.getByText('CPU ×4', { exact: true });
+  await backend.waitFor({ timeout: 60000 });
   assert.equal(await page.evaluate(() => crossOriginIsolated), true);
   assert.equal(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js')), true);
-  assert.match(await page.locator('.engine-ready').innerText(), /CPU ×4/);
   const assets = await page.evaluate(async () => {
     const names = await caches.keys();
     const engine = await caches.open(names.find(name => name.includes(':engine-'))!);
@@ -37,7 +35,7 @@ try {
   assert.ok(assets.some(asset => asset.endsWith('/ort/ort-wasm-simd-threaded.wasm')));
   await context.setOffline(true);
   await page.reload();
-  await page.getByText('Engine ready').waitFor({ timeout: 10000 });
+  await backend.waitFor({ timeout: 10000 });
   assert.equal(await page.evaluate(() => crossOriginIsolated), true);
   assert.deepEqual(errors, []);
   console.log('Download progress, threaded WASM, engine cache and offline reload passed');

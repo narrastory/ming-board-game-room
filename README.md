@@ -1,13 +1,13 @@
-# 黑白棋在线对弈平台 · Reversi Online
+# 棋室 · Board Game Room
 
-React + Vite 静态网页。Ming-Reversi h1 模型随站点发布，ONNX 推理、搜索和残局求解都在浏览器中运行。
+React + Vite 桌面静态站点。首页提供黑白棋和五子棋，预留中国象棋和国际象棋。两种游戏的模型、搜索与棋局分析在浏览器中运行。
 
 ## 功能
 
 - **对战 AI**支持执黑或执白、五档强度、一至三十秒单步思考上限和悔棋。
-- **棋局分析**实时显示候选胜率、主要变化、胜率曲线和精确残局子差。支持浏览历史、从历史改走、导入和复制棋谱。每个局面搜索 30,000 次后暂停，点击继续可追加搜索。
+- **棋局分析**支持候选走法、主要变化、局势曲线、历史分支和棋谱导入导出。黑白棋提供精确残局子差，五子棋提供战术证明和预期得分。
 - **双人对战**可在同一台设备轮流落子、查看历史和悔棋，直接打开时无需引擎。
-- **规则与关于**包含翻子示例、Edax 对战数据、模型结构图和预渲染公式。全站支持简体中文、英文和竖屏。
+- **规则与关于**提供各棋种的着法示例和引擎介绍。全站支持简体中文与英文，采用桌面双栏布局。
 
 ## 开发与验收
 
@@ -22,7 +22,7 @@ npm run test:game
 npm run test:e2e
 ```
 
-端到端测试使用本机 Chrome 和 Playwright，在本地子路径启动构建产物。覆盖真实下载与离线重载、缓存换版、单线程回退、AI 和双人完整对局、分析历史和精确残局、规则页，以及交接文档指定的六种分辨率。截图写入 Git 忽略的 `shots/`。构建后可用 `npx tsx scripts/bench-levels.ts 4` 实测大师与入门的对局。
+端到端测试使用本机 Chrome 和 Playwright，在本地子路径验证主页、两种游戏的四种模式、模型下载与离线重载，以及三个桌面分辨率。截图写入 `shots/`。
 
 ## 引擎
 
@@ -31,14 +31,21 @@ npm run test:e2e
 | `src/engine/board.ts` | 64 位位棋盘、合法着法、翻子和强制弃权 |
 | `src/engine/solver.ts` | 精确残局求解 |
 | `src/engine/mcts.ts` | 批量 PUCT 搜索、子树复用和残局精确求解 |
-| `src/engine/net.ts` | ONNX Runtime 推理，大批量可走 WebGPU，小批量走最多四线程 WASM |
-| `src/engine/worker.ts` | Web Worker，负责模型推理和搜索 |
+| `src/engine/runtime.ts` | 共享的 ONNX Runtime 会话、WebGPU 和 WASM 回退 |
+| `src/gomoku/` | 15×15 自由规则、批量 PUCT、战术证明和五子棋 Worker |
 
-当前模型为 `public/models/model.onnx`（Ming-Reversi h1，FP16，1.95 MB）。替换该文件后重新构建，构建步骤根据内容哈希更新引擎缓存版本，同时生成静态公式 SVG。语言、设置和棋局保留在当前页面内存中。
+黑白棋使用 `public/models/model.onnx`（Ming-Reversi h1，FP16，1.95 MB）。五子棋使用 `public/models/gomoku.onnx`（GomokuNet，FP32，6.69 MB）。进入需要引擎的页面时加载对应棋种的模型。替换权重后重新构建，缓存版本按内容哈希更新。
+
+要从新的五子棋 PyTorch 权重重新导出，在含有 PyTorch、ONNX 和 ONNX Runtime 的 Python 环境中运行：
+
+```bash
+python scripts/export-gomoku.py /path/to/Gomoku /path/to/weights.pt
+npm run build
+```
 
 ## 部署
 
-将 `dist/` 的内容整体部署到 HTTPS 静态服务器。入口使用哈希路由，例如 `/reversi/#/analysis`，资源路径相对入口目录。Service Worker 会补充 COOP/COEP 响应头并缓存模型、运行时和应用资源。首次建立跨源隔离时可能刷新一次，浏览器限制隔离时使用单线程 WASM。
+将 `dist/` 的内容整体部署到 HTTPS 静态服务器。入口使用哈希路由，例如 `/boards/#/gomoku/analysis`。Service Worker 会补充 COOP/COEP 响应头并缓存模型、运行时和应用资源。首次建立跨源隔离时可能刷新一次，浏览器限制隔离时使用单线程 WASM。
 
 推荐在服务器上直接加 COOP/COEP，首访即可获得跨源隔离。以下例子放在 nginx 的 HTTPS `server` 中，对应 `/srv/www/reversi/index.html`。
 

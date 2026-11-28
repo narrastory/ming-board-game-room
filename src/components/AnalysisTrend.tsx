@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next';
 export interface TrendPoint { ply: number; winRate: number | null }
 
 /** Black's win rate move by move; click to jump to that move. */
-export default function AnalysisTrend({ points, cursor, navigate }: {
-  points: TrendPoint[]; cursor: number; navigate: (ply: number) => void;
+export default function AnalysisTrend({ points, cursor, navigate, title = 'analysis.trendTitle' }: {
+  points: TrendPoint[]; cursor: number; navigate: (ply: number) => void; title?: string;
 }) {
   const { t } = useTranslation();
   return (
     <section className="section">
-      <h2>{t('analysis.trendTitle')}</h2>
+      <h2>{t(title)}</h2>
       <div className="trend">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <AreaChart data={points} margin={{ top: 6, right: 4, bottom: 0, left: 0 }}

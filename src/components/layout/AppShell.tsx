@@ -9,20 +9,20 @@ export function AppShell() {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const nextLanguage = i18n.resolvedLanguage === 'zh' ? 'en' : 'zh';
+  const game = pathname.split('/')[1];
 
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => {
     document.documentElement.lang = i18n.resolvedLanguage === 'zh' ? 'zh-CN' : 'en';
-    document.title = t('site.name');
-  }, [i18n.resolvedLanguage, t]);
+    document.title = game === 'reversi' || game === 'gomoku' ? t('hub.' + game) + ' · ' + t('hub.name') : t('hub.name');
+  }, [game, i18n.resolvedLanguage, t]);
 
   return (
     <div className="shell">
       <header className="topbar">
-        <Link to="/" className="brand" aria-label={t('site.name')}>
+        <Link to="/" className="brand" aria-label={t('hub.name')}>
           <img src={logo} alt="" width="30" height="30" />
-          <span className="full">{t('site.name')}</span>
-          <span className="short">{t('site.shortName')}</span>
+          <span className="full">{t('hub.name')}</span>
         </Link>
         <div className="top-actions">
           <button className="btn lang-switch" type="button" lang={nextLanguage} onClick={() => void i18n.changeLanguage(nextLanguage)}>
@@ -34,7 +34,7 @@ export function AppShell() {
       <main className="main"><Outlet /></main>
       <footer className="footer">
         <p><span>{t('footer')}</span><span>{t('footerNote.license')}</span></p>
-        <p><span>{t('footerNote.engine')}</span><span className="num">{t('footerNote.params')}</span><SourceLink /></p>
+        {game === 'reversi' && <p><span>{t('footerNote.engine')}</span><span className="num">{t('footerNote.params')}</span><SourceLink /></p>}
       </footer>
     </div>
   );
@@ -60,9 +60,10 @@ export function SourceLink({ icon = false }: { icon?: boolean }) {
 
 export function PageHeader({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const game = useLocation().pathname.split('/')[1];
   return (
     <div className="page-head">
-      <Link to="/" className="back"><ArrowLeft size={15} aria-hidden="true" />{t('common.back')}</Link>
+      <Link to={game === 'gomoku' || game === 'reversi' ? '/' + game : '/'} className="back"><ArrowLeft size={15} aria-hidden="true" />{t('common.back')}</Link>
       <h1>{children}</h1>
     </div>
   );

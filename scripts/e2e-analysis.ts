@@ -86,14 +86,7 @@ try {
   await page.locator('.sq.best .mark').waitFor();
   await page.locator('h1').hover();
   await page.screenshot({ path: 'shots/analysis-1280.png', fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('tab', { name: 'Candidates' }).click();
-  await page.screenshot({ path: 'shots/analysis-390.png', fullPage: true });
-  await page.getByRole('tab', { name: 'Trend' }).click();
-  await page.screenshot({ path: 'shots/analysis-trend-390.png', fullPage: true });
-  await page.getByRole('tab', { name: 'Moves' }).click();
   await page.getByRole('button', { name: 'New position' }).click();
-  await page.getByRole('tab', { name: 'Candidates' }).click();
   await state.getByText('Done').waitFor({ timeout: 120000 });
   assert.match(await page.locator('.engine-numbers').innerText(), /30,000 searches/);
   await cell('d3').click();

@@ -22,12 +22,9 @@ try {
   await page.getByRole('heading', { name: 'Model architecture' }).waitFor();
   assert.equal(await page.locator('.formula svg').count(), 4);
   assert.equal(await page.getByRole('link', { name: 'Edax', exact: true }).getAttribute('href'), 'https://github.com/abulmo/edax-reversi');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: 'shots/about-390.png', fullPage: true });
   await page.getByRole('tab', { name: 'Rules', exact: true }).click();
   await page.getByRole('heading', { name: 'What is Reversi?' }).waitFor();
-  await page.screenshot({ path: 'shots/rules-390.png', fullPage: true });
-  assert.equal(await page.getByRole('link', { name: 'Play a game against the AI' }).getAttribute('href'), '#/ai');
+  assert.equal(await page.getByRole('link', { name: 'Play a game against the AI' }).getAttribute('href'), '#/reversi/ai');
   assert.deepEqual(failures, []);
   console.log('Bilingual rules, demonstration boards, model data, architecture and equations passed');
 } finally {

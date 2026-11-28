@@ -1,0 +1,108 @@
+.gomoku-analysis-actions { display: flex; justify-content: center; padding-left: 22px; }
+.gomoku-analysis-actions .btn { min-width: 160px; }
+
+.gomoku-board { --edge: 22px; --rim: 12px; position: relative; padding: var(--edge) 0 0 var(--edge); }
+.gomoku-board.compact { --rim: 8px; padding: 0; }
+.gomoku-cols, .gomoku-rows { position: absolute; display: grid; font-size: 12px; color: var(--mist-2); text-align: center; }
+.gomoku-cols { top: 0; left: calc(var(--edge) + var(--rim)); right: var(--rim); grid-template-columns: repeat(15, 1fr); }
+.gomoku-rows { top: calc(var(--edge) + var(--rim)); bottom: var(--rim); left: 0; width: calc(var(--edge) - 4px); grid-template-rows: repeat(15, 1fr); align-items: center; }
+.gomoku-wood {
+  padding: var(--rim); border-radius: 3px; border: 1px solid #8b633b;
+  background: repeating-linear-gradient(3deg, #ac78500c 0 1px, transparent 1px 6px),
+    linear-gradient(142deg, #e0bc82, #d3a568 60%, #c6955e);
+  box-shadow: 0 9px 24px #060b14a0, inset 0 0 0 2px #f1cea16b;
+}
+.gomoku-grid { position: relative; display: grid; aspect-ratio: 1; grid-template-columns: repeat(15, minmax(0, 1fr)); grid-template-rows: repeat(15, minmax(0, 1fr)); isolation: isolate; }
+.gomoku-grid::before {
+  content: ''; position: absolute; z-index: -1; inset: calc(100% / 30); pointer-events: none;
+  border-right: 1px solid #5c3c23; border-bottom: 1px solid #5c3c23;
+  background-image: linear-gradient(to right, #5c3c23 1px, transparent 1px), linear-gradient(to bottom, #5c3c23 1px, transparent 1px);
+  background-size: calc(100% / 14) calc(100% / 14);
+}
+.gomoku-point { display: grid; place-items: center; min-width: 0; min-height: 0; background: transparent; border: 0; padding: 0; position: relative; }
+.gomoku-point[aria-disabled='true'] { cursor: default; }
+.gomoku-home .gomoku-point[aria-disabled='false']::before {
+  content: ''; position: absolute; width: 27%; aspect-ratio: 1; border: 1px solid #744b20;
+  border-radius: 50%; background: #f5d69894; pointer-events: none;
+}
+.gomoku-point.focus::after, .gomoku-point[aria-disabled='false']:hover::after {
+  content: ''; position: absolute; width: 89%; aspect-ratio: 1; border: 2px solid #744b20; border-radius: 50%; pointer-events: none;
+}
+.gomoku-point:focus-visible { z-index: 2; outline: 2px solid #3f2a1a; outline-offset: -1px; border-radius: 50%; }
+.gomoku-star { display: block; width: 17%; border-radius: 50%; aspect-ratio: 1; background: #624426; }
+.gomoku-stone {
+  display: grid; place-items: center; position: relative; width: 88%; aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 2px 3px #3a221d75, inset 0 0 0 1px #ffffff2a; pointer-events: none;
+}
+.gomoku-stone.black { background: radial-gradient(circle at 36% 24%, #44444a, #18181d 52%, #0c0c0e); color: var(--ivory); }
+.gomoku-stone.white { background: radial-gradient(circle at 34% 24%, #fffbf0, #ede0c7 57%, #c1ac91); color: var(--navy); }
+.gomoku-stone.ghost { opacity: .65; font-size: clamp(9px, 1.1vw, 13px); }
+.gomoku-stone.last::after { content: ''; width: 23%; aspect-ratio: 1; border: 2px solid #e8a948; border-radius: 50%; position: absolute; }
+.gomoku-win-line { position: absolute; pointer-events: none; z-index: 2; left: var(--line-x); top: var(--line-y); width: var(--line-length); height: 3px; margin-top: -1.5px; background: #f4bd63; box-shadow: 0 0 0 1px #75421b; transform-origin: left center; transform: rotate(var(--line-angle)); }
+.gomoku-mark-plain {
+  color: #25170d; font-size: clamp(9px, 1vw, 12px); line-height: 1; font-weight: 650;
+  background: #f1cc8ee8; padding: 1px; pointer-events: none;
+}
+.gomoku-mark {
+  display: grid; place-items: center; width: 83%; aspect-ratio: 1;
+  border: 1px solid rgb(48 101 85 / .64); border-radius: 50%;
+  background: rgb(78 149 123 / .23); color: #1e3228;
+  line-height: 1; font-size: clamp(7px, 1vw, 13px); font-weight: 650;
+  font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; text-shadow: 0 1px #f9ebbd9c;
+}
+.gomoku-mark[data-secondary='true'] { width: 87%; background: rgb(62 138 110 / .34); }
+.gomoku-mark[data-tentative='true'] { border-style: dashed; }
+.gomoku-mark[data-kind='opening'], .gomoku-mark[data-kind='proof'] {
+  background: rgb(251 209 111 / .42); color: #382719; border-color: #91643b;
+}
+.gomoku-point.focus .gomoku-mark {
+  width: 90%; outline: 1px solid #544c2f; outline-offset: 2px;
+}
+.gomoku-point.focus .gomoku-mark[data-kind='estimate'] { background: rgb(37 120 98 / .43); border-color: #386853; }
+.gomoku-point.focus:has(.gomoku-mark)::after { content: none; }
+.gomoku-opening-guide { display: flex; align-items: center; gap: 12px; color: var(--mist); }
+.gomoku-opening-guide .btn { color: var(--brass); }
+.gomoku-candidate-perspective { margin-block: 0 4px; color: var(--mist); font-size: var(--step--1); }
+.gomoku-candidates { max-block-size: 19rem; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--rule) transparent; }
+.gomoku-candidates li { grid-template-columns: 2.4em 3.8em minmax(0, 1fr); }
+.gomoku-candidates .cand-line small { display: block; font-size: var(--step--1); }
+.gomoku-candidate-toggle { margin-top: 10px; }
+@media (max-width: 760px) {
+  .gomoku-page.analysis-page > .play {
+    grid-template: 'score' auto 'board' auto 'side' auto / minmax(0, 1fr);
+    gap: 16px;
+  }
+  .gomoku-page.analysis-page .play > .scoreboard { margin-bottom: 0; }
+  .gomoku-page.analysis-page .play-board { position: static; }
+}
+@media (max-width: 460px) {
+  .gomoku-point.focus .gomoku-mark { outline-offset: 1px; }
+}
+.home-text .mode { text-decoration: none; }
+.gomoku-tally strong { font-size: var(--step-2); }
+.gomoku-record { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; max-height: 180px; overflow: auto; }
+.gomoku-record .move-link { display: flex; align-items: center; gap: 5px; padding: 4px 6px; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.gomoku-record .move-link[aria-current='step'] { background: #c8a45a26; color: var(--brass); }
+.gomoku-record .move-link:disabled { opacity: 1; cursor: default; }
+.gomoku-record .disc { width: 12px; height: 12px; }
+
+/* Give the AI game a fixed desktop frame. Only the history uses the space left by the controls. */
+.shell:has(> .main > .gomoku-ai-page) { block-size: max(100dvh, 700px); }
+.shell:has(> .main > .gomoku-ai-page) > :is(.topbar, .footer) { flex: none; }
+.shell:has(> .main > .gomoku-ai-page) > .main { min-block-size: 0; padding-bottom: 16px; }
+.shell:has(> .main > .gomoku-ai-page) > .footer { padding-block: clamp(10px, calc((100dvh - 520px) / 18), 20px); }
+.gomoku-ai-page { display: flex; flex: 1; flex-direction: column; min-block-size: 0; }
+.gomoku-ai-page > .page-head { flex: none; }
+.gomoku-ai-page > .play { flex: 1; min-block-size: 0; grid-template-rows: auto minmax(0, 1fr); }
+.gomoku-ai-page .play > .scoreboard { margin-bottom: 10px; }
+.gomoku-ai-page .play > .side { display: flex; flex-direction: column; align-self: stretch; min-block-size: 0; }
+.gomoku-ai-page .side > .section { flex: none; padding-block: clamp(6px, calc((100dvh - 600px) / 20), 15px); }
+.gomoku-ai-page .side > .section > h2 { margin-bottom: 6px; }
+.gomoku-ai-page .side > .gomoku-history { display: flex; flex: 1; flex-direction: column; min-block-size: 0; }
+.gomoku-ai-page .gomoku-record {
+  align-content: start; flex: 1; min-block-size: 0; max-block-size: none; overflow: hidden auto;
+  overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+}
+.gomoku-ai-page .gomoku-record:focus-visible { outline-offset: -2px; }
+
+.gomoku-retry, .gomoku-search-status { margin-top: 14px; }

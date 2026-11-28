@@ -10,21 +10,35 @@ import { unlockAudio } from './audio/sound';
 import './i18n';
 import { AppShell } from './components/layout/AppShell';
 import Home from './pages/Home';
+import GameHub from './pages/GameHub';
 import PvP from './pages/PvP';
 import PlayAI from './pages/PlayAI';
 import Analysis from './pages/Analysis';
 
 // oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
 const Learn = lazy(() => import('./pages/Learn'));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const GomokuHome = lazy(() => import('./gomoku/Pages').then(module => ({ default: module.GomokuHome })));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const GomokuLearn = lazy(() => import('./gomoku/Learn'));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const GomokuPlay = lazy(() => import('./gomoku/Pages').then(module => ({ default: module.GomokuPlay })));
 
 const router = createHashRouter([{
   element: <AppShell />,
   children: [
-    { index: true, element: <Home /> },
-    { path: 'pvp', element: <PvP /> },
-    { path: 'ai', element: <PlayAI /> },
-    { path: 'analysis', element: <Analysis /> },
-    { path: 'learn', element: <Suspense fallback={null}><Learn /></Suspense> },
+    { index: true, element: <GameHub /> },
+    { path: 'reversi', element: <Home /> },
+    { path: 'reversi/pvp', element: <PvP /> },
+    { path: 'reversi/ai', element: <PlayAI /> },
+    { path: 'reversi/analysis', element: <Analysis /> },
+    { path: 'reversi/learn', element: <Suspense fallback={null}><Learn /></Suspense> },
+    { path: 'gomoku', element: <Suspense fallback={null}><GomokuHome /></Suspense> },
+    { path: 'gomoku/pvp', element: <Suspense fallback={null}><GomokuPlay key="pvp" mode="pvp" /></Suspense> },
+    { path: 'gomoku/ai', element: <Suspense fallback={null}><GomokuPlay key="ai" mode="ai" /></Suspense> },
+    { path: 'gomoku/analysis', element: <Suspense fallback={null}><GomokuPlay key="analysis" mode="analysis" /></Suspense> },
+    { path: 'gomoku/learn', element: <Suspense fallback={null}><GomokuLearn /></Suspense> },
+    ...['pvp', 'ai', 'analysis', 'learn'].map(path => ({ path, element: <Navigate to={'/reversi/' + path} replace /> })),
     { path: '*', element: <Navigate to="/" replace /> },
   ],
 }]);

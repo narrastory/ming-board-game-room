@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Board } from '../components/board/Board';
-import { EngineLine } from '../components/EngineLoader';
 import { BLACK, squareName } from '../engine/board';
-import { useEngine } from '../engine/loader';
 import { useGame } from '../game/useGame';
 import '../styles/home.css';
 
@@ -19,7 +17,6 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export default function Home() {
   const { t } = useTranslation();
-  const load = useEngine();
   const go = useNavigate();
   const { frame, animated, place } = useGame();
   const [hover, setHover] = useState<number | null>(null);
@@ -33,7 +30,7 @@ export default function Home() {
     leaving.current = true;
     place(square);
     // Let the opening move land and flip before leaving the board.
-    timer.current = window.setTimeout(() => go('/' + mode.path), reducedMotion.matches ? 0 : 560);
+    timer.current = window.setTimeout(() => go('/reversi/' + mode.path), reducedMotion.matches ? 0 : 560);
   }
 
   const opening = frame.square === null;
@@ -62,7 +59,6 @@ export default function Home() {
             ))}
           </ul>
         </nav>
-        <div className="home-engine"><EngineLine load={load} /></div>
       </div>
     </div>
   );

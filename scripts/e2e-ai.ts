@@ -53,7 +53,7 @@ try {
   await page.getByRole('radio', { name: 'White (second)', exact: true }).click();
   await page.getByText('White to move', { exact: true }).waitFor();
   assert.equal(await board.locator('.stone').count(), 5);
-  for (const [width, height] of [[1280, 720], [390, 844]]) {
+  for (const [width, height] of [[1280, 720], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     await page.screenshot({ path: 'shots/ai-' + width + '.png', fullPage: true });
   }

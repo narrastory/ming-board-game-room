@@ -61,7 +61,7 @@ function Rules({ copy }: { copy: typeof learnCopy.en }) {
       </ol>
       <h2>{copy.tipsTitle}</h2>
       <ul className="tips">{copy.tips.map(tip => <li key={tip}><RichText text={tip} /></li>)}</ul>
-      <Link className="btn primary cta" to="/ai">{t('learn.playNow')}</Link>
+      <Link className="btn primary cta" to="/reversi/ai">{t('learn.playNow')}</Link>
     </article>
   );
 }

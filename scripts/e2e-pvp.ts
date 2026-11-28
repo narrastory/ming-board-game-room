@@ -40,7 +40,7 @@ try {
       passed = true;
     }
     if (ply === 8) {
-      for (const [width, height] of [[1280, 720], [390, 844]]) {
+      for (const [width, height] of [[1280, 720], [1440, 900]]) {
         await page.setViewportSize({ width, height });
         await page.screenshot({ path: 'shots/pvp-' + width + '.png', fullPage: true });
       }

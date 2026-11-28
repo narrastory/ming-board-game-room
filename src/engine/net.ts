@@ -1,5 +1,5 @@
 // Neural evaluator: onnxruntime-web session, D4-randomized inputs, batched runs.
-import type * as Ort from "onnxruntime-web";
+import { OrtRuntime } from "./runtime";
 
 // Batches at least this large go to the GPU session when one exists.
 export const GPU_MIN_BATCH = 24;
@@ -27,52 +27,21 @@ function setBits(out: Float32Array, offset: number, l: number, h: number, order:
 }
 
 export class Net {
-  private ort: typeof Ort;
-  private cpu: Ort.InferenceSession;
-  private gpu: Ort.InferenceSession | null;
-  threads = 1;
+  private runtime: OrtRuntime;
   calls = 0;
   rows = 0;
-  private constructor(ort: typeof Ort, cpu: Ort.InferenceSession, gpu: Ort.InferenceSession | null) {
-    this.ort = ort; this.cpu = cpu; this.gpu = gpu;
+  private constructor(runtime: OrtRuntime) {
+    this.runtime = runtime;
   }
-  get hasGpu() { return this.gpu !== null; }
+  get hasGpu() { return this.runtime.hasGpu; }
+  get threads() { return this.runtime.threads; }
 
   /** WASM session always; plus a WebGPU session when the browser exposes a usable adapter. */
   static async load(url: string, preferGpu: boolean, base: string): Promise<Net> {
-    let adapter: unknown = null;
-    if (preferGpu && "gpu" in navigator) {
-      try { adapter = await (navigator as unknown as { gpu: { requestAdapter(): Promise<unknown> } }).gpu.requestAdapter(); } catch { adapter = null; }
-    }
-    // The WebGPU build (JSEP) also contains the CPU kernels, so one runtime serves both sessions.
-    const ort: typeof Ort = adapter ? await import("onnxruntime-web/webgpu") : await import("onnxruntime-web/wasm");
-    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-    // ORT glue + wasm are served as static files so its pthread workers can be spawned from them.
-    const flavor = adapter ? "ort-wasm-simd-threaded.asyncify" : "ort-wasm-simd-threaded";
-    ort.env.wasm.wasmPaths = { mjs: base + flavor + ".mjs", wasm: base + flavor + ".wasm" };
-    const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
-    const cpu = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
-    let gpu: Ort.InferenceSession | null = null;
-    if (adapter) {
-      try {
-        gpu = await ort.InferenceSession.create(bytes, { executionProviders: ["webgpu"], graphOptimizationLevel: "all" });
-      } catch (e) { console.warn("WebGPU session failed, using WASM only", e); }
-    }
-    const net = new Net(ort, cpu, gpu);
-    net.threads = ort.env.wasm.numThreads as number;
-    return net;
+    return new Net(await OrtRuntime.load(url, preferGpu, base, GPU_MIN_BATCH));
   }
 
-  private queue: Promise<unknown> = Promise.resolve();
-
-  /** Serialized: onnxruntime-web sessions must not run concurrently. */
-  evaluate(positions: Pos4[], randomSymmetry = true): Promise<Evaluation[]> {
-    const job = this.queue.then(() => this.run(positions, randomSymmetry));
-    this.queue = job.catch(() => undefined);
-    return job;
-  }
-
-  private async run(positions: Pos4[], randomSymmetry: boolean): Promise<Evaluation[]> {
+  async evaluate(positions: Pos4[], randomSymmetry = true): Promise<Evaluation[]> {
     const b = positions.length;
     const input = new Float32Array(b * 256);
     const orders: Int32Array[] = [];
@@ -87,8 +56,7 @@ export class Net {
       setBits(input, i * 256 + 128, ml, mh, order);
       setBits(input, i * 256 + 192, movesL, movesH, order);
     });
-    const session = this.gpu && b >= GPU_MIN_BATCH ? this.gpu : this.cpu;
-    const out = await session.run({ states: new this.ort.Tensor("float32", input, [b, 4, 8, 8]) });
+    const out = await this.runtime.run(input, [b, 4, 8, 8]);
     this.calls++; this.rows += b;
     const pol = out.policy.data as Float32Array, wdl = out.wdl.data as Float32Array, score = out.score.data as Float32Array;
     return positions.map((_, i) => {

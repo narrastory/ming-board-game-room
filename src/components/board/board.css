@@ -61,17 +61,3 @@
 @keyframes place { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0); } }
 @keyframes flip-colour { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
-
-@media (width < 640px) {
-  .board { --rim: 6px; --coord: 16px; }
-  .coords { font-size: 11px; }
-  .star { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; }
-}
-@media (width < 400px) {
-  /* Small phones: every pixel goes to the squares (≥ 40px touch targets). The rim is drawn outside the box
-     with a box-shadow, and the coordinate labels are dropped. */
-  .board.full { --rim: 0px; --coord: 0px; }
-  .board.full .coords { display: none; }
-  .board.full .felt { box-shadow: 0 0 0 5px var(--felt-edge); border-radius: 3px; }
-  .board.full .grid { border: 0; border-radius: 2px; }
-}

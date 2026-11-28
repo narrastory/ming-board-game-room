@@ -2,11 +2,36 @@
 const build = /* BUILD_CONFIG */ null;
 const scope = self.registration.scope;
 const prefix = 'reversi:' + scope + ':';
-const engineCache = prefix + 'engine-' + build?.engine.version;
+const assetCache = prefix + 'engine-assets';
 const appCache = prefix + 'app-' + build?.appVersion;
-const pendingWrites = new Map();
+const pendingDownloads = new Map();
 // These same-origin files are static. Preload and module requests can carry different Origin headers.
 const staticMatch = { ignoreVary: true };
+
+function assetKey(path, hash) {
+  const key = new URL(path, scope);
+  key.searchParams.set('v', hash);
+  return key.href;
+}
+
+async function refreshAssetCache(names) {
+  const cache = await caches.open(assetCache);
+  const current = Object.entries(build.engine.files);
+  const legacyName = prefix + 'engine-' + build.engine.version;
+  if (names.includes(legacyName)) {
+    const legacy = await caches.open(legacyName);
+    for (const [path, { hash }] of current) {
+      const key = assetKey(path, hash);
+      if (!await cache.match(key, staticMatch)) {
+        const response = await legacy.match(new URL(path, scope), staticMatch);
+        if (response) await cache.put(key, response);
+      }
+    }
+  }
+  const keys = new Set(current.map(([path, { hash }]) => assetKey(path, hash)));
+  await Promise.all((await cache.keys()).filter(request => !keys.has(request.url))
+    .map(request => cache.delete(request, staticMatch)));
+}
 
 self.addEventListener('install', event => {
   if (!build) return;
@@ -26,7 +51,8 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     try {
       const names = await caches.keys();
-      await Promise.all(names.filter(name => name.startsWith(prefix) && name !== engineCache && name !== appCache)
+      if (build) await refreshAssetCache(names);
+      await Promise.all(names.filter(name => name.startsWith(prefix) && name !== assetCache && name !== appCache)
         .map(name => caches.delete(name)));
     } catch {
       // The worker still supplies isolation in profiles where Cache Storage is restricted.
@@ -48,20 +74,29 @@ async function openCache(name) {
   catch { return undefined; }
 }
 
-async function engineResponse(event) {
+async function engineResponse(event, key) {
   const request = event.request;
-  const cache = await openCache(engineCache);
-  await pendingWrites.get(request.url);
-  const existing = await cache?.match(request, staticMatch);
-  if (existing) return existing;
+  const cache = await openCache(assetCache);
+  if (!cache) return fetch(request, { cache: 'reload' });
 
-  const response = await fetch(request, { cache: 'reload' });
-  if (cache && response.ok) {
-    const writing = cache.put(request, response.clone()).catch(() => undefined);
-    pendingWrites.set(request.url, writing);
-    event.waitUntil(writing.finally(() => pendingWrites.delete(request.url)));
+  const pending = pendingDownloads.get(key);
+  if (pending) {
+    await pending;
+    return await cache.match(key, staticMatch) ?? fetch(request, { cache: 'reload' });
   }
-  return response;
+
+  const load = (async () => {
+    const existing = await cache.match(key, staticMatch);
+    if (existing) return { response: existing };
+    const response = await fetch(request, { cache: 'reload' });
+    const write = response.ok ? cache.put(key, response.clone()) : undefined;
+    return { response, write };
+  })();
+  const saving = load.then(({ write }) => write).catch(() => undefined)
+    .finally(() => pendingDownloads.delete(key));
+  pendingDownloads.set(key, saving);
+  event.waitUntil(saving);
+  return (await load).response;
 }
 
 async function appResponse(event, path) {
@@ -87,8 +122,9 @@ self.addEventListener('fetch', event => {
   if (!build || request.method !== 'GET' || !request.url.startsWith(scope)
     || request.headers.has('range') || request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
   const path = new URL(request.url).pathname.slice(new URL(scope).pathname.length);
-  const response = path.startsWith('ort/') || path.startsWith('models/')
-    ? engineResponse(event)
+  const asset = build.engine.files[path];
+  const response = asset?.hash
+    ? engineResponse(event, assetKey(path, asset.hash))
     : appResponse(event, path);
   event.respondWith(response.then(isolated));
 });

@@ -1,5 +1,4 @@
-import { Tabs } from 'radix-ui';
-import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CandidateList, EngineStatus, MoveRecord, WinBar } from '../components/AnalysisPanels';
 import { GameBoard, Scoreboard } from '../components/board/GameBoard';
@@ -16,12 +15,7 @@ import { usePositionAnalysis } from '../game/usePositionAnalysis';
 import '../styles/analysis.css';
 
 const Trend = lazy(() => import('../components/AnalysisTrend'));
-const narrow = window.matchMedia('(width < 900px)');
 const hoverable = window.matchMedia('(hover: hover)');
-const subscribeWidth = (change: () => void) => {
-  narrow.addEventListener('change', change);
-  return () => narrow.removeEventListener('change', change);
-};
 
 export default function Analysis() {
   const { t } = useTranslation();
@@ -30,7 +24,6 @@ export default function Analysis() {
   const engine = load.state.phase === 'ready' ? load.state.engine : undefined;
   const analysis = usePositionAnalysis(engine, frame, state.frames);
   const { info } = analysis.result;
-  const mobile = useSyncExternalStore(subscribeWidth, () => narrow.matches);
   const [hover, setHover] = useState<{ frame: Frame; square: number }>();
   const move = (square: number) => { setHover(undefined); place(square); };
   const restart = () => { setHover(undefined); replace(beginGame()); };
@@ -66,7 +59,7 @@ export default function Analysis() {
   function hoverSquare(square: number | null) {
     setHover(square === null || !hoverable.matches ? undefined : { frame, square });
   }
-  const ghosts = !mobile && hover?.frame === frame ? previewLine(frame.game, candidates.find(move => move.sq === hover.square)) : undefined;
+  const ghosts = hover?.frame === frame ? previewLine(frame.game, candidates.find(move => move.sq === hover.square)) : undefined;
   const points = state.frames.map((position, ply) => ({ ply, winRate: toBlackTrend(position, analysis.results.get(position)?.info) }));
   const trend = (
     <>
@@ -96,18 +89,7 @@ export default function Analysis() {
             </>
           ) : <BoardLoader load={load} />}
         </div>
-        {engine && (mobile ? (
-          <Tabs.Root defaultValue="trend" className="side">
-            <Tabs.List className="tabs" aria-label={t('home.analysis')}>
-              <Tabs.Trigger value="trend">{t('analysis.trend')}</Tabs.Trigger>
-              <Tabs.Trigger value="candidates">{t('analysis.candidateTab')}</Tabs.Trigger>
-              <Tabs.Trigger value="moves">{t('analysis.moves')}</Tabs.Trigger>
-            </Tabs.List>
-            <Tabs.Content value="trend">{trend}</Tabs.Content>
-            <Tabs.Content value="candidates">{shortlist}</Tabs.Content>
-            <Tabs.Content value="moves">{record}</Tabs.Content>
-          </Tabs.Root>
-        ) : <aside className="side">{trend}{shortlist}{record}</aside>)}
+        {engine && <aside className="side">{trend}{shortlist}{record}</aside>}
       </div>
       <GameOverDialog open={showResult} game={frame.game} onClose={() => setShowResult(false)} onAgain={restart} />
     </div>

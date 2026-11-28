@@ -1,4 +1,4 @@
-/* Board on the left, a ruled side column on the right (stacked on phones). */
+/* Board on the left, a ruled side column on the right. */
 .play {
   /* The board column is as wide as the screen height allows, so the whole board is visible without scrolling. */
   --board: clamp(360px, calc(100dvh - 200px), 640px);
@@ -85,22 +85,7 @@
 .engine-ready .disc { width: 10px; height: 10px; background: var(--brass); }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
-/* ---------- tabs (phones, learn page) ---------- */
+/* ---------- tabs (learn page) ---------- */
 .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
 .tabs [role='tab'] { padding: 10px 0; border: 0; background: none; color: var(--mist); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: var(--step-0); }
 .tabs [role='tab'][data-state='active'] { color: var(--ivory); border-bottom-color: var(--brass); }
-
-@media (width < 900px) {
-  .play { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'score' 'board' 'side'; row-gap: 16px; }
-  .play-board { position: static; }
-  .play > .scoreboard { margin-bottom: 0; }
-  .tally strong { font-size: var(--step-3); }
-  .tally .disc { width: 20px; height: 20px; }
-  .navigator { padding-left: 16px; }
-}
-
-@media (width < 400px) {
-  .navigator { gap: 2px; padding-left: 0; }
-  .navigator .quiet { width: 36px; }
-  .ply { min-width: 0; flex: 1; }
-}

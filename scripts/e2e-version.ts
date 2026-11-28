@@ -18,6 +18,9 @@ const mime: Record<string, string> = {
   '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm',
 };
 const enginePaths = new Map<string, number>();
+const runtime = 'ort/ort-wasm-simd-threaded';
+let releaseRuntime!: () => void;
+const runtimeGate = new Promise<void>(resolve => { releaseRuntime = resolve; });
 let active = initialDist;
 const server = createServer((request, response) => {
   const path = new URL(request.url ?? '/', 'http://localhost').pathname;
@@ -29,8 +32,12 @@ const server = createServer((request, response) => {
     return;
   }
   if (/^(models|ort)\//.test(relative)) enginePaths.set(relative, (enginePaths.get(relative) ?? 0) + 1);
-  response.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
-  createReadStream(file).pipe(response);
+  const send = () => {
+    response.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    createReadStream(file).pipe(response);
+  };
+  if (relative === runtime + '.wasm') void runtimeGate.then(send);
+  else send();
 });
 const manifest = (root: string) => JSON.parse(readFileSync(join(root, 'engine-manifest.json'), 'utf8'));
 
@@ -49,31 +56,67 @@ try {
   try {
     const page = await browser.newPage({ locale: 'en-US' });
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-    const ready = page.getByText('Engine ready');
-    const engineCacheKeys = () => page.evaluate(async () => (await caches.keys()).filter(name => name.includes(':engine-')));
+    const reversiReady = page.getByRole('group', { name: 'Reversi board' }).locator('[data-legal]').first();
+    const gomokuReady = page.getByText('Engine ready');
+    const warming = page.waitForRequest(url + runtime + '.wasm', { timeout: 8000 });
     await page.goto(url);
-    await ready.waitFor({ timeout: 60000 });
-    assert.deepEqual(await engineCacheKeys(), ['reversi:' + url + ':engine-' + old.version]);
+    await page.getByRole('heading', { name: 'Board Game Room' }).waitFor();
+    await warming;
+    await page.goto(url + '#/reversi');
+    await page.getByRole('button', { name: 'Play vs AI' }).waitFor();
+    assert.equal(enginePaths.get('models/model.onnx'), undefined);
+    assert.equal(enginePaths.get('models/gomoku.onnx'), undefined);
+    const loadingModel = page.waitForRequest(url + 'models/model.onnx');
+    await page.goto(url + '#/reversi/ai');
+    await loadingModel;
+    releaseRuntime();
+    await reversiReady.waitFor({ timeout: 60000 });
     assert.equal(enginePaths.get('models/model.onnx'), 1);
-    assert.equal(enginePaths.get('ort/ort-wasm-simd-threaded.wasm'), 1);
+    assert.equal(enginePaths.get('models/gomoku.onnx'), undefined);
+    assert.equal(enginePaths.get(runtime + '.wasm'), 1);
+    assert.equal(enginePaths.get(runtime + '.mjs'), 1);
+    await page.goto(url + '#/gomoku/ai');
+    await gomokuReady.waitFor();
+    assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
+    assert.equal(enginePaths.get(runtime + '.wasm'), 1);
+    await page.goto(url + '#/reversi/ai');
     await page.reload();
-    await ready.waitFor();
+    await reversiReady.waitFor();
     assert.equal(enginePaths.get('models/model.onnx'), 1);
-    assert.equal(enginePaths.get('ort/ort-wasm-simd-threaded.wasm'), 1);
+    assert.equal(enginePaths.get(runtime + '.wasm'), 1);
     active = changedDist;
     await page.reload();
-    await ready.waitFor();
-    assert.deepEqual(await engineCacheKeys(), ['reversi:' + url + ':engine-' + updated.version]);
+    await reversiReady.waitFor();
     assert.equal(enginePaths.get('models/model.onnx'), 2);
+    assert.equal(enginePaths.get(runtime + '.wasm'), 1);
+    assert.equal(enginePaths.get(runtime + '.mjs'), 1);
+    await page.goto(url + '#/gomoku/ai');
+    await gomokuReady.waitFor();
+    assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
     await page.context().setOffline(true);
+    await page.goto(url + '#/reversi/ai');
     await page.reload();
-    await ready.waitFor();
+    await reversiReady.waitFor();
     assert.equal(enginePaths.get('models/model.onnx'), 2);
+
+    const webGpu = await browser.newPage({ locale: 'en-US' });
+    await webGpu.addInitScript(() => Object.defineProperty(navigator, 'gpu', {
+      value: { requestAdapter: async () => ({}) },
+    }));
+    const gpuFiles = ['.asyncify.mjs', '.asyncify.wasm'].map(ext =>
+      webGpu.waitForResponse(url + runtime + ext));
+    await webGpu.goto(url);
+    const responses = await Promise.all(gpuFiles);
+    assert.ok(responses.every(response => response.ok()));
+    assert.equal(enginePaths.get(runtime + '.wasm'), 1);
+    assert.equal(enginePaths.get('models/model.onnx'), 2);
+    assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
   } finally {
     await browser.close();
   }
-  console.log('Warm engine cache, version replacement and offline loading passed');
+  console.log('Homepage CPU/WebGPU runtime selection, shared downloads, model updates and offline loading passed');
 } finally {
+  releaseRuntime();
   server.close();
   assert.equal(dirname(scratch), shots);
   rmSync(scratch, { recursive: true, force: true });

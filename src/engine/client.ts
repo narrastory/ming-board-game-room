@@ -4,30 +4,36 @@ import type { EngineRequest, EngineResponse } from './worker';
 
 export type SearchParams = Partial<Omit<SearchOptions, 'onProgress' | 'shouldStop' | 'solveRoot'>> & { reuseTree?: boolean; treeKey?: number; rootVisitLimit?: number };
 
-interface Pending {
+interface Pending<Info> {
   resolve: (value: never) => void;
   reject: (error: Error) => void;
-  progress?: (info: SearchInfo) => void;
+  progress?: (info: Info) => void;
   cancel?: Int32Array<SharedArrayBuffer>;
 }
 
-export class Engine {
+type Request<Position, Options> = Exclude<EngineRequest, { type: 'search' | 'eval' }>
+  | { type: 'search'; id: number; game: Position; opts: Options; cancel?: SharedArrayBuffer }
+  | { type: 'eval'; id: number; game: Position };
+type Response<Info> = Exclude<EngineResponse, { type: 'progress' | 'result' }>
+  | { type: 'progress' | 'result'; id: number; info: Info };
+
+export class Engine<Position = Game, Info = SearchInfo, Options = SearchParams> {
   private worker: Worker;
   private nextId = 1;
   private currentSearch?: number;
-  private pending = new Map<number, Pending>();
+  private pending = new Map<number, Pending<Info>>();
   private failure?: Error;
   ready: Promise<string>;
   gpu = false;
   threads = 1;
 
-  constructor(modelUrl: string, preferGpu = true) {
-    this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  constructor(modelUrl: string, preferGpu = true, worker?: Worker) {
+    this.worker = worker ?? new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     let readyResolve!: (backend: string) => void;
     let readyReject!: (error: Error) => void;
     this.ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
 
-    this.worker.onmessage = (event: MessageEvent<EngineResponse>) => {
+    this.worker.onmessage = (event: MessageEvent<Response<Info>>) => {
       const message = event.data;
       if (message.type === 'ready') {
         this.gpu = message.gpu;
@@ -62,7 +68,7 @@ export class Engine {
     this.post({ type: 'init', modelUrl, ortBase: new URL('../ort/', modelUrl).href, preferGpu });
   }
 
-  private post(message: EngineRequest) { this.worker.postMessage(message); }
+  private post(message: Request<Position, Options>) { this.worker.postMessage(message); }
 
   private fail(error: Error) {
     this.failure = error;
@@ -70,21 +76,21 @@ export class Engine {
     this.pending.clear();
   }
 
-  search(game: Game, opts: SearchParams, progress?: (info: SearchInfo) => void) {
+  search(game: Position, opts: Options, progress?: (info: Info) => void) {
     this.stop();
     const id = this.nextId++;
-    if (this.failure) return { id, promise: Promise.reject<SearchInfo>(this.failure) };
+    if (this.failure) return { id, promise: Promise.reject<Info>(this.failure) };
     this.currentSearch = id;
     // The shared flag lets a synchronous exact solve notice cancellation between deadline checks.
     const cancel = self.crossOriginIsolated && typeof SharedArrayBuffer === 'function' ? new Int32Array(new SharedArrayBuffer(4)) : undefined;
-    const promise = new Promise<SearchInfo>((resolve, reject) => {
+    const promise = new Promise<Info>((resolve, reject) => {
       this.pending.set(id, { resolve, reject, progress, cancel });
     });
     this.post({ type: 'search', id, game, opts, cancel: cancel?.buffer });
     return { id, promise };
   }
 
-  evaluate(game: Game): Promise<{ value: number; score: number }> {
+  evaluate(game: Position): Promise<{ value: number; score: number }> {
     if (this.failure) return Promise.reject(this.failure);
     const id = this.nextId++;
     const promise = new Promise<{ value: number; score: number }>((resolve, reject) => {

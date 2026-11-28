@@ -84,10 +84,3 @@
 .formula-math { color: var(--ivory); padding: 12px 0 6px; overflow-x: auto; }
 .formula-math svg { max-width: 100%; height: auto; }
 .source { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-
-@media (width < 640px) {
-  .paper-figure { padding: 16px 14px 14px; }
-  .fig-panels { grid-template-columns: minmax(0, 1fr); }
-  .rule-boards { gap: 12px; }
-  .rules > li { padding-left: 38px; }
-}
