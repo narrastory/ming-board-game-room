@@ -55,12 +55,12 @@ try {
             for (let i = 0; i < batch; i++) {
               const fixture = samples[i % samples.length];
               for (const [index, expected] of fixture.policy) {
-                if (Math.abs(result.policy.data[i * 2062 + index] - expected) > 1e-3) {
+                if (!(Math.abs(result.policy.data[i * 2062 + index] - expected) <= 1e-3)) {
                   throw new Error('Policy mismatch at batch ' + batch + ', action ' + index);
                 }
               }
               for (let index = 0; index < 3; index++) {
-                if (Math.abs(result.wdl.data[i * 3 + index] - fixture.wdl[index]) > 1e-4) {
+                if (!(Math.abs(result.wdl.data[i * 3 + index] - fixture.wdl[index]) <= 1e-4)) {
                   throw new Error('WDL mismatch at batch ' + batch);
                 }
               }
