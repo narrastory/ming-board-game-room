@@ -5,6 +5,8 @@ import { Link, Outlet, useLocation } from 'react-router';
 import logo from '../../assets/logo.svg';
 import { GITHUB_URL } from '../../config';
 
+const games = ['reversi', 'gomoku', 'xiangqi'];
+
 export function AppShell() {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
@@ -14,7 +16,7 @@ export function AppShell() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => {
     document.documentElement.lang = i18n.resolvedLanguage === 'zh' ? 'zh-CN' : 'en';
-    document.title = game === 'reversi' || game === 'gomoku' ? t('hub.' + game) + ' · ' + t('hub.name') : t('hub.name');
+    document.title = games.includes(game) ? t('hub.' + game) + ' · ' + t('hub.name') : t('hub.name');
   }, [game, i18n.resolvedLanguage, t]);
 
   return (
@@ -63,7 +65,7 @@ export function PageHeader({ children }: { children: ReactNode }) {
   const game = useLocation().pathname.split('/')[1];
   return (
     <div className="page-head">
-      <Link to={game === 'gomoku' || game === 'reversi' ? '/' + game : '/'} className="back"><ArrowLeft size={15} aria-hidden="true" />{t('common.back')}</Link>
+      <Link to={games.includes(game) ? '/' + game : '/'} className="back"><ArrowLeft size={15} aria-hidden="true" />{t('common.back')}</Link>
       <h1>{children}</h1>
     </div>
   );

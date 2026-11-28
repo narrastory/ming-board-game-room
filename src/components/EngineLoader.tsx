@@ -4,8 +4,10 @@ import { useBackendLabel, type EngineLoadView } from '../engine/loader';
 import { Board } from './board/Board';
 
 const opening = beginGame().frames[0];
+const xiangqiModelSize = '11.98';
+type Game = 'reversi' | 'gomoku' | 'xiangqi';
 
-function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: 'reversi' | 'gomoku' }) {
+function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: Game }) {
   const { t, i18n } = useTranslation();
   const { state, retry } = load;
   if (state.phase === 'ready') return null;
@@ -19,7 +21,7 @@ function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: 're
     );
   }
   const downloading = state.phase === 'downloading';
-  const copy = game === 'gomoku' ? 'gomoku.loader' : 'loader';
+  const copy = game === 'reversi' ? 'loader' : game + '.loader';
   const format = new Intl.NumberFormat(i18n.resolvedLanguage, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (
     <div className="loading" aria-busy="true">
@@ -30,7 +32,7 @@ function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: 're
       </div>
       <p className="muted num">
         {downloading && <span>{t('loader.download', { loaded: format.format(state.loaded / 1e6), total: format.format(state.total / 1e6) })}</span>}
-        {' '}{t(copy + '.note')}
+        {' '}{t(copy + '.note', { size: xiangqiModelSize })}
       </p>
     </div>
   );
@@ -42,7 +44,7 @@ export function BoardLoader({ load }: { load: EngineLoadView }) {
 }
 
 /** One line on the home page: progress while loading, then where the engine runs. */
-export function EngineLine({ load, game }: { load: EngineLoadView; game?: 'reversi' | 'gomoku' }) {
+export function EngineLine({ load, game }: { load: EngineLoadView; game?: Game }) {
   if (load.state.phase !== 'ready') return <Progress load={load} game={game} />;
   return <Ready engine={load.state.engine} />;
 }

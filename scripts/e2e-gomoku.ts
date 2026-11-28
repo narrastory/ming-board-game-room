@@ -17,7 +17,7 @@ try {
   await page.goto(base);
   await page.waitForFunction(() => crossOriginIsolated);
   await page.getByRole('heading', { name: 'Board Game Room', exact: true }).waitFor();
-  await page.getByText('Chinese Chess').waitFor();
+  await page.getByRole('link', { name: /^Chinese Chess / }).waitFor();
   await page.getByText('Chess', { exact: true }).waitFor();
   assert.equal(await page.locator('.reversi-sample .disc').count(), 24);
   assert.equal(await page.locator('.entry-board .gomoku-stone.last').count(), 0);

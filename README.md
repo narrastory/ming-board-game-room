@@ -1,13 +1,13 @@
 # 棋室 · Board Game Room
 
-React + Vite 桌面静态站点。首页提供黑白棋和五子棋，预留中国象棋和国际象棋。两种游戏的模型、搜索与棋局分析在浏览器中运行。
+React + Vite 静态站点。首页提供黑白棋、五子棋和中国象棋，预留国际象棋。三种游戏的模型、搜索与棋局分析均在浏览器中运行。
 
 ## 功能
 
-- **对战 AI**支持执黑或执白、五档强度、一至三十秒单步思考上限和悔棋。
-- **棋局分析**支持候选走法、主要变化、局势曲线、历史分支和棋谱导入导出。黑白棋提供精确残局子差，五子棋提供战术证明和预期得分。
+- **对战 AI**支持选择执棋方、五档强度、一至三十秒单步思考上限和悔棋。中国象棋可选红方或黑方。
+- **棋局分析**支持候选走法、主要变化、局势曲线、历史分支和棋谱导入导出。黑白棋提供精确残局子差，五子棋提供战术证明和预期得分，中国象棋可导入 FEN 局面与 ICCS 棋谱。
 - **双人对战**可在同一台设备轮流落子、查看历史和悔棋，直接打开时无需引擎。
-- **规则与关于**提供各棋种的着法示例和引擎介绍。全站支持简体中文与英文，采用桌面双栏布局。
+- **规则与关于**提供各棋种的着法示例和引擎介绍。全站支持简体中文与英文，棋局页在窄屏上切换为单栏。
 
 ## 开发与验收
 
@@ -22,7 +22,7 @@ npm run test:game
 npm run test:e2e
 ```
 
-端到端测试使用本机 Chrome 和 Playwright，在本地子路径验证主页、两种游戏的四种模式、模型下载与离线重载，以及三个桌面分辨率。截图写入 `shots/`。
+端到端测试使用本机 Chrome 和 Playwright，在本地子路径验证主页、三种游戏的四种模式、模型下载与离线重载，以及不同分辨率下的布局。截图写入 `shots/`。
 
 ## 引擎
 
@@ -33,8 +33,9 @@ npm run test:e2e
 | `src/engine/mcts.ts` | 批量 PUCT 搜索、子树复用和残局精确求解 |
 | `src/engine/runtime.ts` | 共享的 ONNX Runtime 会话、WebGPU 和 WASM 回退 |
 | `src/gomoku/` | 15×15 自由规则、批量 PUCT、战术证明和五子棋 Worker |
+| `src/xiangqi/` | 中国象棋 TypeScript 规则、FEN 与棋谱记法、批量 PUCT 和象棋 Worker |
 
-黑白棋使用 `public/models/model.onnx`（Ming-Reversi h1，FP16，1.95 MB）。五子棋使用 `public/models/gomoku.onnx`（GomokuNet，FP32，6.69 MB）。进入需要引擎的页面时加载对应棋种的模型。替换权重后重新构建，缓存版本按内容哈希更新。
+黑白棋使用 `public/models/model.onnx`（Ming-Reversi h1，FP16，1.95 MB）。五子棋使用 `public/models/gomoku.onnx`（GomokuNet，FP32，6.69 MB）。中国象棋使用 `public/models/xiangqi.onnx`（XiangqiNet，FP32，11,983,558 字节）。进入需要引擎的页面时加载对应棋种的模型。替换权重后重新构建，缓存版本按内容哈希更新。
 
 要从新的五子棋 PyTorch 权重重新导出，在含有 PyTorch、ONNX 和 ONNX Runtime 的 Python 环境中运行：
 
@@ -42,6 +43,15 @@ npm run test:e2e
 python scripts/export-gomoku.py /path/to/Gomoku /path/to/weights.pt
 npm run build
 ```
+
+中国象棋从训练项目的 `experiments` 目录和 Safetensors 权重导出。导出脚本在写入 ONNX 文件前校验 PyTorch 与 ONNX 的推理结果。Px0 原生规则仅用于本地生成对照数据，网站运行独立编写的 TypeScript 规则。
+
+```bash
+python scripts/export-xiangqi.py /path/to/Chess/experiments /path/to/relative.safetensors
+npm run build
+```
+
+象棋的规则对照、Chrome 搜索复测结果和复现命令见[中国象棋网页接入与复测](docs/xiangqi-browser-evaluation.md)。
 
 ## 部署
 

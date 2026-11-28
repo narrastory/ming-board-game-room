@@ -23,6 +23,12 @@ const GomokuHome = lazy(() => import('./gomoku/Pages').then(module => ({ default
 const GomokuLearn = lazy(() => import('./gomoku/Learn'));
 // oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
 const GomokuPlay = lazy(() => import('./gomoku/Pages').then(module => ({ default: module.GomokuPlay })));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const XiangqiHome = lazy(() => import('./xiangqi/Pages').then(module => ({ default: module.XiangqiHome })));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const XiangqiPlay = lazy(() => import('./xiangqi/Pages').then(module => ({ default: module.XiangqiPlay })));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const XiangqiLearn = lazy(() => import('./xiangqi/Learn'));
 
 const router = createHashRouter([{
   element: <AppShell />,
@@ -38,6 +44,11 @@ const router = createHashRouter([{
     { path: 'gomoku/ai', element: <Suspense fallback={null}><GomokuPlay key="ai" mode="ai" /></Suspense> },
     { path: 'gomoku/analysis', element: <Suspense fallback={null}><GomokuPlay key="analysis" mode="analysis" /></Suspense> },
     { path: 'gomoku/learn', element: <Suspense fallback={null}><GomokuLearn /></Suspense> },
+    { path: 'xiangqi', element: <Suspense fallback={null}><XiangqiHome /></Suspense> },
+    { path: 'xiangqi/pvp', element: <Suspense fallback={null}><XiangqiPlay key="pvp" mode="pvp" /></Suspense> },
+    { path: 'xiangqi/ai', element: <Suspense fallback={null}><XiangqiPlay key="ai" mode="ai" /></Suspense> },
+    { path: 'xiangqi/analysis', element: <Suspense fallback={null}><XiangqiPlay key="analysis" mode="analysis" /></Suspense> },
+    { path: 'xiangqi/learn', element: <Suspense fallback={null}><XiangqiLearn /></Suspense> },
     ...['pvp', 'ai', 'analysis', 'learn'].map(path => ({ path, element: <Navigate to={'/reversi/' + path} replace /> })),
     { path: '*', element: <Navigate to="/" replace /> },
   ],
