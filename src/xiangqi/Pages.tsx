@@ -18,7 +18,7 @@ import {
 import { fromFen, inCheck, isLegal, PIECES, play, resultValue, START_FEN, toFen, type Position, type Side } from './board';
 import { formatMove } from './notation';
 import { choosePlayMove, playSearchOptions, type SearchInfo } from './search';
-import { XiangqiBoard, XiangqiPiece } from './XiangqiBoard';
+import { XiangqiBoard, XiangqiPiece, type XiangqiMark } from './XiangqiBoard';
 import { XiangqiRecord } from './XiangqiRecord';
 import '../styles/home.css';
 import '../styles/analysis.css';
@@ -33,6 +33,9 @@ const analysisVisits = { min: 64, max: 1024, step: 64, initial: 256 };
 const sides = ['red', 'black'] as const;
 const captureOrder = [1, 5, 3, 6, 2, 4];
 const drawPreferences = { balanced: 0, preferWin: .08, aggressive: .16 };
+// Board score marks: at most five, and only for candidates searched at least a tenth as much as the leader.
+const markLimit = 5;
+const markMinShare = .1;
 type PreviewInput = 'pointer' | 'focus';
 const noCandidatePreview: Record<PreviewInput, Move | null> & { latest: PreviewInput } = {
   pointer: null, focus: null, latest: 'pointer',
@@ -152,6 +155,8 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const [results, setResults] = useState<Record<string, SearchInfo>>({});
   const [showAllCandidates, setShowAllCandidates] = useState(false);
   const [candidatePreview, setCandidatePreview] = useState(noCandidatePreview);
+  // Tied to the position it was recorded on, so it lapses by itself after a move or navigation.
+  const [boardHover, setBoardHover] = useState<{ key: string; square: Square } | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [draft, setDraft] = useState('');
   const [importError, setImportError] = useState('');
@@ -281,8 +286,24 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const candidates = showAllCandidates ? allCandidates : compactCandidates;
   const activeCandidate = candidates.find(candidate => candidate.square === candidatePreview[candidatePreview.latest]) ??
     candidates.find(candidate => candidate.square === candidatePreview.pointer || candidate.square === candidatePreview.focus);
-  const arrow = activeCandidate?.square ?? compactCandidates[0]?.square;
-  const preview = activeCandidate && variation(board, activeCandidate.line, language, 4).preview;
+  // Score marks on destinations: a handful of credible candidates, one per point.
+  const leader = compactCandidates[0];
+  const credible = compactCandidates.filter(candidate => candidate.exact || candidate.visits >= (leader?.visits ?? 0) * markMinShare)
+    .slice(0, markLimit);
+  const hoveredSquare = boardHover?.key === key ? boardHover.square : null;
+  const hoveredMark = activeCandidate ? undefined : credible.find(candidate => moveTo(candidate.square) === hoveredSquare);
+  // Hovering a piece shows every searched move of that piece and dims the rest; no arrows, so moves along one line cannot overlap.
+  const pieceCandidates = activeCandidate || hoveredMark || hoveredSquare === null ? []
+    : compactCandidates.filter(candidate => moveFrom(candidate.square) === hoveredSquare);
+  const marked = [...pieceCandidates, ...credible]
+    .filter((candidate, index, list) => list.findIndex(other => moveTo(other.square) === moveTo(candidate.square)) === index);
+  const marks: XiangqiMark[] = marked.map(candidate => ({
+    move: candidate.square, label: candidateScore(candidate), best: candidate === leader,
+    dim: pieceCandidates.length > 0 && !pieceCandidates.includes(candidate),
+  }));
+  const focusCandidate = activeCandidate ?? hoveredMark;
+  const arrows = focusCandidate ? [focusCandidate.square] : pieceCandidates.length || !leader ? [] : [leader.square];
+  const preview = focusCandidate && variation(board, focusCandidate.line, language, 4).preview;
   const terminal = resultValue(board);
   const evaluation = terminal === undefined ? info : { value: terminal, draw: Number(terminal === 0) };
   const odds = evaluation && probabilities(evaluation);
@@ -300,7 +321,9 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
       <XiangqiScoreboard board={board} captured={captured} human={ai ? human : undefined} thinking={aiTurn && ready} resultTitle={resultTitle} />
       <div className="play-board">
         <XiangqiBoard position={board} onMove={applyMove} disabled={Boolean(board.outcome || aiTurn)}
-          flipped={ai ? human === 'black' : flipped} arrow={analysis ? arrow : undefined}
+          flipped={ai ? human === 'black' : flipped} arrows={analysis ? arrows : undefined}
+          marks={analysis ? marks : undefined} focus={analysis && pieceCandidates.length ? hoveredSquare : undefined}
+          onHover={analysis ? square => setBoardHover(square === null ? null : { key, square }) : undefined}
           preview={analysis ? preview : undefined} />
         {!ai && <div className="xiangqi-board-actions">
           {analysis && <MoveNavigator cursor={cursor} total={total} onNavigate={browse} />}
@@ -364,7 +387,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
             {candidates.length ? <>
               <p className="xiangqi-candidate-perspective">{t('xiangqi.candidateScore', { side: t(sideName(board.turn)) })}</p>
               <ul id="xiangqi-candidates" className="candidates xiangqi-candidates">{candidates.map((candidate, index) => <li key={candidate.square}
-                data-move={candidate.square} className={(index === 0 ? 'top' : '') + (candidate === activeCandidate ? ' previewing' : '')}
+                data-move={candidate.square} className={(index === 0 ? 'top' : '') + (candidate === focusCandidate ? ' previewing' : '')}
                 onMouseEnter={() => previewCandidate('pointer', candidate.square)} onMouseLeave={() => previewCandidate('pointer', null)}>
                 <button type="button" onClick={() => applyMove(candidate.square)}
                   onFocus={() => previewCandidate('focus', candidate.square)} onBlur={() => previewCandidate('focus', null)}>

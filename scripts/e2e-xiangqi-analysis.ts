@@ -82,6 +82,35 @@ try {
   await page.getByRole('heading', { name: 'Analysis', exact: true }).hover();
   await assertArrowFor(top);
   assert.equal(await rows.and(page.locator('.previewing')).count(), 0);
+
+  // Scores are written on destinations, one per point, and never collide.
+  const marks = board.locator('.xiangqi-mark');
+  const markBoxes = await marks.evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return [box.left, box.top, box.right, box.bottom];
+  }));
+  assert.ok(markBoxes.length >= 1 && markBoxes.length <= 8, 'Board shows a handful of candidate scores');
+  assert.ok(markBoxes.every((a, i) => markBoxes.every((b, j) => i >= j ||
+    a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1])), 'Candidate scores do not overlap');
+  assert.equal(await board.locator('.xiangqi-mark.best').count(), 1);
+  assert.equal(await board.locator('.xiangqi-mark.best').getAttribute('data-move'), await top.getAttribute('data-move'));
+  // Hovering a piece isolates its moves: no arrows, and only that piece's scores stay at full strength.
+  const origin = Math.floor(Number(await top.getAttribute('data-move')) / 90);
+  await board.locator('[data-point="' + origin + '"]').hover();
+  assert.equal(await arrow.count(), 0);
+  const bright = await board.locator('.xiangqi-mark:not(.dim)').evaluateAll(elements =>
+    elements.map(element => Math.floor(Number((element as HTMLElement).dataset.move) / 90)));
+  assert.ok(bright.length > 0 && bright.every(from => from === origin), 'Only the hovered piece keeps bright scores');
+  // Hovering a score previews that move with a single arrow.
+  const otherMark = board.locator('.xiangqi-mark:not(.best)').first();
+  if (await otherMark.count()) {
+    const move = await otherMark.getAttribute('data-move');
+    await board.locator('[data-point="' + Number(move) % 90 + '"]').hover();
+    assert.equal(await arrow.count(), 1);
+    assert.equal(await arrow.getAttribute('data-move'), move);
+  }
+  await page.getByRole('heading', { name: 'Analysis', exact: true }).hover();
+  await assertArrowFor(top);
   await top.getByRole('button').click();
   await page.getByText('Move 4 / 4', { exact: true }).waitFor();
   await page.keyboard.press('ArrowLeft');
@@ -94,6 +123,17 @@ try {
   const adjacentCapture = rows.filter({ hasText: 'R1+1' });
   await adjacentCapture.waitFor();
   await assertArrowFor(adjacentCapture);
+  // A score on a captured piece is a corner tag that leaves the character readable.
+  const tag = board.locator('.xiangqi-mark.on-piece').first();
+  await tag.waitFor();
+  const [tagBox, capturedBox] = await Promise.all([
+    tag.boundingBox(), tag.locator('xpath=..').locator('.xiangqi-piece').first().boundingBox(),
+  ]);
+  assert.ok(tagBox && capturedBox);
+  const inner = { left: capturedBox.x + capturedBox.width * .3, top: capturedBox.y + capturedBox.height * .3,
+    right: capturedBox.x + capturedBox.width * .7, bottom: capturedBox.y + capturedBox.height * .7 };
+  assert.ok(tagBox.x >= inner.right || tagBox.y + tagBox.height <= inner.top ||
+    tagBox.x + tagBox.width <= inner.left || tagBox.y >= inner.bottom, 'Capture score stays off the piece character');
 
   const fen = '4k4/9/9/9/9/P8/9/9/9/3K5 b - - 3 15';
   await importMoves(fen);

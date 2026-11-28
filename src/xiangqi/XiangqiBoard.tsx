@@ -16,6 +16,15 @@ const boardMarks = [
   ...[3, 6].flatMap(row => [0, 2, 4, 6, 8].map(file => [file, row])),
 ];
 
+/** A candidate's score, written on its destination point. */
+export interface XiangqiMark {
+  move: Move;
+  label: string;
+  best: boolean;
+  /** Faded while the moves of another piece are being inspected. */
+  dim?: boolean;
+}
+
 export interface XiangqiPreview {
   square: Square;
   piece: number;
@@ -31,6 +40,9 @@ interface Props {
   allow?: (move: Move) => boolean;
   last?: Move | null;
   arrow?: Move;
+  /** Several arrows at once. Overrides `arrow`. */
+  arrows?: readonly Move[];
+  marks?: readonly XiangqiMark[];
   preview?: readonly XiangqiPreview[];
   focus?: Square | null;
   targets?: readonly Square[];
@@ -83,13 +95,14 @@ function screenPoint(square: Square, flipped: boolean) {
   return [index % 9 + .5, Math.floor(index / 9) + .5];
 }
 
-function Arrow({ move, flipped, destinationHasPiece }: { move: Move; flipped: boolean; destinationHasPiece: boolean }) {
+function Arrow({ move, flipped, end }: { move: Move; flipped: boolean; end: 'piece' | 'mark' | 'empty' }) {
   const [x1, y1] = screenPoint(moveFrom(move), flipped);
   const [x2, y2] = screenPoint(moveTo(move), flipped);
   const length = Math.hypot(x2 - x1, y2 - y1);
   const dx = (x2 - x1) / length, dy = (y2 - y1) / length;
   const pieceInset = .46;
-  const endInset = destinationHasPiece ? pieceInset : .16;
+  // Stop at the piece's rim, or just short of a score written on an empty destination.
+  const endInset = end === 'piece' ? pieceInset : end === 'mark' ? .28 : .16;
   const startX = x1 + dx * pieceInset, startY = y1 + dy * pieceInset;
   const tipX = x2 - dx * endInset, tipY = y2 - dy * endInset;
   // Keep the head within the space between the pieces on an adjacent capture.
@@ -105,7 +118,7 @@ function Arrow({ move, flipped, destinationHasPiece }: { move: Move; flipped: bo
 }
 
 export function XiangqiBoard({ position, flipped = false, compact = false, disabled = false, onMove, allow,
-  last = position.moves.at(-1), arrow, preview, focus, targets, onHover }: Props) {
+  last = position.moves.at(-1), arrow, arrows, marks, preview, focus, targets, onHover }: Props) {
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<Square | null>(null);
   const [selection, setSelection] = useState<{ position: Position; square: Square } | null>(null);
@@ -129,9 +142,11 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
   const checked = useMemo(() => inCheck(position) ? (position.turn === 'red' ? 7 : 14) : 0, [position]);
   const isChinese = i18n.resolvedLanguage?.startsWith('zh');
   const firstTab = tab ?? homeMoves.keys().next().value ?? 4;
-  const arrowTarget = arrow === undefined ? undefined : moveTo(arrow);
-  const destinationHasPiece = arrowTarget !== undefined &&
-    Boolean(position.cells[arrowTarget] || preview?.some(piece => piece.square === arrowTarget));
+  const shownArrows = arrows ?? (arrow === undefined ? [] : [arrow]);
+  const occupied = (square: Square) => Boolean(position.cells[square] || preview?.some(piece => piece.square === square));
+  // One mark per point: when two candidates share a destination, the higher-ranked one (listed first) is shown.
+  const markAt = new Map<Square, XiangqiMark>();
+  for (const mark of marks ?? []) if (!markAt.has(moveTo(mark.move))) markAt.set(moveTo(mark.move), mark);
 
   useLayoutEffect(() => {
     const previous = prior.current;
@@ -179,6 +194,11 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
     <div className="xiangqi-wood">
       <div className="xiangqi-grid" ref={grid} role="group" aria-label={t('xiangqi.board')} onMouseLeave={() => onHover?.(null)}>
         <BoardLines />
+        {/* Drawn before the points so pieces and score marks stay on top of the arrows. */}
+        {shownArrows.length > 0 && <svg className="xiangqi-arrows" viewBox="0 0 9 10" aria-hidden="true">
+          {shownArrows.map(move => <Arrow key={move} move={move} flipped={flipped}
+            end={occupied(moveTo(move)) ? 'piece' : markAt.has(moveTo(move)) ? 'mark' : 'empty'} />)}
+        </svg>}
         {squares.map(index => {
           const square = pointAt(index, flipped);
           const piece = position.cells[square];
@@ -188,6 +208,7 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
           const isLast = last != null && (moveFrom(last) === square || moveTo(last) === square);
           const own = piece > 0 && (piece <= 7) === (position.turn === 'red');
           const homeMove = homeMoves.get(square);
+          const mark = markAt.get(square);
           const active = allow && preview ? homeMove !== undefined : interactive && (own || selected !== null);
           const highlighted = focus === square || (homeMove !== undefined && moveFrom(homeMove) === focus);
           const className = 'xiangqi-point' + (selected === square ? ' selected' : '') + (target && piece ? ' capture' : '') +
@@ -196,6 +217,9 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
             {piece > 0 && <XiangqiPiece piece={piece} checked={piece === checked} />}
             {!piece && target && <i className="xiangqi-target" aria-hidden="true" />}
             {ghosts.map(ghost => <XiangqiPiece key={ghost.step ?? 0} piece={ghost.piece} ghost step={ghost.step} />)}
+            {mark && mark.best && !mark.dim && !piece && !ghosts.length && <i className="xiangqi-mark-ring" aria-hidden="true" />}
+            {mark && <span className={'xiangqi-mark' + (mark.best ? ' best' : '') + (mark.dim ? ' dim' : '') +
+              (piece || ghosts.length ? ' on-piece' : '')} data-move={mark.move} aria-hidden="true">{mark.label}</span>}
           </>;
           const ariaLabel = piece ? t('xiangqi.at', { point: name, piece: t('xiangqi.pieceNames.' + PIECES[piece]) }) : name;
           const hover = () => onHover?.(square);
@@ -213,9 +237,6 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
               }
             }}>{content}</button> : <span key={square} {...common} aria-label={ariaLabel} role="img">{content}</span>;
         })}
-        {arrow !== undefined && <svg className="xiangqi-arrows" viewBox="0 0 9 10" aria-hidden="true">
-          <Arrow move={arrow} flipped={flipped} destinationHasPiece={destinationHasPiece} />
-        </svg>}
       </div>
     </div>
     {!compact && labels(false)}

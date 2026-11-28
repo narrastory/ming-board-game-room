@@ -18,7 +18,8 @@
 }
 .xiangqi-lines, .xiangqi-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .xiangqi-lines { z-index: -1; }
-.xiangqi-arrows { z-index: 3; }
+/* Arrows are painted before the points, so pieces and score marks sit above them. */
+.xiangqi-arrows { z-index: auto; }
 
 .xiangqi-point { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; }
 .xiangqi-point[aria-disabled='true'] { cursor: default; }
@@ -72,8 +73,26 @@
   background: #1c232e; color: var(--ivory); font: 600 2.2cqi/1.2 var(--font); text-align: center;
 }
 
-/* 单条候选着法箭头，描边让黄铜色在木纹上保持清晰 */
+/* 候选着法箭头，描边让黄铜色在木纹上保持清晰 */
 .xiangqi-arrow { fill: #bc8a3d; stroke: #76501f; stroke-width: .035; stroke-linejoin: round; }
+
+/* 候选得分写在落点上：空点直接写数字，吃子则挂在棋子右上角，不遮住棋子字。
+   悬停某个棋子时，只突出它的着法，其余得分淡出。 */
+.xiangqi-mark {
+  position: relative; z-index: 2; pointer-events: none; white-space: nowrap;
+  font: 700 2.8cqi/1 var(--font); font-variant-numeric: tabular-nums; color: #322211;
+  text-shadow: -1px 0 #f9dfb0, 1px 0 #f9dfb0, 0 -1px #f9dfb0, 0 1px #f9dfb0;
+  transition: opacity .12s ease;
+}
+.xiangqi-mark.best { color: #6e450d; }
+.xiangqi-mark.dim { opacity: .3; }
+.xiangqi-mark-ring { width: 74%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--brass); background: #f9dfb033; pointer-events: none; }
+.xiangqi-mark.on-piece {
+  position: absolute; top: 0; right: 0; transform: translate(22%, -22%);
+  padding: 2px 4px; border-radius: 6px; font-size: 2.2cqi; text-shadow: none;
+  background: #f1cc8ef2; box-shadow: 0 0 0 1px #87571a, 0 1px 2px #3a221d80;
+}
+.xiangqi-mark.on-piece.best { background: var(--brass); color: var(--brass-ink); box-shadow: 0 0 0 1px #6e450d, 0 1px 2px #3a221d80; }
 
 /* 吃子展示 */
 .xiangqi-captured { display: flex; flex-wrap: wrap; gap: 2px; min-height: 22px; margin-top: 6px; }
@@ -103,7 +122,8 @@
 
 .xiangqi-river { font-family: var(--serif); }
 .xiangqi-point > * { grid-area: 1 / 1; }
-.xiangqi-point.focus > .xiangqi-piece:not(.ghost) { box-shadow: 0 0 0 2px var(--brass); }
+/* 悬停或首页入口指向的棋子：黄铜色在木纹上看不清，改用深铜色细环 */
+.xiangqi-point.focus > .xiangqi-piece:not(.ghost) { box-shadow: 0 0 0 2.5px #7a4f12, 0 2px 3px #3a221d80; }
 .xiangqi-home .mode-sq { white-space: nowrap; }
 .xiangqi-board-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .xiangqi-board-actions .navigator { flex: 1; padding-inline: 0; }
