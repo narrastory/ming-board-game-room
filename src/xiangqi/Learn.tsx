@@ -1,5 +1,6 @@
 import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
+import { XIANGQI_MODEL_SIZE_MB } from '../config';
 import { Link } from 'react-router';
 import { PageHeader } from '../components/layout/AppShell';
 import { xiangqiLearnCopy } from '../i18n/xiangqi-learn';
@@ -110,7 +111,7 @@ function About({ copy }: { copy: Copy }) {
     <h2>{copy.abstractTitle}</h2><p>{copy.abstract}</p>
     <dl className="facts">
       <div><dt>{copy.parameters}</dt><dd className="num">2,937,527</dd></div>
-      <div><dt>{copy.modelSize}</dt><dd className="num">11,983,558</dd></div>
+      <div><dt>{copy.modelSize}</dt><dd className="num">{XIANGQI_MODEL_SIZE_MB} MB</dd></div>
     </dl>
 
     <h2>1. {copy.architectureTitle}</h2>

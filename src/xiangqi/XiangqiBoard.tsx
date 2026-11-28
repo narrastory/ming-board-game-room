@@ -16,12 +16,6 @@ const boardMarks = [
   ...[3, 6].flatMap(row => [0, 2, 4, 6, 8].map(file => [file, row])),
 ];
 
-export interface XiangqiArrow {
-  move: Move;
-  label?: string;
-  kind: 'best' | 'other';
-}
-
 export interface XiangqiPreview {
   square: Square;
   piece: number;
@@ -36,7 +30,7 @@ interface Props {
   onMove?: (move: Move) => void;
   allow?: (move: Move) => boolean;
   last?: Move | null;
-  arrows?: readonly XiangqiArrow[];
+  arrow?: Move;
   preview?: readonly XiangqiPreview[];
   focus?: Square | null;
   targets?: readonly Square[];
@@ -89,24 +83,29 @@ function screenPoint(square: Square, flipped: boolean) {
   return [index % 9 + .5, Math.floor(index / 9) + .5];
 }
 
-function Arrow({ arrow, flipped }: { arrow: XiangqiArrow; flipped: boolean }) {
-  const [x1, y1] = screenPoint(moveFrom(arrow.move), flipped);
-  const [x2, y2] = screenPoint(moveTo(arrow.move), flipped);
+function Arrow({ move, flipped, destinationHasPiece }: { move: Move; flipped: boolean; destinationHasPiece: boolean }) {
+  const [x1, y1] = screenPoint(moveFrom(move), flipped);
+  const [x2, y2] = screenPoint(moveTo(move), flipped);
   const length = Math.hypot(x2 - x1, y2 - y1);
   const dx = (x2 - x1) / length, dy = (y2 - y1) / length;
-  const tipX = x2 - dx * .3, tipY = y2 - dy * .3;
-  const headX = tipX - dx * .24, headY = tipY - dy * .24;
-  return <g>
-    <line className={'xiangqi-arrow ' + arrow.kind} x1={x1 + dx * .36} y1={y1 + dy * .36} x2={headX} y2={headY} />
-    <polygon className={'xiangqi-arrow-head ' + arrow.kind}
-      points={`${tipX},${tipY} ${headX - dy * .15},${headY + dx * .15} ${headX + dy * .15},${headY - dx * .15}`} />
-    {arrow.label && <text className="xiangqi-arrow-label" textAnchor="middle" dominantBaseline="central"
-      x={(x1 + x2) / 2 - dy * .2} y={(y1 + y2) / 2 + dx * .2}>{arrow.label}</text>}
-  </g>;
+  const pieceInset = .46;
+  const endInset = destinationHasPiece ? pieceInset : .16;
+  const startX = x1 + dx * pieceInset, startY = y1 + dy * pieceInset;
+  const tipX = x2 - dx * endInset, tipY = y2 - dy * endInset;
+  // Keep the head within the space between the pieces on an adjacent capture.
+  const headLength = Math.min(.26, (length - pieceInset - endInset) * .8);
+  const headX = tipX - dx * headLength, headY = tipY - dy * headLength;
+  const point = (x: number, y: number, offset: number) => [x - dy * offset, y + dx * offset].join(',');
+  const points = [
+    point(startX, startY, .047), point(headX, headY, .047), point(headX, headY, .15),
+    point(tipX, tipY, 0),
+    point(headX, headY, -.15), point(headX, headY, -.047), point(startX, startY, -.047),
+  ];
+  return <polygon className="xiangqi-arrow" data-move={move} points={points.join(' ')} />;
 }
 
 export function XiangqiBoard({ position, flipped = false, compact = false, disabled = false, onMove, allow,
-  last = position.moves.at(-1), arrows, preview, focus, targets, onHover }: Props) {
+  last = position.moves.at(-1), arrow, preview, focus, targets, onHover }: Props) {
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<Square | null>(null);
   const [selection, setSelection] = useState<{ position: Position; square: Square } | null>(null);
@@ -130,6 +129,9 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
   const checked = useMemo(() => inCheck(position) ? (position.turn === 'red' ? 7 : 14) : 0, [position]);
   const isChinese = i18n.resolvedLanguage?.startsWith('zh');
   const firstTab = tab ?? homeMoves.keys().next().value ?? 4;
+  const arrowTarget = arrow === undefined ? undefined : moveTo(arrow);
+  const destinationHasPiece = arrowTarget !== undefined &&
+    Boolean(position.cells[arrowTarget] || preview?.some(piece => piece.square === arrowTarget));
 
   useLayoutEffect(() => {
     const previous = prior.current;
@@ -189,7 +191,7 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
           const active = allow && preview ? homeMove !== undefined : interactive && (own || selected !== null);
           const highlighted = focus === square || (homeMove !== undefined && moveFrom(homeMove) === focus);
           const className = 'xiangqi-point' + (selected === square ? ' selected' : '') + (target && piece ? ' capture' : '') +
-            (isLast ? ' last' : '') + (highlighted ? ' focus' : '');
+            (isLast ? ' xiangqi-last-move' : '') + (highlighted ? ' focus' : '');
           const content = <>
             {piece > 0 && <XiangqiPiece piece={piece} checked={piece === checked} />}
             {!piece && target && <i className="xiangqi-target" aria-hidden="true" />}
@@ -211,8 +213,8 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
               }
             }}>{content}</button> : <span key={square} {...common} aria-label={ariaLabel} role="img">{content}</span>;
         })}
-        {Boolean(arrows?.length) && <svg className="xiangqi-arrows" viewBox="0 0 9 10" aria-hidden="true">
-          {arrows?.slice(0, 3).map(arrow => <Arrow key={arrow.move} arrow={arrow} flipped={flipped} />)}
+        {arrow !== undefined && <svg className="xiangqi-arrows" viewBox="0 0 9 10" aria-hidden="true">
+          <Arrow move={arrow} flipped={flipped} destinationHasPiece={destinationHasPiece} />
         </svg>}
       </div>
     </div>

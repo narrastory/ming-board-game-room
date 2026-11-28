@@ -46,7 +46,7 @@
 .xiangqi-point[aria-disabled='false']:hover .xiangqi-target { background: #5c3c23; transform: scale(1.25); }
 
 /* 上一手：起点和终点各画四角折线 */
-.xiangqi-point.last::after {
+.xiangqi-point.xiangqi-last-move::after {
   content: ''; position: absolute; inset: 3%; pointer-events: none; z-index: 1;
   --c: #b0782e; --l: 24%; --w: 2px;
   background:
@@ -72,16 +72,8 @@
   background: #1c232e; color: var(--ivory); font: 600 2.2cqi/1.2 var(--font); text-align: center;
 }
 
-/* 分析标记：候选着法的箭头和胜率 */
-.xiangqi-arrow { fill: none; stroke-linecap: round; }
-.xiangqi-arrow.best { stroke: #c8a45a; stroke-width: .1; opacity: .95; }
-.xiangqi-arrow.other { stroke: #6b4a26; stroke-width: .07; opacity: .55; }
-.xiangqi-arrow-head.best { fill: #c8a45a; }
-.xiangqi-arrow-head.other { fill: #6b4a26; opacity: .55; }
-.xiangqi-arrow-label {
-  font: 700 .28px var(--font); font-variant-numeric: tabular-nums;
-  fill: #322211; paint-order: stroke; stroke: #f9dfb0; stroke-width: .06;
-}
+/* 单条候选着法箭头，描边让黄铜色在木纹上保持清晰 */
+.xiangqi-arrow { fill: #bc8a3d; stroke: #76501f; stroke-width: .035; stroke-linejoin: round; }
 
 /* 吃子展示 */
 .xiangqi-captured { display: flex; flex-wrap: wrap; gap: 2px; min-height: 22px; margin-top: 6px; }
@@ -145,8 +137,10 @@
 .xiangqi-candidates.candidates li { display: block; padding: 0; }
 .xiangqi-candidates button {
   display: grid; grid-template-columns: 5.4em 5.2em minmax(0, 1fr); align-items: baseline; gap: 8px; width: 100%;
-  border: 0; background: transparent; padding: 8px 0; text-align: left;
+  border: 0; background: transparent; padding: 8px 7px; text-align: left;
 }
+.xiangqi-candidates .previewing > button { background: rgb(200 164 90 / .12); box-shadow: inset 2px 0 var(--brass); }
+.xiangqi-candidates .previewing :is(.cand-sq, .cand-value) { color: var(--brass); }
 .xiangqi-candidates button:focus-visible { outline-offset: -2px; }
 .xiangqi-candidates .cand-sq, .xiangqi-candidates .cand-value small { white-space: nowrap; }
 .xiangqi-candidate-toggle { margin-top: 10px; }

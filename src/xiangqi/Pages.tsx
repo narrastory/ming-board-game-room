@@ -18,7 +18,7 @@ import {
 import { fromFen, inCheck, isLegal, PIECES, play, resultValue, START_FEN, toFen, type Position, type Side } from './board';
 import { formatMove } from './notation';
 import { choosePlayMove, playSearchOptions, type SearchInfo } from './search';
-import { XiangqiBoard, XiangqiPiece, type XiangqiArrow } from './XiangqiBoard';
+import { XiangqiBoard, XiangqiPiece } from './XiangqiBoard';
 import { XiangqiRecord } from './XiangqiRecord';
 import '../styles/home.css';
 import '../styles/analysis.css';
@@ -33,6 +33,10 @@ const analysisVisits = { min: 64, max: 1024, step: 64, initial: 256 };
 const sides = ['red', 'black'] as const;
 const captureOrder = [1, 5, 3, 6, 2, 4];
 const drawPreferences = { balanced: 0, preferWin: .08, aggressive: .16 };
+type PreviewInput = 'pointer' | 'focus';
+const noCandidatePreview: Record<PreviewInput, Move | null> & { latest: PreviewInput } = {
+  pointer: null, focus: null, latest: 'pointer',
+};
 
 export function XiangqiHome() {
   const { t, i18n } = useTranslation();
@@ -46,7 +50,7 @@ export function XiangqiHome() {
     <div className="home-board">
       <XiangqiBoard position={opening} last={null} allow={move => openingMoves.includes(move)}
         focus={focus === null ? null : moveFrom(focus)} preview={openingChoices}
-        arrows={focus === null ? undefined : [{ move: focus, kind: 'best' }]} onHover={hover}
+        arrow={focus ?? undefined} onHover={hover}
         onMove={move => {
           const mode = modes.find(item => item.move === move);
           if (mode) navigate('/xiangqi/' + mode.route, { state: mode.route === 'analysis' ? openingState : undefined });
@@ -147,7 +151,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const [analysing, setAnalysing] = useState(false);
   const [results, setResults] = useState<Record<string, SearchInfo>>({});
   const [showAllCandidates, setShowAllCandidates] = useState(false);
-  const [hover, setHover] = useState<Move | null>(null);
+  const [candidatePreview, setCandidatePreview] = useState(noCandidatePreview);
   const [showImport, setShowImport] = useState(false);
   const [draft, setDraft] = useState('');
   const [importError, setImportError] = useState('');
@@ -170,7 +174,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
     setCursor(cursor + 1);
     setDismissed(false);
     setAnalysing(false);
-    setHover(null);
+    setCandidatePreview(noCandidatePreview);
     setCopyStatus('');
     playMoveSound();
     if (next.outcome) playEndSound();
@@ -179,7 +183,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   function resetLine(next: Position[]) {
     setFrames(next); setCursor(next.length - 1);
     setDismissed(false); setFailed(false); setPaused(false); setAnalysing(false);
-    setHover(null); setResults({}); setCopyStatus(''); setShowAllCandidates(false);
+    setCandidatePreview(noCandidatePreview); setResults({}); setCopyStatus(''); setShowAllCandidates(false);
   }
 
   function restart(side = human) {
@@ -234,7 +238,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const browse = useCallback((ply: number) => {
     const clamped = Math.max(0, Math.min(total, ply));
     if (clamped === cursor) return;
-    setHover(null); setAnalysing(false); setCursor(clamped);
+    setCandidatePreview(noCandidatePreview); setAnalysing(false); setCursor(clamped);
   }, [cursor, total]);
 
   useEffect(() => {
@@ -268,14 +272,17 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
     void navigator.clipboard.writeText(text).then(() => setCopyStatus('analysis.copied'), () => setCopyStatus('analysis.copyError'));
   }
 
+  function previewCandidate(input: PreviewInput, move: Move | null) {
+    setCandidatePreview(previous => ({ ...previous, [input]: move, latest: move === null ? previous.latest : input }));
+  }
+
   const allCandidates = useMemo(() => info?.moves.filter(candidate => candidate.visits > 0 || candidate.exact) ?? [], [info]);
   const compactCandidates = allCandidates.slice(0, defaultCandidateCount);
   const candidates = showAllCandidates ? allCandidates : compactCandidates;
-  const hovered = allCandidates.find(candidate => candidate.square === hover);
-  const arrows: XiangqiArrow[] = (hovered ? [hovered] : compactCandidates.slice(0, 3)).map((candidate, index) => ({
-    move: candidate.square, label: candidateScore(candidate), kind: index === 0 ? 'best' : 'other',
-  }));
-  const preview = hovered && variation(board, hovered.line, language, 4).preview;
+  const activeCandidate = candidates.find(candidate => candidate.square === candidatePreview[candidatePreview.latest]) ??
+    candidates.find(candidate => candidate.square === candidatePreview.pointer || candidate.square === candidatePreview.focus);
+  const arrow = activeCandidate?.square ?? compactCandidates[0]?.square;
+  const preview = activeCandidate && variation(board, activeCandidate.line, language, 4).preview;
   const terminal = resultValue(board);
   const evaluation = terminal === undefined ? info : { value: terminal, draw: Number(terminal === 0) };
   const odds = evaluation && probabilities(evaluation);
@@ -293,8 +300,8 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
       <XiangqiScoreboard board={board} captured={captured} human={ai ? human : undefined} thinking={aiTurn && ready} resultTitle={resultTitle} />
       <div className="play-board">
         <XiangqiBoard position={board} onMove={applyMove} disabled={Boolean(board.outcome || aiTurn)}
-          flipped={ai ? human === 'black' : flipped} arrows={analysis ? arrows : undefined}
-          preview={analysis ? preview || undefined : undefined} />
+          flipped={ai ? human === 'black' : flipped} arrow={analysis ? arrow : undefined}
+          preview={analysis ? preview : undefined} />
         {!ai && <div className="xiangqi-board-actions">
           {analysis && <MoveNavigator cursor={cursor} total={total} onNavigate={browse} />}
           {flip}
@@ -357,9 +364,10 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
             {candidates.length ? <>
               <p className="xiangqi-candidate-perspective">{t('xiangqi.candidateScore', { side: t(sideName(board.turn)) })}</p>
               <ul id="xiangqi-candidates" className="candidates xiangqi-candidates">{candidates.map((candidate, index) => <li key={candidate.square}
-                className={index === 0 ? 'top' : undefined} onMouseEnter={() => setHover(candidate.square)} onMouseLeave={() => setHover(null)}>
+                data-move={candidate.square} className={(index === 0 ? 'top' : '') + (candidate === activeCandidate ? ' previewing' : '')}
+                onMouseEnter={() => previewCandidate('pointer', candidate.square)} onMouseLeave={() => previewCandidate('pointer', null)}>
                 <button type="button" onClick={() => applyMove(candidate.square)}
-                  onFocus={() => setHover(candidate.square)} onBlur={() => setHover(null)}>
+                  onFocus={() => previewCandidate('focus', candidate.square)} onBlur={() => previewCandidate('focus', null)}>
                   <span className="cand-sq">{formatMove(board, candidate.square, language)}</span>
                   <span className="cand-value num"><span>{candidateScore(candidate)}</span>
                     <small>{t('xiangqi.visits', { n: candidate.visits })}</small>
@@ -369,7 +377,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
               </li>)}</ul>
               {allCandidates.length > compactCandidates.length && <button type="button" className="btn xiangqi-candidate-toggle"
                 aria-expanded={showAllCandidates} aria-controls="xiangqi-candidates" onClick={() => {
-                  setShowAllCandidates(!showAllCandidates); setHover(null);
+                  setShowAllCandidates(!showAllCandidates); setCandidatePreview(noCandidatePreview);
                 }}>{t(showAllCandidates ? 'xiangqi.showTop' : 'xiangqi.showAll', { n: allCandidates.length })}</button>}
             </> : <p className="muted">{t('analysis.noMoves')}</p>}
           </section>

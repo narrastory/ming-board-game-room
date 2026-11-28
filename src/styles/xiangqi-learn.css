@@ -20,27 +20,78 @@
 .xiangqi-paper > header h2 { font-family: var(--serif); font-size: var(--step-3); font-weight: 500; }
 .xiangqi-paper > header + h2 { margin-top: 15px; }
 .xiangqi-paper .table-note { overflow-wrap: anywhere; }
-.xiangqi-network { display: grid; grid-template-columns: minmax(0, 1fr) minmax(185px, 236px); align-items: start; gap: 22px; }
-.xiangqi-network-overview h3 { font-family: inherit; font-size: 15px; font-weight: 700; margin-bottom: 13px; }
-.xiangqi-network-node {
-  display: grid; align-content: start; gap: 3px; max-width: 310px; margin-inline: auto; padding: 10px 8px;
-  border: 1px solid var(--fig-line); border-radius: 4px; background: #fffdf7;
-  font-size: 14px; line-height: 1.4; text-align: center;
+.xiangqi-architecture {
+  --xiangqi-fig-rule: #d5cdbd;
+  --xiangqi-policy-bg: #e3eced; --xiangqi-policy-ink: #264e56;
+  --xiangqi-value-bg: #efe5cf; --xiangqi-value-ink: #69532d;
+  font-size: 14px; line-height: 1.45;
 }
-.xiangqi-network-node strong { color: var(--fig-ink); }
-.xiangqi-network-node span { color: var(--fig-muted); }
-.xiangqi-network-trunk { background: var(--fig-a); }
-.xiangqi-network-link, .xiangqi-network-branch { display: block; margin-inline: auto; }
-.xiangqi-network-branch { width: 100%; height: 30px; }
-.xiangqi-network-branch path { vector-effect: non-scaling-stroke; }
-.xiangqi-network-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.xiangqi-network-heads .xiangqi-network-node { width: 100%; }
+.xiangqi-architecture h3 { font-family: inherit; font-size: 16px; font-weight: 700; margin: 0 0 12px; }
+.xiangqi-architecture strong { color: var(--fig-ink); }
+.xiangqi-token-flow {
+  display: grid; grid-template-columns: minmax(0, .85fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: 10px;
+}
+.xiangqi-figure-input { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.xiangqi-figure-board { flex: none; width: 63px; height: auto; }
+.xiangqi-figure-input-text { display: grid; }
+.xiangqi-figure-input-text > span:not(.xiangqi-figure-shape), .xiangqi-figure-note { font-size: 12px; color: var(--fig-muted); }
+.xiangqi-figure-arrow { color: var(--fig-muted); font-size: 22px; }
+.xiangqi-figure-features, .xiangqi-figure-stack { display: grid; gap: 4px; }
+.xiangqi-figure-step { display: grid; gap: 2px; padding: 4px 8px; border-bottom: 1px solid var(--xiangqi-fig-rule); }
+.xiangqi-figure-shape { color: var(--fig-muted); font: 11.5px/1.45 ui-monospace, Consolas, monospace; }
+.xiangqi-figure-equation { font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.xiangqi-figure-stack > .xiangqi-figure-equation { padding-inline: 8px; }
+.xiangqi-figure-trunk {
+  display: grid; gap: 2px; padding: 6px 8px; background: var(--xiangqi-policy-bg);
+  border-inline-start: 3px solid var(--xiangqi-policy-ink); font-weight: 700;
+}
+.xiangqi-figure-detail {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+  margin-top: 18px; border-top: 1px solid var(--xiangqi-fig-rule);
+}
+.xiangqi-figure-layer { padding: 14px 16px 0 0; }
+.xiangqi-figure-outputs { padding: 14px 0 0 16px; border-inline-start: 1px solid var(--xiangqi-fig-rule); }
+.xiangqi-figure-layer .fig-svg.panel { max-width: 255px; }
+.xiangqi-figure-relative {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px; padding-top: 9px;
+  border-top: 1px solid var(--xiangqi-fig-rule);
+}
+.xiangqi-figure-offsets { width: 53px; height: auto; flex: none; }
+.xiangqi-figure-head-input {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px;
+  padding: 5px 8px; background: #fffdf7; border: 1px solid var(--xiangqi-fig-rule);
+}
+.xiangqi-figure-heads {
+  position: relative; display: grid; gap: 12px; margin: 10px 0 0; padding-left: 16px;
+}
+.xiangqi-figure-heads::before {
+  content: ''; position: absolute; left: 7px; top: -11px; bottom: 0; border-left: 1px solid var(--xiangqi-fig-rule);
+}
+.xiangqi-figure-head { position: relative; display: grid; }
+.xiangqi-figure-head > strong {
+  padding: 4px 8px; background: var(--xiangqi-policy-bg); color: var(--xiangqi-policy-ink);
+}
+.xiangqi-figure-head > strong::before {
+  content: ''; position: absolute; left: -9px; top: 13px; width: 9px; border-top: 1px solid var(--xiangqi-fig-rule);
+}
+.xiangqi-figure-head.value > strong { background: var(--xiangqi-value-bg); color: var(--xiangqi-value-ink); }
+.xiangqi-architecture figcaption { padding-top: 9px; border-top: 1px solid var(--xiangqi-fig-rule); }
 
 @media (max-width: 760px) {
   .xiangqi-rule-examples { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .xiangqi-piece-table th:first-child { width: 108px; }
-  .xiangqi-network { grid-template-columns: minmax(0, 1fr); }
   .xiangqi-paper .bench thead th { white-space: normal; min-width: 64px; }
+}
+
+@media (max-width: 620px) {
+  .xiangqi-token-flow, .xiangqi-figure-detail { grid-template-columns: minmax(0, 1fr); }
+  .xiangqi-token-flow { gap: 3px; }
+  .xiangqi-figure-arrow { justify-self: center; transform: rotate(90deg); }
+  .xiangqi-figure-layer { padding-right: 0; }
+  .xiangqi-figure-outputs {
+    margin-top: 14px; padding-left: 0; border-inline-start: 0; border-top: 1px solid var(--xiangqi-fig-rule);
+  }
 }
 
 @media (max-width: 480px) {
