@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { OrtRuntime } from '../engine/runtime';
 import { position } from './board';
-import { createXiangqiEvaluator, XIANGQI_GPU_MIN_BATCH, xiangqiBatch } from './inference';
+import { warmXiangqiEvaluator, XIANGQI_GPU_MIN_BATCH, xiangqiBatch } from './inference';
 import { XiangqiSearch, type Evaluate, type SearchInfo, type SearchOptions, type XiangqiRequest } from './search';
 
 type Request =
@@ -22,13 +22,15 @@ let active: Promise<void> = Promise.resolve();
 const analysisKey = ({ fen, moves }: XiangqiRequest) => fen + '|' + moves.join(',');
 
 self.onmessage = ({ data }: MessageEvent<Request>) => {
-  if (data.type === 'stop') { cancelled = data.id; return; }
+  if (data.type === 'stop') {
+    if (data.id === current) cancelled = data.id;
+    return;
+  }
   if (data.type === 'search') current = data.id;
   active = active.then(async () => {
     if (data.type === 'init') {
       runtime = await OrtRuntime.load(data.modelUrl, data.preferGpu, data.ortBase, XIANGQI_GPU_MIN_BATCH);
-      evaluate = createXiangqiEvaluator(runtime);
-      await evaluate([position()]);
+      evaluate = await warmXiangqiEvaluator(runtime);
       send({ type: 'ready', gpu: runtime.hasGpu, threads: runtime.threads });
     } else if (data.type === 'eval') {
       const [{ value }] = await evaluate([position(data.game.fen, data.game.moves)]);

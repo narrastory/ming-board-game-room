@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ACTION_COUNT, actionIndex, parseIccs } from '../src/xiangqi/actions';
 import { START_FEN, inCheck, legalMoves, playLegal, position, toFen } from '../src/xiangqi/board';
+import type { OrtRuntime } from '../src/engine/runtime';
+import { warmXiangqiEvaluator } from '../src/xiangqi/inference';
 import { choosePlayMove, playSearchOptions, XiangqiSearch, type Evaluate } from '../src/xiangqi/search';
 import { probeCheckingWin } from '../src/xiangqi/tactics';
 
@@ -14,6 +16,50 @@ const mates = [
   ['9/4k4/9/9/9/9/9/9/4A3r/4K4 b - - 0 1', 'i1i0'],
   ['1nb2a3/3ka4/4b4/9/9/3C5/9/4C4/3pArn1c/4K4 w - - 2 4', 'e2d2'],
 ] as const;
+
+test('worker readiness warms the available GPU path before advertising it', async () => {
+  for (const initiallyGpu of [false, true]) {
+    const batches: number[] = [];
+    const runtime = {
+      hasGpu: initiallyGpu,
+      async run(input: Float32Array, [count, width]: number[]) {
+        assert.equal(width, 1353);
+        assert.equal(input.length, count * width);
+        batches.push(count);
+        // Simulate a WebGPU forward failure followed by the runtime's WASM retry.
+        if (count >= 4) this.hasGpu = false;
+        return { policy: { data: new Float32Array(ACTION_COUNT * count) }, wdl: { data: new Float32Array(3 * count) } };
+      },
+    };
+    await warmXiangqiEvaluator(runtime as Pick<OrtRuntime, 'run' | 'hasGpu'>);
+    assert.deepEqual(batches, initiallyGpu ? [1, 4] : [1]);
+    assert.equal(runtime.hasGpu, false);
+  }
+});
+
+test('stopping an obsolete worker request does not undo cancellation of the current request', async () => {
+  const messages: { type: string; id: number }[] = [];
+  const scope = {
+    onmessage: undefined as ((event: { data: object }) => void) | undefined,
+    postMessage: (message: { type: string; id: number }) => messages.push(message),
+  };
+  const globals = globalThis as typeof globalThis & { self?: unknown };
+  const existing = Object.getOwnPropertyDescriptor(globals, 'self');
+  Object.defineProperty(globals, 'self', { value: scope, configurable: true });
+  try {
+    await import('../src/xiangqi/worker');
+    const search = { type: 'search', game: { fen: START_FEN, moves: [] }, opts: { sims: 128, timeMs: 80 } };
+    scope.onmessage!({ data: { ...search, id: 1 } });
+    scope.onmessage!({ data: { ...search, id: 2 } });
+    scope.onmessage!({ data: { type: 'stop', id: 2 } });
+    scope.onmessage!({ data: { type: 'stop', id: 1 } });
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual(messages, [{ type: 'cancelled', id: 1 }, { type: 'cancelled', id: 2 }]);
+  } finally {
+    if (existing) Object.defineProperty(globals, 'self', existing);
+    else Reflect.deleteProperty(globals, 'self');
+  }
+});
 
 test('one-ply checkmates and already terminal positions require no model evaluation', async () => {
   for (const [fen, iccs] of mates) {

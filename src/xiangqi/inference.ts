@@ -1,6 +1,6 @@
 import type { OrtRuntime } from '../engine/runtime';
 import { ACTION_COUNT, INPUT_SIZE } from './actions';
-import { encode } from './board';
+import { encode, fromFen } from './board';
 import type { Evaluate } from './search';
 
 // Local Chrome throughput crossed over to WebGPU at batch 4 and plateaued around 32.
@@ -18,4 +18,12 @@ export function createXiangqiEvaluator(runtime: Pick<OrtRuntime, 'run'>): Evalua
       draw: wdl[i * 3 + 1],
     }));
   };
+}
+
+export async function warmXiangqiEvaluator(runtime: Pick<OrtRuntime, 'run' | 'hasGpu'>): Promise<Evaluate> {
+  const evaluate = createXiangqiEvaluator(runtime);
+  const opening = fromFen();
+  await evaluate([opening]);
+  if (runtime.hasGpu) await evaluate(Array(XIANGQI_GPU_MIN_BATCH).fill(opening));
+  return evaluate;
 }
