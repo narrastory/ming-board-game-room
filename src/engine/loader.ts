@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Engine } from './client';
 import { ensureServiceWorker } from './serviceWorker';
 import type { SearchInfo, SearchOptions } from '../gomoku/search';
+import type { SearchInfo as XiangqiInfo, SearchOptions as XiangqiOptions, XiangqiRequest } from '../xiangqi/search';
 
 interface Backend { gpu: boolean; threads: number }
 interface Loadable extends Backend { ready: Promise<string>; dispose(): void }
@@ -190,6 +191,9 @@ export const useEngine = createEngineLoader('models/model.onnx', (url, gpu) => n
 export const useGomokuEngine = createEngineLoader('models/gomoku.onnx', (url, gpu) =>
   new Engine<readonly number[], SearchInfo, SearchOptions>(url, gpu,
     new Worker(new URL('../gomoku/worker.ts', import.meta.url), { type: 'module' })));
+export const useXiangqiEngine = createEngineLoader('models/xiangqi.onnx', (url, gpu) =>
+  new Engine<XiangqiRequest, XiangqiInfo, XiangqiOptions>(url, gpu,
+    new Worker(new URL('../xiangqi/worker.ts', import.meta.url), { type: 'module' })));
 
 export function useBackendLabel(engine: Backend) {
   const { t } = useTranslation();
