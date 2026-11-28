@@ -65,7 +65,7 @@ def special_records():
          ("g6h6", "g2h2", "h6g6", "h2g2") * 2),
         ("long-chase-black", "3k5/9/7r1/9/9/9/9/6C2/9/5K3 b - - 2 30",
          ("h7g7", "g2h2", "g7h7", "h2g2") * 2),
-        ("flying-generals", "4k4/9/9/9/9/4R4/9/9/9/4K4 w - - 0 1", ()),
+        ("flying-generals", "4k4/9/9/9/9/4C4/9/9/9/3AK4 w - - 0 1", ()),
         ("blocked-horse", "4k4/9/9/9/9/9/9/9/1R7/1N1K5 w - - 0 1", ()),
         ("blocked-elephant", "4k4/9/9/9/9/9/9/9/5R3/3K2B2 w - - 0 1", ()),
         ("cannon-screen", "4k4/9/r8/9/9/P8/9/C8/9/3K5 w - - 0 1", ("a2a7",)),
@@ -73,6 +73,11 @@ def special_records():
         ("stalemate", "4k4/3R1R3/9/9/9/9/9/9/9/3K5 b - - 0 1", ()),
         ("no-capture", START_FEN.replace("0 1", "119 1"), ("a0a1",)),
         ("insufficient-material", "4k4/9/9/9/9/9/9/9/9/3K5 w - - 0 1", ()),
+        ("bare-cannon", "5k3/9/9/9/9/9/9/C8/9/2BK2B2 w - - 0 1", ()),
+        ("cannon-with-advisor", "5k3/9/9/9/9/9/9/C8/9/3K1AB2 w - - 0 1", ()),
+        ("cannon-and-elephant", "4k4/9/b8/9/9/2B6/9/4BA3/3KA4/3c5 w - - 0 1", ()),
+        ("exchange-identical-chariots", "4k4/9/9/9/9/9/9/RR7/9/3K5 w - - 0 1",
+         ("a2a3", "e9f9", "b2a2", "f9e9", "a3b3", "e9f9", "b3b2", "f9e9")),
     ]
 
 
@@ -91,7 +96,11 @@ def rule_records(project):
     archives = sorted(archived_records(project), key=lambda game: (len(game["moves"]), game["id"]))
     if len(archives) < 40:
         raise ValueError("Need at least 40 complete archived games")
-    games = archives[:40] + [dict(id=tag, fen=fen, moves=moves) for tag, fen, moves in special_records()]
+    selected = archives[:40]
+    # Long capture-free and same-type piece exchanges exercised by the earlier arenas.
+    regression_games = {"arena07-tree-reuse:6", "arena07-tree-reuse:32", "arena08-solver:60"}
+    selected += [game for game in archives[40:] if game["id"] in regression_games]
+    games = selected + [dict(id=tag, fen=fen, moves=moves) for tag, fen, moves in special_records()]
     result = []
     for game in games:
         position = Position.from_fen(game["fen"])

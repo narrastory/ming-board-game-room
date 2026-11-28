@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ACTIONS, actionIndex, packMove, parseIccs, squareName } from '../src/xiangqi/actions';
 
-import { formatMove } from '../src/xiangqi/notation';
+import { formatLine, formatMove } from '../src/xiangqi/notation';
+import { encode, fromFen, inCheck, legalMoves, moveActions, play, position, resultValue, START_FEN, toFen } from '../src/xiangqi/board';
 
 const reference = JSON.parse(readFileSync(new URL('./fixtures/xiangqi-rules.json', import.meta.url), 'utf8'));
 
@@ -75,4 +76,67 @@ test('front, rear and middle prefixes disambiguate pieces in the same file', () 
   cells[67] = 4;
   cells[76] = 4;
   assert.equal(formatMove(position, locate('c8c9'), 'zh'), '前七进一');
+});
+const iccs = (move: number) => squareName(Math.floor(move / 90)) + squareName(move % 90);
+
+test('independent rules match each Px0 ply, including outcomes and model actions', () => {
+  const causes = { 'long-check': 'perpetual_check', 'long-chase-red': 'perpetual_chase', 'long-chase-black': 'perpetual_chase' };
+  for (const game of reference.games) {
+    let board = fromFen(game.fen);
+    const moves = parseIccs(game.moves.join(' '));
+    for (const [index, expected] of game.plies.entries()) {
+      const details = game.id + ' / ' + index + ' / ' + expected.fen;
+      assert.equal(toFen(board), expected.fen, details);
+      assert.equal(toFen(fromFen(expected.fen)), expected.fen, details);
+      assert.equal(board.repeats, expected.repeats, details);
+      assert.equal(board.clock, expected.clock, details);
+      const legal = legalMoves(board).slice().sort((a, b) => iccs(a).localeCompare(iccs(b)));
+      assert.deepEqual(legal.map(iccs), expected.legal, details);
+      assert.deepEqual(Array.from(moveActions(board, legal)), expected.actions, details);
+      const cause = board.outcome?.cause;
+      const actual = cause ? [resultValue(board), cause.startsWith('perpetual') ? 'repetition' : cause] : null;
+      assert.deepEqual(actual, expected.terminal, details);
+      if (cause && game.id in causes) assert.equal(cause, causes[game.id as keyof typeof causes], details);
+      if (index < moves.length) {
+        const next = play(board, moves[index]);
+        assert.ok(next, details);
+        board = next;
+      }
+    }
+    assert.deepEqual(board.moves, moves);
+  }
+});
+
+test('browser model input matches PyTorch on archived red and black positions', () => {
+  const fixtures = JSON.parse(readFileSync(new URL('./fixtures/xiangqi-model.json', import.meta.url), 'utf8')).positions;
+  const boards = fixtures.map((entry: { fen: string; moves: string[] }) => position(entry.fen, parseIccs(entry.moves.join(' '))));
+  assert.deepEqual(Array.from(encode(boards)), fixtures.flatMap((fixture: { states: number[] }) => fixture.states));
+});
+
+test('FEN validation, legal import and fullmove notation', () => {
+  const start = fromFen(START_FEN);
+  assert.equal(legalMoves(start).length, 44);
+  assert.equal(legalMoves(start).reduce((count, move) => count + legalMoves(play(start, move)!).length, 0), 1920);
+  assert.equal(inCheck(start), false);
+  assert.throws(() => fromFen('9/9/9/9/9/9/9/9/9/9 w - - 0 1'), /FEN/);
+  assert.throws(() => position(START_FEN, parseIccs('h2e2 h9h6')), { message: '2' });
+  const moves = parseIccs('h2e2 h9g7');
+  assert.equal(formatLine(start, moves, 'zh'), '炮二平五 马8进7');
+  assert.equal(formatLine(start, moves, 'en'), 'C2.5 H8+7');
+});
+
+test('100,000 random legal plies stay under the rule engine budget', () => {
+  const start = fromFen(START_FEN);
+  let board = start;
+  let random = 12345;
+  const began = performance.now();
+  for (let step = 0; step < 100_000; step++) {
+    const legal = legalMoves(board);
+    if (!legal.length) board = start;
+    const moves = legal.length ? legal : legalMoves(start);
+    random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
+    board = play(board, moves[random % moves.length])!;
+  }
+  const elapsed = performance.now() - began;
+  assert.ok(elapsed < 2000, '100,000 plies took ' + elapsed.toFixed(1) + ' ms');
 });

@@ -1,4 +1,5 @@
 import { moveFrom, moveTo, type Move } from './actions';
+import { play, type Position } from './board';
 
 type NotationPosition = { cells: Uint8Array; turn: 'red' | 'black' };
 
@@ -52,4 +53,15 @@ export function formatMove(position: NotationPosition, move: Move, language: str
   const action = ranks === 0 ? (chinese ? '平' : '.') : forward ? (chinese ? '进' : '+') : (chinese ? '退' : '-');
   const target = file === destinationFile && ranks !== 0 ? Math.abs(ranks) : fileNumber(destinationFile);
   return prefix + action + digits(target);
+}
+
+export function formatLine(position: Position, moves: readonly Move[], language: string): string {
+  const notation: string[] = [];
+  for (const move of moves) {
+    const next = play(position, move);
+    if (!next) break;
+    notation.push(formatMove(position, move, language));
+    position = next;
+  }
+  return notation.join(' ');
 }
