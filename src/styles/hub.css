@@ -5,7 +5,6 @@
 .game-entry:hover, .game-entry:focus-visible { border-top-color: var(--brass); }
 .entry-board {
   display: grid; place-items: center; height: clamp(200px, 38vh, 316px); margin-top: 12px;
-  background: var(--navy-2); overflow: hidden;
 }
 .entry-board > * { width: clamp(168px, 30vh, 244px); transition: transform .25s ease; }
 .game-entry:hover .entry-board > * { transform: translateY(-3px); }

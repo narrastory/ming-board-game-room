@@ -34,21 +34,14 @@ export function analysisCandidates(board: Position, moves: readonly Candidate[],
   if (all) return visited.map(move => ({ ...move, equivalents: 1 }));
 
   const matching = symmetries.filter(map => board.cells.every((color, square) => color === board.cells[map[square]]));
-  const groups = new Map<number, { moves: Candidate[]; equivalents: number }>();
+  const groups = new Map<number, AnalysisCandidate>();
   for (const move of visited) {
     const orbit = new Set(matching.map(map => map[move.square]));
     const key = Math.min(...orbit);
-    const group = groups.get(key);
-    if (group) group.moves.push(move);
-    else if (groups.size < defaultCandidateCount) groups.set(key, { moves: [move], equivalents: orbit.size });
+    if (!groups.has(key)) groups.set(key, { ...move, equivalents: orbit.size });
+    if (groups.size === defaultCandidateCount) break;
   }
-  return [...groups.values()].map(({ moves: members, equivalents }) => {
-    const proof = members.find(move => move.exact);
-    const representative = proof ?? members[0];
-    const visits = members.reduce((sum, move) => sum + move.visits, 0);
-    const value = proof ? proof.value : members.reduce((sum, move) => sum + move.value * move.visits, 0) / visits;
-    return { ...representative, equivalents, visits, value };
-  });
+  return [...groups.values()];
 }
 
 export function formatExpectedScore(score: number, exact: boolean) {

@@ -13,8 +13,6 @@ export interface BoardMark {
   value: string;
   description: string;
   kind: 'opening' | 'estimate' | 'proof';
-  secondary?: boolean;
-  tentative?: boolean;
 }
 
 interface Props {
@@ -26,12 +24,13 @@ interface Props {
   marks?: ReadonlyMap<number, BoardMark | string>;
   preview?: { square: number; side: number; number?: number }[];
   compact?: boolean;
+  showLast?: boolean;
 }
 
-export function GomokuBoard({ board, onMove, allow, focus, onHover, marks, preview, compact }: Props) {
+export function GomokuBoard({ board, onMove, allow, focus, onHover, marks, preview, compact, showLast = true }: Props) {
   const { t } = useTranslation();
   const [tab, setTab] = useState(CENTER);
-  const last = board.moves.at(-1);
+  const last = showLast ? board.moves.at(-1) : undefined;
   const lineStart = Math.min(...board.line), lineEnd = Math.max(...board.line);
   const dx = lineEnd % SIZE - lineStart % SIZE, dy = Math.floor(lineEnd / SIZE) - Math.floor(lineStart / SIZE);
 
@@ -63,8 +62,7 @@ export function GomokuBoard({ board, onMove, allow, focus, onHover, marks, previ
             const piece = side ? <span className={'gomoku-stone ' + (side === 1 ? 'black' : 'white') + (last === square ? ' last' : '')} />
               : ghost ? <span className={'gomoku-stone ghost ' + (ghost.side === 1 ? 'black' : 'white')}>{ghost.number}</span>
               : typeof mark === 'string' ? <span className="gomoku-mark-plain">{mark}</span>
-              : mark ? <span className="gomoku-mark" data-kind={mark.kind} data-secondary={mark.secondary}
-                data-tentative={mark.tentative} aria-hidden="true">{mark.value}</span>
+              : mark ? <span className="gomoku-mark" data-kind={mark.kind} aria-hidden="true">{mark.value}</span>
               : stars.has(square) ? <i className="gomoku-star" /> : null;
             return onMove
               ? <button type="button" key={square} className={className} data-point={square} data-stone={side || undefined}

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 // Four checkerboard rows give enough history entries without any five-in-a-row.
 const points = Array.from({ length: 60 }, (_, i) => i);
 const black = points.filter(i => (Math.floor(i / 15) + i % 15) % 2 === 0);
 const white = points.filter(i => !black.includes(i));
+await mkdir('shots/gomoku', { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const context = await browser.newContext({ locale: 'en-US', reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } });
@@ -29,7 +31,8 @@ try {
   const base = process.argv[2] ?? 'http://localhost:4173/';
   await page.goto(base + '#/gomoku/ai');
   await page.waitForFunction(() => crossOriginIsolated);
-  await page.getByText('Engine ready').waitFor();
+  await page.getByRole('heading', { name: 'Play vs AI', level: 1 }).waitFor();
+  await page.locator('.gomoku-ai-page .loading').waitFor({ state: 'hidden' });
 
   for (const [width, height] of [[1280, 720], [1440, 900]]) {
     await page.setViewportSize({ width, height });
@@ -41,16 +44,21 @@ try {
       return { height: root.scrollHeight, width: root.clientWidth, buttonY: button.getBoundingClientRect().bottom, x: board.x, y: board.y, size: board.width };
     });
     const opening = await measure();
+    const history = page.locator('.gomoku-record');
     for (const [index, square] of black.slice(0, 27).entries()) {
       await page.locator(`.gomoku-grid [data-point="${square}"]`).click();
       await page.locator(`[data-point="${white[index]}"][data-stone="2"]`).waitFor();
+      if (index === 2) {
+        assert.ok(await history.evaluate(list => list.scrollHeight <= list.clientHeight + 1),
+          'Six moves should fit without clipping the first row');
+        await page.screenshot({ path: `shots/gomoku/review-ai-${width}x${height}.png` });
+      }
     }
     const full = await measure();
     assert.deepEqual(full, opening, `History must leave the layout stable at ${width}×${height}`);
     assert.equal(full.height, height);
     assert.ok(full.buttonY <= height);
 
-    const history = page.locator('.gomoku-record');
     assert.ok(await history.evaluate(list => list.scrollHeight > list.clientHeight));
     assert.ok(await history.evaluate(list => list.scrollHeight - list.clientHeight - list.scrollTop < 2));
     await history.evaluate(list => { list.scrollTop = 0; });

@@ -10,7 +10,7 @@ import { PageHeader } from '../components/layout/AppShell';
 import { Modal } from '../components/ui/Modal';
 import { levels as strengths } from '../engine/levels';
 import { useGomokuEngine } from '../engine/loader';
-import { analysisCandidates, candidateScore, formatExpectedScore, mergeAnalysisResult, pruneAnalysisResults } from './analysis';
+import { analysisCandidates, candidateScore, formatExpectedScore, mergeAnalysisResult, pruneAnalysisResults, type AnalysisCandidate } from './analysis';
 import { CENTER, isLegal, parseRecord, play, position, squareName, type Side } from './board';
 import { GomokuBoard, type BoardMark } from './GomokuBoard';
 import { choosePlayMove, playSearchOptions, type SearchInfo } from './search';
@@ -25,6 +25,7 @@ const modes = [
 ] as const;
 const analysisVisits = { min: 128, max: 2048, step: 128, initial: 512 };
 const opening = position(parseRecord('H8 I9 K10 K9 L6'));
+const openingChoices = modes.map(({ square }) => ({ square, side: opening.turn }));
 const openingState = { fromOpening: true };
 const turnName = (side: Side) => side === 1 ? 'common.black' : 'common.white';
 const blackScore = (value: number, turn: Side) => (1 + (turn === 1 ? value : -value)) / 2;
@@ -42,7 +43,7 @@ export function GomokuHome() {
           const mode = modes.find(item => item.square === square);
           if (mode) navigate('/gomoku/' + mode.route, { state: mode.route === 'analysis' ? openingState : undefined });
         }}
-        preview={active ? [{ square: active.square, side: opening.turn }] : undefined} />
+        preview={openingChoices} />
     </div>
     <div className="home-text"><h1>{t('hub.gomoku')}</h1><p className="lede">{t('gomoku.lede')}</p>
       <nav aria-label={t('home.modes')}><ul className="modes">
@@ -72,6 +73,7 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const [cursor, setCursor] = useState(fromOpening ? opening.moves.length : 0);
   const [human, setHuman] = useState<Side>(1);
   const [confirmSide, setConfirmSide] = useState<Side | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [level, setLevel] = useState(2);
   const [time, setTime] = useState(3);
   const [failed, setFailed] = useState(false);
@@ -88,6 +90,7 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const [importError, setImportError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const historyList = useRef<HTMLOListElement>(null);
+  const pvpHistory = useRef<HTMLDivElement>(null);
   const board = useMemo(() => position(moves.slice(0, cursor)), [cursor, moves]);
   const key = board.moves.join(',');
   const info = results[key];
@@ -96,8 +99,8 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const floor = ai && human === 2 ? 1 : 0;
 
   useLayoutEffect(() => {
-    const list = historyList.current;
-    if (ai && list) list.scrollTop = list.scrollHeight;
+    const list = ai ? historyList.current : pvpHistory.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [ai, moves.length]);
 
   const applyMove = useCallback((square: number) => {
@@ -116,6 +119,7 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
     const starting = ai && side === 2 ? [CENTER] : [];
     setHuman(side); setMoves(starting); setCursor(starting.length);
     setConfirmSide(null);
+    setConfirmReset(false);
     setDismissed(false); setFailed(false); setPaused(false); setHover(null);
     setResults({}); setCopyStatus(''); setShowAllCandidates(false);
     if (starting.length) playMoveSound();
@@ -199,24 +203,21 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const score = board.winner === null ? info && blackScore(info.value, board.turn)
     : board.winner === 0 ? .5 : Number(board.winner === 1);
   const openingGuide = analysis && board.moves.length === 0;
-  const exactScore = board.winner !== null || Boolean(info?.solved);
+  const exactScore = board.winner !== null || Boolean(info?.solved || info?.moves[0]?.exact);
   const candidateTitle = t('gomoku.candidateScore', { side: t(turnName(board.turn)) });
   const allCandidates = useMemo(() => analysisCandidates(board, info?.moves ?? [], true), [board, info]);
   const compactCandidates = useMemo(() => analysisCandidates(board, info?.moves ?? []), [board, info]);
   const candidates = showAllCandidates ? allCandidates : compactCandidates;
-  const rows = candidates.map((candidate, index) => {
-    const estimate = candidateScore(candidate);
-    const evidence = candidate.exact ? t('gomoku.exact') : t('gomoku.visits', { n: candidate.visits });
-    const mark: BoardMark = {
-      value: estimate,
-      description: candidateTitle + ' ' + estimate + ' · ' + evidence,
+  function candidateMark(candidate: AnalysisCandidate): BoardMark {
+    const value = candidateScore(candidate);
+    const visits = t('gomoku.visits', { n: candidate.visits });
+    return {
+      value,
+      description: candidateTitle + ' ' + value + ' · ' + visits + (candidate.exact ? ' · ' + t('gomoku.exact') : ''),
       kind: candidate.exact ? 'proof' : 'estimate',
-      secondary: index === 1 || index === 2,
-      tentative: !candidate.exact && candidate.visits < 4,
     };
-    return { candidate, mark };
-  });
-  const marks = new Map(rows.map(({ candidate, mark }) => [candidate.square, mark]));
+  }
+  const marks = new Map(compactCandidates.map(candidate => [candidate.square, candidateMark(candidate)]));
   if (openingGuide) marks.set(CENTER, {
     value: 'H8', description: t('gomoku.openingHint'), kind: 'opening',
   });
@@ -232,8 +233,8 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
       <div className="scoreboard">
         {([1, 2] as const).map(side => <div key={side} className={'tally gomoku-tally' + (board.turn === side && board.winner === null ? ' to-move' : '')}>
           <span className={'disc ' + (side === 1 ? 'black' : 'white')} aria-hidden="true" />
-          <strong>{t(turnName(side))}</strong>
-          {ai && <span className="tally-name">{side === human ? t('ai.you') : 'AI'}</span>}
+          <strong>{ai ? side === human ? t('ai.you') : 'AI' : t(turnName(side))}</strong>
+          {ai && <span className="tally-name">{t(turnName(side))}</span>}
         </div>)}
         <p className={'turn' + (aiTurn && engine && !failed ? ' thinking' : '')} aria-live="polite">
           {board.winner !== null ? t(resultTitle) : aiTurn && engine && !failed ? t('ai.thinking') : t('common.toMove', { side: t(turnName(board.turn)) })}
@@ -241,19 +242,14 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
       </div>
       <div className="play-board">
         <GomokuBoard board={board} onMove={applyMove} allow={() => playable} marks={analysis ? marks : undefined}
-          focus={analysis ? openingGuide ? CENTER : candidates[0]?.square : undefined} preview={analysis ? preview : undefined}
+          focus={analysis ? openingGuide ? CENTER : compactCandidates[0]?.square : undefined} preview={analysis ? preview : undefined}
           onHover={analysis ? setHover : undefined} />
-        {analysis && <>
-          <MoveNavigator cursor={cursor} total={moves.length} onNavigate={browse} />
-          <div className="gomoku-analysis-actions">
-            <button type="button" className="btn primary" onClick={() => restart()}><RotateCcw size={16} />{t('common.newGame')}</button>
-          </div>
-        </>}
+        {analysis && <MoveNavigator cursor={cursor} total={moves.length} onNavigate={browse} />}
       </div>
       <aside className="side">
-        {(ai || analysis) && <section className="section">
-          <EngineLine load={load} game="gomoku" />
-          {failed && <p className="gomoku-retry" role="alert">{t(analysis ? 'analysis.failed' : 'ai.error')} <button className="btn" onClick={() => setFailed(false)}>{t('ai.retry')}</button></p>}
+        {ai && (!engine || failed) && <section className="section">
+          {!engine && <EngineLine load={load} game="gomoku" />}
+          {failed && <p className="gomoku-retry" role="alert">{t('ai.error')} <button className="btn" onClick={() => setFailed(false)}>{t('ai.retry')}</button></p>}
         </section>}
         {ai && <>
           <section className="section"><h2>{t('ai.youPlay')}</h2>
@@ -283,56 +279,29 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
           </section>
         </>}
         {analysis && <>
-          {!openingGuide && <section className="section"><h2>{t('gomoku.blackScore')}</h2>
+          {!openingGuide && <section className="section"><h2>{t('analysis.winrate')}</h2>
             {score === undefined ? <p className="muted">{t('analysis.empty')}</p> : <>
               <div className="odds"><span>{t('common.black')} <strong>{formatExpectedScore(score, exactScore)}</strong></span>
                 <span><strong>{formatExpectedScore(1 - score, exactScore)}</strong> {t('common.white')}</span></div>
               <div className="odds-bar"><span style={{ width: score * 100 + '%' }} /></div>
-              {info?.solved && <p className="hint-text">{t('gomoku.proven')}</p>}
+              <p className="hint-text">{t(info?.solved ? 'gomoku.proven' : 'gomoku.drawHalf')}</p>
             </>}
           </section>}
-          {moves.length > 1 && <Suspense fallback={null}><Trend title="analysis.trend" points={moves.map((_, i) => {
-            const prefix = moves.slice(0, i + 1).join(',');
-            return { ply: i + 1, winRate: results[prefix] ? blackScore(results[prefix].value, i % 2 ? 1 : 2) * 100 : null };
-          })} cursor={cursor} navigate={browse} /></Suspense>}
-          <section className="section">
-            <div className="time-head"><h2 id="gomoku-analysis-visits">{t('gomoku.analysisVisits')}</h2>
-              <output className="num">{t('analysis.searches', { n: visitSetting })}</output></div>
-            <Slider.Root className="slider" value={[visitSetting]} min={analysisVisits.min} max={analysisVisits.max}
-              step={analysisVisits.step} onValueChange={([value]) => setVisitSetting(value)}
-              onValueCommit={([value]) => { setVisitTarget(value); setPaused(false); }}>
-              <Slider.Track className="slider-track"><Slider.Range className="slider-range" /></Slider.Track>
-              <Slider.Thumb className="slider-thumb" aria-labelledby="gomoku-analysis-visits"
-                aria-valuetext={t('analysis.searches', { n: visitSetting })} />
-            </Slider.Root>
-            <div className="slider-ticks num" aria-hidden="true"><span>{analysisVisits.min}</span><span>1024</span>
-              <span>{analysisVisits.max}</span></div>
-            {!openingGuide && <div className="engine-row gomoku-search-status">
-              <span className={'run' + (analysing && !paused ? ' running' : '')}><i />
-                {t(paused ? 'analysis.paused' : analysing ? 'analysis.running' : 'analysis.done')}
-              </span>
-              {engine && board.winner === null && !info?.solved && (analysing || paused) &&
-                <button className="btn" onClick={() => {
-                  setPaused(!paused);
-                  if (!paused) setAnalysing(false);
-                }}>{t(paused ? 'analysis.resume' : 'analysis.pause')}</button>}
-            </div>}
-            {!openingGuide && <p className="hint-text gomoku-visit-progress">
-              {info?.solved || board.winner !== null ? t('analysis.searches', { n: info?.visits ?? 0 })
-                : t('gomoku.visitProgress', { n: info?.visits ?? 0, target: visitTarget })}
-            </p>}
-          </section>
           <section className="section"><h2>{t('analysis.candidates')}</h2>
             {openingGuide ? <div className="gomoku-opening-guide">
               <button type="button" className="btn" onClick={() => applyMove(CENTER)}>H8</button>
               <span>{t('gomoku.openingHint')}</span>
-            </div> : rows.length ? <>
+            </div> : candidates.length ? <>
               <p className="gomoku-candidate-perspective">{candidateTitle}</p>
-              <ul id="gomoku-candidates" className="candidates gomoku-candidates">{rows.map(({ candidate, mark }, i) => <li key={candidate.square}
+              <ul id="gomoku-candidates" className="candidates gomoku-candidates">{candidates.map((candidate, i) => <li key={candidate.square}
                 className={i === 0 ? 'top' : undefined} onMouseEnter={() => setHover(candidate.square)} onMouseLeave={() => setHover(null)}>
                 <span className="cand-sq">{squareName(candidate.square)}</span>
-                <span className="cand-value num" title={mark.description}>{mark.value}</span>
+                <span className="cand-value num" title={candidateMark(candidate).description}>
+                  <span>{candidateScore(candidate)}</span>
+                  <small>{t('gomoku.visits', { n: candidate.visits })}</small>
+                </span>
                 <span className="cand-line">
+                  {candidate.exact && <small>{t('gomoku.exact')}</small>}
                   {candidate.equivalents > 1 && <small>{t('gomoku.symmetric', { n: candidate.equivalents })}</small>}
                   {candidate.line.slice(1).map(squareName).join(' ')}
                 </span>
@@ -343,28 +312,82 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
                 }}>{t(showAllCandidates ? 'gomoku.showTop' : 'gomoku.showAll', { n: allCandidates.length })}</button>}
             </> : <p className="muted">{t('analysis.noMoves')}</p>}
           </section>
+          {moves.length > 1 && <Suspense fallback={null}><Trend points={moves.map((_, i) => {
+            const prefix = moves.slice(0, i + 1).join(',');
+            return { ply: i + 1, winRate: results[prefix] ? blackScore(results[prefix].value, i % 2 ? 1 : 2) * 100 : null };
+          })} cursor={cursor} navigate={browse} /></Suspense>}
         </>}
         <section className="section gomoku-history">
           <h2 id="gomoku-history-title">{t('common.history')}</h2>
-          {moves.length ? <ol className="gomoku-record" ref={historyList} aria-labelledby="gomoku-history-title"
+          {!moves.length ? <p className="muted">{t(mode === 'pvp' ? 'gomoku.pvpHint' : 'common.noMoves')}</p>
+            : mode === 'pvp' ? <div className="moves-table" ref={pvpHistory} tabIndex={0} aria-labelledby="gomoku-history-title">
+              <table className="num">
+                <thead><tr><th scope="col">#</th><th scope="col">{t('moves.side')}</th><th scope="col">{t('moves.square')}</th></tr></thead>
+                <tbody>{moves.map((square, i) => <tr key={i} aria-current={cursor === i + 1 ? 'step' : undefined}>
+                  <td>{i + 1}</td><td><i className={'disc ' + (i % 2 ? 'white' : 'black')} aria-hidden="true" />{' '}
+                    {t(turnName(i % 2 ? 2 : 1))}</td><td>{squareName(square)}</td>
+                </tr>)}</tbody>
+              </table>
+            </div> : <ol className="gomoku-record" ref={historyList} aria-labelledby="gomoku-history-title"
             tabIndex={ai ? 0 : undefined}>{moves.map((square, i) => <li key={i}>
             <button type="button" className="move-link" onClick={() => { if (analysis) browse(i + 1); }} disabled={!analysis}
               aria-current={cursor === i + 1 ? 'step' : undefined}><i className={'disc ' + (i % 2 ? 'white' : 'black')} />{squareName(square)}</button>
-          </li>)}</ol> : <p className="muted">{t('common.noMoves')}</p>}
+          </li>)}</ol>}
           {analysis && <div className="btn-row record-actions">
             <button type="button" className="btn" onClick={() => { setDraft(''); setImportError(''); setShowImport(true); }}>{t('analysis.import')}</button>
             <button type="button" className="btn" disabled={!moves.length} onClick={() => {
               void navigator.clipboard.writeText(moves.map(squareName).join(' ')).then(() => setCopyStatus('analysis.copied'), () => setCopyStatus('analysis.copyError'));
             }}><ClipboardCopy size={15} />{t('analysis.copy')}</button>
+            <button type="button" className="btn" onClick={() => { if (moves.length) setConfirmReset(true); else restart(); }}>
+              <RotateCcw size={16} />{t('analysis.reset')}
+            </button>
           </div>}
           {copyStatus && <p className="hint-text" role="status">{t(copyStatus)}</p>}
         </section>
+        {analysis && <section className="section gomoku-analysis-engine">
+          <EngineLine load={load} game="gomoku" />
+          {failed && <p className="gomoku-retry" role="alert">{t('analysis.failed')} <button className="btn" onClick={() => setFailed(false)}>{t('ai.retry')}</button></p>}
+          <div className="time-head"><h2 id="gomoku-analysis-visits">{t('gomoku.analysisVisits')}</h2>
+            <output className="num">{t('analysis.searches', { n: visitSetting })}</output></div>
+          <Slider.Root className="slider" value={[visitSetting]} min={analysisVisits.min} max={analysisVisits.max}
+            step={analysisVisits.step} onValueChange={([value]) => setVisitSetting(value)}
+            onValueCommit={([value]) => { setVisitTarget(value); setPaused(false); }}>
+            <Slider.Track className="slider-track"><Slider.Range className="slider-range" /></Slider.Track>
+            <Slider.Thumb className="slider-thumb" aria-labelledby="gomoku-analysis-visits"
+              aria-valuetext={t('analysis.searches', { n: visitSetting })} />
+          </Slider.Root>
+          <div className="slider-ticks num" aria-hidden="true"><span>{analysisVisits.min}</span><span>1024</span>
+            <span>{analysisVisits.max}</span></div>
+          {engine && !failed && !openingGuide && (info || analysing || paused || board.winner !== null) && <>
+            <div className="engine-row gomoku-search-status">
+              <span className={'run' + (analysing && !paused ? ' running' : '')}><i />
+                {t(paused ? 'analysis.paused' : analysing ? 'analysis.running' : 'analysis.done')}
+              </span>
+              {board.winner === null && !info?.solved && (analysing || paused) &&
+                <button className="btn" onClick={() => {
+                  setPaused(!paused);
+                  if (!paused) setAnalysing(false);
+                }}>{t(paused ? 'analysis.resume' : 'analysis.pause')}</button>}
+            </div>
+            <p className="hint-text gomoku-visit-progress">
+              {info?.solved || board.winner !== null ? t('analysis.searches', { n: info?.visits ?? 0 })
+                : t('gomoku.visitProgress', { n: info?.visits ?? 0, target: visitTarget })}
+            </p>
+          </>}
+        </section>}
         {!analysis && <section className="section btn-row">
           <button type="button" className="btn" onClick={undo} disabled={cursor <= floor}><Undo2 size={16} />{t('common.undo')}</button>
           <button type="button" className="btn primary" onClick={() => restart()}><RotateCcw size={16} />{t('common.newGame')}</button>
         </section>}
       </aside>
     </div>
+    <Modal open={confirmReset} title={t('analysis.reset')} onOpenChange={setConfirmReset}>
+      <p>{t('gomoku.resetNote')}</p>
+      <div className="btn-row">
+        <button type="button" className="btn" onClick={() => setConfirmReset(false)}>{t('common.cancel')}</button>
+        <button type="button" className="btn primary" onClick={() => restart()}>{t('analysis.reset')}</button>
+      </div>
+    </Modal>
     <Modal open={!analysis && board.winner !== null && !dismissed} title={t(resultTitle)} onOpenChange={show => { if (!show) setDismissed(true); }}>
       {board.line.length > 0 && <p>{t('gomoku.line', { n: board.line.length })}</p>}
       <div className="btn-row"><button className="btn" onClick={() => setDismissed(true)}>{t('over.view')}</button>

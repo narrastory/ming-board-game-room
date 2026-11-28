@@ -156,18 +156,36 @@ test('master search obeys the deadline with no fixed simulation cap', async () =
   assert.ok(info.elapsedMs >= options.timeMs);
 });
 
-test('analysis combines only candidates related by a symmetry of the current position', () => {
+test('analysis keeps the leading candidate and its visits when grouping symmetric moves', () => {
   const moves = parseRecord('E11 K5 H9 G8 J8 J10').map(square => ({ square, visits: 2, value: -0.99, line: [square] }));
   const board = position([CENTER]);
   const summary = analysisCandidates(board, moves);
   assert.deepEqual(summary.map(move => [squareName(move.square), move.visits, move.equivalents]),
-    [['E11', 4, 4], ['H9', 4, 4], ['J8', 2, 4], ['J10', 2, 4]]);
+    [['E11', 2, 4], ['H9', 2, 4], ['J8', 2, 4], ['J10', 2, 4]]);
   assert.equal(candidateScore(summary[0]), '<1%');
   assert.equal(candidateScore(summary[2]), '<1%');
   assert.equal(analysisCandidates(board, moves, true).length, 6);
   const asymmetric = position(parseRecord('H8 E11 G7'));
   const [k5, k11] = parseRecord('K5 K11').map(square => ({ square, visits: 2, value: 0, line: [square] }));
   assert.equal(analysisCandidates(asymmetric, [k5, k11]).length, 2);
+});
+
+test('position evaluation follows the recommended move when search visits weaker moves too', async () => {
+  const board = position([CENTER]);
+  const [best, weaker] = parseRecord('H9 I9');
+  const policy = new Float32Array(225);
+  policy[best] = .55;
+  policy[weaker] = .45;
+  const search = new GomokuSearch(board, async boards => boards.map(leaf => {
+    const expected = leaf.moves[1] === best ? .2 : -.2;
+    return { policy, value: leaf.turn === board.turn ? expected : -expected };
+  }));
+  const info = await search.run({ sims: 64, timeMs: 1000, batch: 1, allCandidates: true });
+  assert.equal(info.best, best);
+  assert.equal(info.solved, false);
+  assert.ok(info.moves.some(move => move.square === weaker && move.visits > 0 && move.value < 0));
+  assert.equal(info.value, info.moves[0].value);
+  assert.equal(candidateScore(analysisCandidates(board, info.moves)[0]), candidateScore(info.moves[0]));
 });
 
 test('analysis shows eight distinct evaluated candidates by default', () => {

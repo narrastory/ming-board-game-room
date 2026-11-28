@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PageHeader } from '../components/layout/AppShell';
 import { gomokuLearnCopy } from '../i18n/gomoku-learn';
+import { parseRecord, position } from './board';
 import { GomokuArchitecture } from './GomokuArchitecture';
+import { GomokuBoard } from './GomokuBoard';
+import '../styles/gomoku.css';
 import '../styles/learn.css';
 import '../styles/gomoku-learn.css';
 
@@ -24,6 +27,7 @@ const rows = [
   ['1', '1.86064', '0.48370', '67.48%'],
   ['2', '1.81104', '0.46090', '69.38%'],
 ];
+const winExample = position(parseRecord('F8 F9 G8 G9 H8 H9 I8 I9 J8'));
 
 function Rules({ copy }: { copy: Copy }) {
   const { t } = useTranslation();
@@ -33,6 +37,10 @@ function Rules({ copy }: { copy: Copy }) {
       <li>{t('gomoku.nextMove')}</li><li>{t('gomoku.lineRule')}</li><li>{t('gomoku.drawRule')}</li>
     </ol>
     <p className="hint-text">{t('gomoku.openingRule')}</p>
+    <figure className="gomoku-rule-example">
+      <GomokuBoard board={winExample} showLast={false} />
+      <figcaption>{t('gomoku.ruleExample')}</figcaption>
+    </figure>
     <h2>{copy.historyTitle}</h2>
     <ol className="gomoku-history-notes">{copy.history.map(([title, description, source], index) => <li key={title}>
       <h3>{title}</h3><p>{description}</p>

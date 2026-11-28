@@ -222,9 +222,9 @@ export class GomokuSearch {
       .filter(candidate => candidate.prior > 0 && candidate.child?.solved !== 1)
       .sort((a, b) => b.prior - a.prior).slice(0, 12)
       .map(({ square, prior }) => ({ square, prior })) : undefined;
-    const sum = root.edges?.reduce((value, item) => value + item.sum, 0) ?? 0;
-    return { best: root.proof ?? moves[0]?.square ?? null, moves, policy, solved: root.solved !== undefined,
-      value: root.solved ?? (root.visits ? sum / root.visits : root.value), visits: root.visits,
+    const recommended = moves[0];
+    return { best: root.proof ?? recommended?.square ?? null, moves, policy, solved: root.solved !== undefined,
+      value: root.solved ?? (recommended && (recommended.visits || recommended.exact) ? recommended.value : root.value), visits: root.visits,
       elapsedMs: performance.now() - start };
   }
 

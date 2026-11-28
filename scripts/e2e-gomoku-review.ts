@@ -67,7 +67,8 @@ try {
 
   await page.goto(base + '#/gomoku/ai');
   await page.waitForFunction(() => crossOriginIsolated);
-  await page.getByText('Engine ready').waitFor();
+  await page.getByRole('heading', { name: 'Play vs AI', level: 1 }).waitFor();
+  await page.locator('.gomoku-ai-page .loading').waitFor({ state: 'hidden' });
   await page.getByRole('radio', { name: 'Master', exact: true }).click();
   await cell('H8').click();
   await page.waitForFunction(() => (window as TestWindow).gomokuTrace.requests.length === 1);
@@ -120,7 +121,8 @@ try {
   await page.goto(base + '#/');
   await page.waitForFunction(() => (window as TestWindow).gomokuTrace.terminated > 0);
   await page.goto(base + '#/gomoku/ai');
-  await page.getByText('Engine ready').waitFor();
+  await page.getByRole('heading', { name: 'Play vs AI', level: 1 }).waitFor();
+  await page.locator('.gomoku-ai-page .loading').waitFor({ state: 'hidden' });
   assert.deepEqual(errors, []);
   console.log(`Master completed ${master.result.visits} visits in ${Math.round(master.result.elapsedMs)} ms; settings applied on the next move; analysis retained and extended 256 visits to 384; VCF and worker release passed.`);
 } finally {

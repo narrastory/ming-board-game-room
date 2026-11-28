@@ -75,7 +75,7 @@ try {
     assert.equal(enginePaths.get('models/gomoku.onnx'), undefined);
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
     assert.equal(enginePaths.get(runtime + '.mjs'), 1);
-    await page.goto(url + '#/gomoku/ai');
+    await page.goto(url + '#/gomoku/analysis');
     await gomokuReady.waitFor();
     assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
@@ -90,7 +90,7 @@ try {
     assert.equal(enginePaths.get('models/model.onnx'), 2);
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
     assert.equal(enginePaths.get(runtime + '.mjs'), 1);
-    await page.goto(url + '#/gomoku/ai');
+    await page.goto(url + '#/gomoku/analysis');
     await gomokuReady.waitFor();
     assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
     await page.context().setOffline(true);
