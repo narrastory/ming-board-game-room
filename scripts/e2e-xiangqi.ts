@@ -14,7 +14,7 @@ try {
   await page.waitForFunction(() => crossOriginIsolated);
   const entry = page.getByRole('link', { name: /^中国象棋 / });
   await entry.waitFor({ timeout: 5000 });
-  assert.equal(await page.locator('.game-entry').count(), 3);
+  assert.equal(await page.locator('.game-entry').count(), 4);
   assert.ok(await entry.locator('.xiangqi-piece').count() <= 32);
   assert.equal(await entry.locator('.xiangqi-point.xiangqi-last-move').count(), 0);
   await entry.click();

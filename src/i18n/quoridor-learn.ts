@@ -82,7 +82,7 @@ export const quoridorLearnCopy = {
       stem: 'Convolution stem', trunk: 'Trunk width 64', policy: 'Policy head', value: 'Value head',
       pawnFeatures: 'Pooled and pawn-square features', policyShape: '81 pawn moves + 128 walls',
       wdl: 'Win / draw / loss', residual: 'Residual block R', transformer: 'Transformer block T',
-      poolBias: 'Global pooling bias', attention: 'Geometric and path-distance bias', caption: 'Figure 1. The Quoridor policy–value network.',
+      poolBias: 'Global pooling bias', attention: 'Geometry + path bias', caption: 'Figure 1. The Quoridor policy–value network.',
     },
   },
 };

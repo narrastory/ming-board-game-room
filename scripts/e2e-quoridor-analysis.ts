@@ -3,14 +3,14 @@ import { chromium } from 'playwright-core';
 import { actionName } from '../src/quoridor/actions';
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  headless: true, args: ['--disable-webgpu'],
+  channel: 'chrome', args: ['--disable-webgpu'],
 });
 try {
   const context = await browser.newContext({ locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write'] });
   await context.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
   const page = await context.newPage();
-  await page.goto(process.argv[2] + '#/quoridor/analysis');
+  const base = process.argv[2] ?? 'http://localhost:4173/';
+  await page.goto(base + '#/quoridor/analysis');
   await page.getByRole('button', { name: /导入|Import/i }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.locator('textarea').fill('1. e8 e2 2. e6h d2');

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ACTIONS, canonicalAction, other, parseAction, sideIndex } from '../src/quoridor/actions';
-import { goalDistance, initial, legalActions, playLegal, position } from '../src/quoridor/board';
+import { goalDistance, initial, legalActions, pawnMoves, playLegal, position, type Position } from '../src/quoridor/board';
 import { QuoridorSearch, choosePlayMove, playSearchOptions, type Evaluate } from '../src/quoridor/search';
+import { solveRace } from '../src/quoridor/solver';
 
 const fake: Evaluate = async boards => boards.map(board => {
   const side = sideIndex(board.turn);
@@ -70,6 +71,27 @@ test('a winning pawn step takes no network call', async () => {
   assert.equal(info.value, 1);
   assert.equal(info.solved, true);
   assert.equal(info.stats.networkEvaluations, 0);
+});
+
+test('the no-wall solver proves three jump races and leaves a timed-out race unproven', async () => {
+  function brute(board: Position, depth: number): number {
+    if (board.winner) return -1;
+    if (!depth) return 0;
+    return Math.max(...pawnMoves(board).map(move => -brute(playLegal(board, move), depth - 1)));
+  }
+  for (const pawns of [[58, 67], [22, 13], [49, 58]] as const) {
+    const board = { ...initial(), pawns, stock: [0, 0] as const };
+    const expected = brute(board, 5);
+    assert.notEqual(expected, 0);
+    const proof = solveRace(board, 30);
+    assert.ok(proof);
+    assert.equal(proof.value, expected);
+    assert.equal(-brute(playLegal(board, proof.best), 4), expected);
+  }
+  const stillRacing = { ...initial(), pawns: [49, 58] as const, stock: [0, 0] as const };
+  assert.equal(solveRace(stillRacing, 0), null);
+  const root = new QuoridorSearch(stillRacing, async () => { throw new Error('Solved races must not invoke ONNX'); });
+  assert.equal((await root.run({ sims: 64, timeMs: 500, solver: true })).solved, true);
 });
 
 test('reroot keeps visits, and time-limited or cancelled searches leave legal reusable trees', async () => {

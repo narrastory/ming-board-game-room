@@ -58,7 +58,7 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
         search = tree;
       }
       const sims = opts.master ? masterBudget(evaluationsPerSecond, opts.timeMs / 1000) : opts.sims;
-      const info = await search.run({ ...opts, sims, batch: opts.batch ?? quoridorBatch(runtime.hasGpu) }, stopped, progress);
+      const info = await search.run({ ...opts, sims, solver: true, batch: opts.batch ?? quoridorBatch(runtime.hasGpu) }, stopped, progress);
       if (!stopped()) {
         if (info.stats.networkEvaluations >= 8 && info.elapsedMs > 0) {
           const speed = 1000 * info.stats.networkEvaluations / info.elapsedMs;

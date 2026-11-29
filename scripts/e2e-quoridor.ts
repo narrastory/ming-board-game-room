@@ -3,11 +3,8 @@ import { chromium, type Page } from 'playwright-core';
 import { parseAction } from '../src/quoridor/actions';
 import { wallRect } from '../src/quoridor/geometry';
 
-const base = process.argv[2];
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  headless: true,
-});
+const base = process.argv[2] ?? 'http://localhost:4173/';
+const browser = await chromium.launch({ channel: 'chrome' });
 
 async function wallPoint(page: Page, name: string) {
   await page.locator('.quoridor-grid').waitFor();
@@ -23,7 +20,7 @@ async function move(page: Page, square: string) {
 }
 
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
   page.setDefaultTimeout(6000);
   const models = new Set<string>();
   page.on('request', request => { if (request.url().endsWith('.onnx')) models.add(request.url()); });
@@ -43,13 +40,19 @@ try {
   await page.mouse.move(wall.x, wall.y);
   await page.locator('.quoridor-wall.preview[data-preview-wall="e6h"]').waitFor();
   assert.match(await page.locator('.scoreboard .turn').innerText(), /→/);
+  await page.screenshot({ path: 'shots/quoridor/desk-wall-preview.png' });
   await page.mouse.click(wall.x, wall.y);
   await page.locator('.quoridor-wall.last[data-wall="e6h"]').waitFor();
   assert.match(await page.locator('.quoridor-stock').first().getAttribute('aria-label') ?? '', /9/);
+  await page.locator('.lang-switch').click();
+  await page.locator('.quoridor-wall-name').filter({ hasText: 'e6 横' }).waitFor();
+  await page.locator('.lang-switch').click();
+  await page.locator('.quoridor-wall-name').filter({ hasText: 'e6h' }).waitFor();
   await page.mouse.move(wall.x + 30, wall.y + 30);
   await page.mouse.move(wall.x, wall.y);
   await page.locator('.quoridor-wall.invalid[data-preview-wall="e6h"]').waitFor();
   assert.match(await page.locator('.scoreboard .turn').innerText(), /交叉|cross/i);
+  await page.screenshot({ path: 'shots/quoridor/desk-wall-invalid.png' });
   await page.mouse.click(wall.x, wall.y);
   assert.equal(await page.locator('.quoridor-wall[data-wall]').count(), 1);
 
@@ -78,6 +81,7 @@ try {
   await page.getByRole('tab', { name: /关于|About/ }).click();
   await page.locator('.quoridor-architecture').waitFor();
   assert.match(await page.locator('.facts').innerText(), /631,010|631，010/);
+  await page.screenshot({ path: 'shots/quoridor/desk-about.png', fullPage: true });
   assert.equal(models.size, 0, 'local two-player play must not request model files');
   console.log('Quoridor hub, mouse walls, touch confirmation, PvP finish/undo, and rules/about verified');
 } finally {

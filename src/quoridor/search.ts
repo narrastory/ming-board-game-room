@@ -1,6 +1,7 @@
 import type { Level } from '../engine/levels';
 import { canonicalAction, isWall, type Action } from './actions';
 import { goalDistance, legalActions, pawnMoves, playLegal, type Position } from './board';
+import { solveRace } from './solver';
 
 export interface QuoridorRequest { moves: readonly Action[] }
 export interface Evaluation { logits: Float32Array; value: number }
@@ -15,6 +16,7 @@ export interface SearchInfo {
 }
 export interface SearchOptions {
   sims: number; timeMs: number; batch?: number; rootVisitLimit?: number; includePolicy?: boolean; master?: boolean;
+  solver?: boolean;
 }
 
 type NodeState = 'fresh' | 'awaiting' | 'waiting' | 'ready' | 'exact';
@@ -251,6 +253,14 @@ export class QuoridorSearch {
       stats.inferenceBatches++;
     };
     prepare(root);
+    if (opts.solver && root.state !== 'exact' && !stopped()) {
+      const proof = solveRace(root.board, Math.min(30, deadline - performance.now()));
+      if (proof) {
+        root.edges = [makeEdge(proof.best)];
+        root.value = proof.value;
+        root.state = 'exact';
+      }
+    }
     if (root.state === 'awaiting' && !stopped()) await evaluate([root]);
     const budget = Math.max(0, Math.trunc(opts.rootVisitLimit === undefined ? opts.sims : opts.rootVisitLimit - root.visits));
     const round = root.state === 'ready' && budget ? new RootRound(root, budget) : undefined;

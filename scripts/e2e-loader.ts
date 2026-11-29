@@ -37,8 +37,25 @@ try {
   await page.reload();
   await backend.waitFor({ timeout: 10000 });
   assert.equal(await page.evaluate(() => crossOriginIsolated), true);
+  await context.setOffline(false);
+  await page.goto(url + '#/quoridor/analysis');
+  await page.locator('.quoridor-analysis-engine .engine-ready').waitFor({ timeout: 60000 });
+  const cachedQuoridor = await page.evaluate(async () => {
+    for (const name of await caches.keys()) {
+      if (!name.includes(':engine-')) continue;
+      for (const request of await (await caches.open(name)).keys()) {
+        if (new URL(request.url).pathname.endsWith('/models/quoridor.onnx')) return true;
+      }
+    }
+    return false;
+  });
+  assert.ok(cachedQuoridor, 'Quoridor model is cached after its first load');
+  await context.setOffline(true);
+  await page.reload();
+  await page.locator('.quoridor-analysis-engine .engine-ready').waitFor({ timeout: 10000 });
+  await page.locator('.quoridor-overlay [data-mark]').first().waitFor({ timeout: 10000 });
   assert.deepEqual(errors, []);
-  console.log('Download progress, threaded WASM, engine cache and offline reload passed');
+  console.log('Download progress, threaded WASM, engine cache and offline reload passed for Reversi and Quoridor');
 } finally {
   await browser.close();
 }

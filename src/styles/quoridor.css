@@ -6,11 +6,14 @@
   display: grid; font-size: 12px; line-height: 1; color: var(--mist-2); text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.quoridor-ranks { grid-template-rows: repeat(8, minmax(0, 4fr) minmax(0, 1fr)) minmax(0, 4fr); padding-block: var(--rim); align-items: center; }
+.quoridor-ranks {
+  contain: size; grid-template-rows: repeat(8, minmax(0, 4fr) minmax(0, 1fr)) minmax(0, 4fr);
+  padding-block: calc(var(--rim) + 1px); align-items: center;
+}
 .quoridor-ranks > :nth-child(even), .quoridor-files > :nth-child(even) { visibility: hidden; } /* 缝隙轨道占位 */
 .quoridor-files {
   grid-template-columns: repeat(8, minmax(0, 4fr) minmax(0, 1fr)) minmax(0, 4fr);
-  margin-top: 8px; padding-inline: var(--rim); margin-left: calc(1.2em + 8px);
+  margin-top: 8px; padding-inline: calc(var(--rim) + 1px); margin-left: calc(1.2em + 8px);
 }
 
 /* 木纹与五子棋完全相同 */

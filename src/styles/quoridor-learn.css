@@ -7,6 +7,8 @@
 .quoridor-paper > header { padding: 8px 0 12px; }
 .quoridor-paper > header h2 { font-family: var(--serif); font-size: var(--step-3); font-weight: 500; }
 .quoridor-paper > header + h2 { margin-top: 15px; }
+.quoridor-paper .facts { gap: 20px 38px; }
+.quoridor-paper .facts dd:not(.num) { max-width: 30ch; font-size: var(--step-1); line-height: 1.35; }
 .quoridor-paper .table-note { overflow-wrap: anywhere; }
 .quoridor-architecture .fig-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .quoridor-architecture .fig-svg.panel { max-width: 255px; margin-inline: auto; }

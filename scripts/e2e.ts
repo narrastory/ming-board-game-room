@@ -6,7 +6,8 @@ const mount = '/reversi-review/';
 const server = await preview({ base: mount, preview: { host: '127.0.0.1', port: 0, strictPort: true } });
 const { port } = server.httpServer.address() as AddressInfo;
 const url = 'http://127.0.0.1:' + port + mount;
-const suites = ['shell', 'gomoku', 'gomoku-history', 'gomoku-review', 'xiangqi', 'xiangqi-ai', 'xiangqi-analysis', 'loader', 'pvp', 'ai', 'analysis', 'learn', 'layout', 'version', 'fallback'];
+const suites = ['shell', 'gomoku', 'gomoku-history', 'gomoku-review', 'xiangqi', 'xiangqi-ai', 'xiangqi-analysis',
+  'quoridor', 'quoridor-ai', 'quoridor-analysis', 'loader', 'pvp', 'ai', 'analysis', 'learn', 'layout', 'version', 'fallback'];
 
 try {
   for (const suite of suites) {
