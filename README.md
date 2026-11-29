@@ -55,11 +55,11 @@ npm run build
 
 象棋的规则对照、Chrome 搜索复测结果和复现命令见[中国象棋网页接入与复测](docs/xiangqi-browser-evaluation.md)。
 
-步步为营使用 `public/models/quoridor.onnx`（`5R+5T`，FP32，3,082,209 字节），由训练项目指定的第 790 轮竞技场冠军权重导出。导出脚本对照 96 个真实局面，在 batch 1、8、32 上验证原生 PyTorch 输出。生成对照数据需要训练项目中的 `build/quoridor` 原生扩展，浏览器运行独立的 TypeScript 实现。
+步步为营使用 `public/models/quoridor.onnx`（`5R+5T`，FP32，3,082,209 字节），由第 980 轮权重导出。该权重在本地 192 局换边复赛中取得 97 胜、91 负、4 局截断，随后选为当前发布模型。导出脚本对照 96 个真实局面，在 batch 1、8、32 上验证原生 PyTorch 输出。生成对照数据需要训练项目中的 `build/quoridor` 原生扩展，浏览器运行独立的 TypeScript 实现。
 
 ```bash
-python scripts/export-quoridor.py /path/to/Quoridor /path/to/best-round-00000790.pt
-python scripts/quoridor-fixtures.py /path/to/Quoridor /path/to/best-round-00000790.pt
+python scripts/export-quoridor.py /path/to/Quoridor /path/to/best-round-00000980.pt
+python scripts/quoridor-fixtures.py /path/to/Quoridor /path/to/best-round-00000980.pt
 npx tsx scripts/bench-quoridor.ts --encode
 npm run build
 ```
