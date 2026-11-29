@@ -1,4 +1,9 @@
-"""Export GomokuNet and check PyTorch/ONNX agreement at two batch sizes."""
+"""Export Ming-Gomoku's GomokuNet and check PyTorch/ONNX agreement at two batch sizes.
+
+    python scripts/export-gomoku.py /path/to/Ming-Gomoku [weights.pt] [--output public/models/ming-gomoku-v1.onnx]
+
+Without a weights argument the bundled ming_gomoku/weights/ming-gomoku-v1.pt is exported.
+"""
 
 import argparse
 import sys
@@ -23,12 +28,13 @@ class BrowserModel(torch.nn.Module):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("project", type=Path, help="Gomoku training project directory")
-    parser.add_argument("weights", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("public/models/gomoku.onnx"))
+    parser.add_argument("project", type=Path, help="Ming-Gomoku repository (contains the ming_gomoku package)")
+    parser.add_argument("weights", type=Path, nargs="?", help="defaults to ming_gomoku/weights/ming-gomoku-v1.pt")
+    parser.add_argument("--output", type=Path, default=Path("public/models/ming-gomoku-v1.onnx"))
     args = parser.parse_args()
     sys.path.insert(0, str(args.project.resolve()))
-    from gomoku_model import GomokuNet
+    from ming_gomoku import WEIGHTS, GomokuNet
+    args.weights = args.weights or WEIGHTS
 
     torch.set_num_threads(4)
     model = GomokuNet()

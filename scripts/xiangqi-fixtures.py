@@ -1,32 +1,37 @@
-"""Generate browser fixtures from the local Px0 bridge and PyTorch checkpoint."""
+"""Generate browser fixtures from the Ming-Xiangqi native rules and PyTorch checkpoint."""
 
 import argparse
+import gzip
 from importlib import import_module
 import json
 from pathlib import Path
 import random
 
+# Paths inside the Ming-Xiangqi repository.
+ARCHIVED_GAMES = Path("tests") / "data" / "arena-games.jsonl.gz"
+HARNESS_DATA = Path("benchmarks") / "data"
+
 
 def archived_records(project):
-    from xiangqi_mcts import START_FEN
+    from ming_xiangqi.rules import START_FEN
 
     unique = {}
-    for path in sorted((project / "px0_12mb").glob("arena*/games.jsonl")):
-        for index, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    with gzip.open(Path(project) / ARCHIVED_GAMES, "rt", encoding="utf-8") as source:
+        for line in source:
             game = json.loads(line)
             if game["outcome"]["red_value"] is None:
                 continue
-            moves = tuple(game["opening_moves"]) + tuple(ply["move"] for ply in game["plies"])
+            moves = tuple(game["opening_moves"]) + tuple(game["moves"])
             if len(moves) >= 32 and moves not in unique:
                 unique[moves] = {
-                    "id": f"{path.parent.name}:{index}", "fen": START_FEN, "moves": moves,
+                    "id": game["id"], "fen": START_FEN, "moves": moves,
                     "final_fen": game["final_fen"], "outcome": game["outcome"],
                 }
     return list(unique.values())
 
 
 def sample_positions(project, count):
-    from xiangqi_mcts import Position
+    from ming_xiangqi.rules import Position
 
     records = archived_records(project)
     rng = random.Random(20261128)
@@ -55,7 +60,7 @@ def sample_positions(project, count):
 
 
 def special_records():
-    from xiangqi_mcts import START_FEN
+    from ming_xiangqi.rules import START_FEN
 
     return [
         ("plain-repeat", START_FEN, ("b0c2", "b9c7", "c2b0", "c7b9") * 2),
@@ -82,7 +87,7 @@ def special_records():
 
 
 def rule_records(project):
-    from xiangqi_mcts import Position, action_index
+    from ming_xiangqi.rules import Position, action_index
 
     def snapshot(position):
         legal, terminal = position.rules()
@@ -120,7 +125,7 @@ def rule_records(project):
 
 
 def model_records(project, model, export):
-    from xiangqi_mcts import action_index
+    from ming_xiangqi.rules import action_index
 
     samples = sample_positions(project, 16)
     states = export.inputs([position for _, _, position in samples])
@@ -137,14 +142,19 @@ def model_records(project, model, export):
     return positions
 
 
-def harness_records(folder):
-    config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+# Search settings of the solver arena whose openings and tactics the browser harness replays.
+HARNESS_SETTINGS = {
+    "mate_budget": {"root_depth": 7, "child_depth": 5, "root_nodes": 640, "child_nodes": 96,
+                    "turn_nodes": 1024, "turn_ms": 2.5},
+    "nodes": 128, "time_ms": 80, "max_plies": 200,
+}
+
+
+def harness_records(project):
+    folder = Path(project) / HARNESS_DATA
+    openings = json.loads((folder / "openings.json").read_text(encoding="utf-8"))
     cases = json.loads((folder / "tactical_cases.json").read_text(encoding="utf-8"))
-    return {
-        "opening_book": config["opening_book"], "mate_budget": config["mate_budget"],
-        "nodes": config["nodes"], "time_ms": config["time_ms"], "max_plies": config["max_plies"],
-        "positions": cases["positions"],
-    }
+    return {"opening_book": openings["opening_book"], **HARNESS_SETTINGS, "positions": cases["positions"]}
 
 
 def write_json(path, data, *, limit=None):
@@ -157,16 +167,18 @@ def write_json(path, data, *, limit=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("project", type=Path, help="Chess training project's experiments directory")
-    parser.add_argument("weights", type=Path)
+    parser.add_argument("project", type=Path, help="Ming-Xiangqi repository root (contains the ming_xiangqi package)")
+    parser.add_argument("weights", type=Path, nargs="?",
+                        help="Safetensors checkpoint (default: ming_xiangqi/weights/ming-xiangqi-v1.safetensors)")
     parser.add_argument("--output-dir", type=Path, default=Path("scripts/fixtures"))
-    parser.add_argument("--harness-from", type=Path, help="Import the opening book and tactics from a completed solver arena")
+    parser.add_argument("--harness", action="store_true",
+                        help="Also write xiangqi-harness.json from the project's benchmark openings and tactics")
     args = parser.parse_args()
 
     export = import_module("export-xiangqi")
     export.torch.set_num_threads(4)
     model = export.load_reference(args.project, args.weights)
-    from px0_12mb import action_table
+    from ming_xiangqi.network import action_table
 
     rules = rule_records(args.project)
     positions = model_records(args.project, model, export)
@@ -174,8 +186,8 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_json(args.output_dir / "xiangqi-rules.json", {"actions": action_table(), "games": rules}, limit=2_000_000)
     write_json(args.output_dir / "xiangqi-model.json", {"positions": positions})
-    if args.harness_from:
-        write_json(args.output_dir / "xiangqi-harness.json", harness_records(args.harness_from))
+    if args.harness:
+        write_json(args.output_dir / "xiangqi-harness.json", harness_records(args.project))
 
 
 if __name__ == "__main__":

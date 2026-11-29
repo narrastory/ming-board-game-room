@@ -31,7 +31,7 @@ async function initialize(page: Page) {
         if (data.type === 'ready') resolve({ gpu: data.gpu, threads: data.threads });
         if (data.type === 'error') reject(new Error(data.message));
       };
-      harness.postMessage({ type: 'init', modelUrl: base + 'models/model.onnx', ortBase: base + 'ort/', preferGpu: true });
+      harness.postMessage({ type: 'init', modelUrl: base + 'models/ming-reversi-h1.onnx', ortBase: base + 'ort/', preferGpu: true });
     });
   }, { base, workerFile });
 }

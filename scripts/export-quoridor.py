@@ -95,13 +95,13 @@ def validate(path, model, positions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("weights", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("public/models/quoridor.onnx"))
+    parser.add_argument("weights", type=Path, nargs="?", help="Default: the project's ming-quoridor-v1.pt")
+    parser.add_argument("--output", type=Path, default=Path("public/models/ming-quoridor-v1.onnx"))
     parser.add_argument("--one-hot-distances", action="store_true", help="Compatibility path for WebGPU")
     args = parser.parse_args()
     torch.set_num_threads(4)
     *_, Model = fixtures.load_project(args.project)
-    model = fixtures.load_model(Model, args.weights)
+    model = fixtures.load_model(Model, args.weights or fixtures.default_weights(args.project))
     positions = [board for _, board in fixtures.sample_positions(args.project)]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     pending = args.output.with_suffix(".onnx.tmp")

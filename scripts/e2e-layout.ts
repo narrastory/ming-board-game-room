@@ -15,7 +15,7 @@ try {
     ['reversi/pvp', 'Two Players'], ['reversi/learn', 'Rules & About'],
     ['gomoku', 'Gomoku'], ['gomoku/ai', 'Play vs AI'], ['gomoku/analysis', 'Analysis'],
     ['gomoku/pvp', 'Two Players'], ['gomoku/learn', 'Rules & About'],
-    ['xiangqi', 'Chinese Chess'], ['xiangqi/ai', 'Play vs AI'], ['xiangqi/analysis', 'Analysis'],
+    ['xiangqi', 'Xiangqi'], ['xiangqi/ai', 'Play vs AI'], ['xiangqi/analysis', 'Analysis'],
     ['xiangqi/pvp', 'Two Players'], ['xiangqi/learn', 'Rules & About'],
     ['quoridor', 'Quoridor'], ['quoridor/ai', 'Play vs AI'], ['quoridor/analysis', 'Analysis'],
     ['quoridor/pvp', 'Two Players'], ['quoridor/learn', 'Rules & About'],

@@ -36,7 +36,7 @@ try {
         await page.goto(base);
         const report = await page.evaluate(async ({ base, positions, batches, backend }) => {
           const { OrtRuntime } = await import(new URL('src/engine/runtime.ts', base).href);
-          const runtime = await OrtRuntime.load(base + 'models/quoridor.onnx', backend === 'webgpu', base + 'ort/', 1);
+          const runtime = await OrtRuntime.load(base + 'models/ming-quoridor-v1.onnx', backend === 'webgpu', base + 'ort/', 1);
           const result = [];
           for (const batch of batches) {
             const input = new Float32Array(batch * 7211);

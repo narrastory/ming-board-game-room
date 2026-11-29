@@ -44,11 +44,11 @@ const manifest = (root: string) => JSON.parse(readFileSync(join(root, 'engine-ma
 try {
   cpSync('public', changedPublic, { recursive: true });
   // Append a valid ONNX metadata_props entry so the model remains usable and its bytes change.
-  appendFileSync(join(changedPublic, 'models/model.onnx'), Buffer.from([0x72, 0x06, 0x0a, 0x01, 0x78, 0x12, 0x01, 0x31]));
+  appendFileSync(join(changedPublic, 'models/ming-reversi-h1.onnx'), Buffer.from([0x72, 0x06, 0x0a, 0x01, 0x78, 0x12, 0x01, 0x31]));
   await build({ publicDir: changedPublic, build: { outDir: changedDist }, logLevel: 'silent' });
   const old = manifest(initialDist);
   const updated = manifest(changedDist);
-  assert.notEqual(old.files['models/model.onnx'].hash, updated.files['models/model.onnx'].hash);
+  assert.notEqual(old.files['models/ming-reversi-h1.onnx'].hash, updated.files['models/ming-reversi-h1.onnx'].hash);
   assert.notEqual(old.version, updated.version);
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + mount;
@@ -64,40 +64,40 @@ try {
     await warming;
     await page.goto(url + '#/reversi');
     await page.getByRole('button', { name: 'Play vs AI' }).waitFor();
-    assert.equal(enginePaths.get('models/model.onnx'), undefined);
-    assert.equal(enginePaths.get('models/gomoku.onnx'), undefined);
-    const loadingModel = page.waitForRequest(url + 'models/model.onnx');
+    assert.equal(enginePaths.get('models/ming-reversi-h1.onnx'), undefined);
+    assert.equal(enginePaths.get('models/ming-gomoku-v1.onnx'), undefined);
+    const loadingModel = page.waitForRequest(url + 'models/ming-reversi-h1.onnx');
     await page.goto(url + '#/reversi/ai');
     await loadingModel;
     releaseRuntime();
     await reversiReady.waitFor({ timeout: 60000 });
-    assert.equal(enginePaths.get('models/model.onnx'), 1);
-    assert.equal(enginePaths.get('models/gomoku.onnx'), undefined);
+    assert.equal(enginePaths.get('models/ming-reversi-h1.onnx'), 1);
+    assert.equal(enginePaths.get('models/ming-gomoku-v1.onnx'), undefined);
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
     assert.equal(enginePaths.get(runtime + '.mjs'), 1);
     await page.goto(url + '#/gomoku/analysis');
     await gomokuReady.waitFor();
-    assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
+    assert.equal(enginePaths.get('models/ming-gomoku-v1.onnx'), 1);
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
     await page.goto(url + '#/reversi/ai');
     await page.reload();
     await reversiReady.waitFor();
-    assert.equal(enginePaths.get('models/model.onnx'), 1);
+    assert.equal(enginePaths.get('models/ming-reversi-h1.onnx'), 1);
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
     active = changedDist;
     await page.reload();
     await reversiReady.waitFor();
-    assert.equal(enginePaths.get('models/model.onnx'), 2);
+    assert.equal(enginePaths.get('models/ming-reversi-h1.onnx'), 2);
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
     assert.equal(enginePaths.get(runtime + '.mjs'), 1);
     await page.goto(url + '#/gomoku/analysis');
     await gomokuReady.waitFor();
-    assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
+    assert.equal(enginePaths.get('models/ming-gomoku-v1.onnx'), 1);
     await page.context().setOffline(true);
     await page.goto(url + '#/reversi/ai');
     await page.reload();
     await reversiReady.waitFor();
-    assert.equal(enginePaths.get('models/model.onnx'), 2);
+    assert.equal(enginePaths.get('models/ming-reversi-h1.onnx'), 2);
 
     const webGpu = await browser.newPage({ locale: 'en-US' });
     await webGpu.addInitScript(() => Object.defineProperty(navigator, 'gpu', {
@@ -109,8 +109,8 @@ try {
     const responses = await Promise.all(gpuFiles);
     assert.ok(responses.every(response => response.ok()));
     assert.equal(enginePaths.get(runtime + '.wasm'), 1);
-    assert.equal(enginePaths.get('models/model.onnx'), 2);
-    assert.equal(enginePaths.get('models/gomoku.onnx'), 1);
+    assert.equal(enginePaths.get('models/ming-reversi-h1.onnx'), 2);
+    assert.equal(enginePaths.get('models/ming-gomoku-v1.onnx'), 1);
   } finally {
     await browser.close();
   }

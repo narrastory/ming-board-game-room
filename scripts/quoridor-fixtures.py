@@ -14,12 +14,17 @@ import torch
 
 
 def load_project(project):
+    """Import the native engine, notation, arena book and network from a Ming-Quoridor checkout."""
     root = project.resolve()
-    sys.path[:0] = [str(root), str(root / "build" / "quoridor")]
-    from _quoridor_native import Board, Player, SearchForest
-    from quoridor_arena import action_index, read_book
-    from quoridor_model import QuoridorNet
-    return Board, Player, SearchForest, action_index, read_book(root / "arena" / "presets.json"), QuoridorNet
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from ming_quoridor import Board, Player, QuoridorNet, SearchForest, action_index
+    from training.arena import read_book
+    return Board, Player, SearchForest, action_index, read_book(root / "training" / "presets.json"), QuoridorNet
+
+
+def default_weights(project):
+    return project.resolve() / "ming_quoridor" / "weights" / "ming-quoridor-v1.pt"
 
 
 def load_model(model_class, weights):
@@ -232,12 +237,12 @@ def write(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("weights", type=Path)
+    parser.add_argument("weights", type=Path, nargs="?", help="Default: the project's ming-quoridor-v1.pt")
     parser.add_argument("--output", type=Path, default=Path("scripts/fixtures"))
     args = parser.parse_args()
     torch.set_num_threads(4)
     Board, Player, SearchForest, action_index, book, Model = load_project(args.project)
-    model = load_model(Model, args.weights)
+    model = load_model(Model, args.weights or default_weights(args.project))
     samples = sample_positions(args.project)
     selected = [item for side in (Player.NORTH, Player.SOUTH)
                 for item in [sample for sample in samples if sample[1].to_move == side][::4][:12]]

@@ -17,7 +17,7 @@ try {
   await page.goto(base);
   await page.waitForFunction(() => crossOriginIsolated);
   await page.getByRole('heading', { name: 'Board Game Room', exact: true }).waitFor();
-  await page.getByRole('link', { name: /^Chinese Chess / }).waitFor();
+  await page.getByRole('link', { name: /^Xiangqi / }).waitFor();
   await page.getByRole('link', { name: /^Quoridor / }).waitFor();
   assert.equal(await page.locator('.game-entry').count(), 4);
   assert.equal(await page.locator('.reversi-sample .disc').count(), 24);
@@ -52,8 +52,8 @@ try {
   await cell('I9').click();
   await page.waitForFunction(() => document.querySelectorAll('[data-stone="1"]').length === 2);
   await page.screenshot({ path: 'shots/gomoku-ai-1440.png' });
-  assert.ok(models.some(url => url.endsWith('/models/gomoku.onnx')));
-  assert.ok(models.every(url => url.endsWith('/models/gomoku.onnx')));
+  assert.ok(models.some(url => url.endsWith('/models/ming-gomoku-v1.onnx')));
+  assert.ok(models.every(url => url.endsWith('/models/ming-gomoku-v1.onnx')));
   await page.goto(base + '#/gomoku');
   await page.getByRole('link', { name: /^Analysis/ }).hover();
   await page.locator('[data-point="129"].focus .gomoku-stone.ghost.white').waitFor();

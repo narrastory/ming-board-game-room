@@ -37,29 +37,29 @@ npm run test:e2e
 | `src/xiangqi/` | 中国象棋 TypeScript 规则、FEN 与棋谱记法、批量 PUCT 和象棋 Worker |
 | `src/quoridor/` | 步步为营 TypeScript 规则、通行图编码、批量 Gumbel 搜索和 Worker |
 
-黑白棋使用 `public/models/model.onnx`（Ming-Reversi h1，FP16，1.95 MB）。五子棋使用 `public/models/gomoku.onnx`（GomokuNet，FP32，6.69 MB）。中国象棋使用 `public/models/xiangqi.onnx`（XiangqiNet，FP32，11,983,558 字节）。进入需要引擎的页面时加载对应棋种的模型。替换权重后重新构建，缓存版本按内容哈希更新。
+黑白棋使用 `public/models/ming-reversi-h1.onnx`（Ming-Reversi h1，FP16，1.95 MB）。五子棋使用 `public/models/ming-gomoku-v1.onnx`（GomokuNet，FP32，6.69 MB）。中国象棋使用 `public/models/ming-xiangqi-v1.onnx`（XiangqiNet，FP32，11,983,558 字节）。进入需要引擎的页面时加载对应棋种的模型。替换权重后重新构建，缓存版本按内容哈希更新。
 
 要从新的五子棋 PyTorch 权重重新导出，在含有 PyTorch、ONNX 和 ONNX Runtime 的 Python 环境中运行：
 
 ```bash
-python scripts/export-gomoku.py /path/to/Gomoku /path/to/weights.pt
+python scripts/export-gomoku.py /path/to/Ming-Gomoku
 npm run build
 ```
 
-中国象棋从训练项目的 `experiments` 目录和 Safetensors 权重导出。导出脚本在写入 ONNX 文件前校验 PyTorch 与 ONNX 的推理结果。Px0 原生规则仅用于本地生成对照数据，网站运行独立编写的 TypeScript 规则。
+中国象棋从 Ming-Xiangqi 项目及其 Safetensors 权重导出。导出脚本在写入 ONNX 文件前校验 PyTorch 与 ONNX 的推理结果。Px0 原生规则仅用于本地生成对照数据，网站运行独立编写的 TypeScript 规则。
 
 ```bash
-python scripts/export-xiangqi.py /path/to/Chess/experiments /path/to/relative.safetensors
+python scripts/export-xiangqi.py /path/to/Ming-Xiangqi
 npm run build
 ```
 
 象棋的规则对照、Chrome 搜索复测结果和复现命令见[中国象棋网页接入与复测](docs/xiangqi-browser-evaluation.md)。
 
-步步为营使用 `public/models/quoridor.onnx`（`5R+5T`，FP32，3,082,209 字节），由第 980 轮权重导出。该权重在本地 192 局换边复赛中取得 97 胜、91 负、4 局截断，随后选为当前发布模型。导出脚本对照 96 个真实局面，在 batch 1、8、32 上验证原生 PyTorch 输出。生成对照数据需要训练项目中的 `build/quoridor` 原生扩展，浏览器运行独立的 TypeScript 实现。
+步步为营使用 `public/models/ming-quoridor-v1.onnx`（`5R+5T`，FP32，3,082,209 字节），由第 980 轮权重导出。该权重在本地 192 局换边复赛中取得 97 胜、91 负、4 局截断，随后选为当前发布模型。导出脚本对照 96 个真实局面，在 batch 1、8、32 上验证原生 PyTorch 输出。生成对照数据需要先在 Ming-Quoridor 中构建原生扩展 `ming_quoridor._native`，浏览器运行独立的 TypeScript 实现。
 
 ```bash
-python scripts/export-quoridor.py /path/to/Quoridor /path/to/best-round-00000980.pt
-python scripts/quoridor-fixtures.py /path/to/Quoridor /path/to/best-round-00000980.pt
+python scripts/export-quoridor.py /path/to/Ming-Quoridor
+python scripts/quoridor-fixtures.py /path/to/Ming-Quoridor
 npx tsx scripts/bench-quoridor.ts --encode
 npm run build
 ```

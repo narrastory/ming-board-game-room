@@ -1,7 +1,7 @@
 export const enGames = {
   hub: {
     name: 'Board Game Room', back: 'All games', reversi: 'Reversi', gomoku: 'Gomoku',
-    xiangqi: 'Chinese Chess',
+    xiangqi: 'Xiangqi',
     quoridor: 'Quoridor', quoridorDetail: '9 × 9 · Build walls and race to the far side',
     reversiDetail: '8 × 8 · Flip discs and control the board',
     gomokuDetail: '15 × 15 · Start at the centre and build a line',
@@ -59,7 +59,7 @@ export const enGames = {
     resetNote: 'Start a new position and clear the current line of play?',
     pvpHint: 'Red moves first. Select one of your pieces, then the point to move it to.',
     round: 'Move',
-    loader: { title: 'Loading the Chinese Chess engine', note: 'The {{size}} MB model is cached on this device.' },
+    loader: { title: 'Loading the Xiangqi engine', note: 'The {{size}} MB model is cached on this device.' },
     drawPreference: { title: 'Draw preference', balanced: 'Balanced', preferWin: 'Prefer a win', aggressive: 'Aggressive' },
     avoidRepetition: 'Avoid repetition when ahead',
   },

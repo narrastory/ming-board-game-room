@@ -13,7 +13,7 @@ try {
   const base = process.argv[2] ?? 'http://localhost:4173/';
   await page.goto(base);
   await page.waitForFunction(() => crossOriginIsolated);
-  await page.getByRole('link', { name: /^Chinese Chess / }).click();
+  await page.getByRole('link', { name: /^Xiangqi / }).click();
   await page.getByRole('link', { name: /^Play vs AI/ }).click();
   const drawPreference = page.getByRole('combobox', { name: 'Draw preference' });
   assert.equal(await drawPreference.inputValue(), '0.08');
@@ -40,7 +40,7 @@ try {
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   assert.equal(await page.locator('.xiangqi-record tbody button').count(), 1);
   assert.deepEqual(await board.locator('[data-piece]').evaluateAll(points => points.map(point => [point.getAttribute('data-square'), point.getAttribute('data-piece')])), before);
-  assert.ok(models.length > 0 && models.every(model => model.endsWith('/models/xiangqi.onnx')));
+  assert.ok(models.length > 0 && models.every(model => model.endsWith('/models/ming-xiangqi-v1.onnx')));
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('radio', { name: 'Black (second)' }).click();

@@ -34,7 +34,7 @@ try {
   await page.getByRole('button', { name: /悔棋|Undo/ }).click();
   await page.waitForFunction(() => document.querySelectorAll('.quoridor-record tbody .move-link').length === 1);
   assert.equal(await page.locator('.quoridor-record tbody .move-link').first().innerText(), turnOne);
-  assert.deepEqual([...requests], ['quoridor.onnx']);
+  assert.deepEqual([...requests], ['ming-quoridor-v1.onnx']);
   console.log('Quoridor WASM AI opens as Black, replies to a human move and undoes one full exchange');
 } finally {
   await browser.close();

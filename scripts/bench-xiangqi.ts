@@ -38,7 +38,7 @@ try {
           const moduleUrl = new URL('src/engine/runtime.ts', base).href;
           const { OrtRuntime } = await import(moduleUrl);
           const runtime = await OrtRuntime.load(
-            base + 'models/xiangqi.onnx', preferGpu, base + 'ort/', 1,
+            base + 'models/ming-xiangqi-v1.onnx', preferGpu, base + 'ort/', 1,
           );
           if (preferGpu && !runtime.hasGpu) return null;
 

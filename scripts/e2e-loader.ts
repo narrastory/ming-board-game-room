@@ -31,7 +31,7 @@ try {
     const engine = await caches.open(names.find(name => name.includes(':engine-'))!);
     return (await engine.keys()).map(request => new URL(request.url).pathname);
   });
-  assert.ok(assets.some(asset => asset.endsWith('/models/model.onnx')));
+  assert.ok(assets.some(asset => asset.endsWith('/models/ming-reversi-h1.onnx')));
   assert.ok(assets.some(asset => asset.endsWith('/ort/ort-wasm-simd-threaded.wasm')));
   await context.setOffline(true);
   await page.reload();
@@ -44,7 +44,7 @@ try {
     for (const name of await caches.keys()) {
       if (!name.includes(':engine-')) continue;
       for (const request of await (await caches.open(name)).keys()) {
-        if (new URL(request.url).pathname.endsWith('/models/quoridor.onnx')) return true;
+        if (new URL(request.url).pathname.endsWith('/models/ming-quoridor-v1.onnx')) return true;
       }
     }
     return false;

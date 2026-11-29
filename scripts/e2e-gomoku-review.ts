@@ -23,7 +23,7 @@ try {
     const post = Worker.prototype.postMessage, terminate = Worker.prototype.terminate;
     Worker.prototype.postMessage = function (...args: Parameters<typeof post>) {
       const message = args[0];
-      if (message.type === 'init' && message.modelUrl?.endsWith('/gomoku.onnx')) {
+      if (message.type === 'init' && message.modelUrl?.endsWith('/ming-gomoku-v1.onnx')) {
         gomokuWorkers.add(this);
         this.addEventListener('message', ({ data }) => {
           const entry = trace.requests.findLast(row => row.id === data.id);

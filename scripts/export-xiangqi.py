@@ -2,35 +2,40 @@
 
 import argparse
 from importlib import import_module
-import json
 from pathlib import Path
 import sys
 
 import numpy as np
 import torch
-from safetensors import safe_open
-from safetensors.torch import load_file
 
 
 INPUT_SIZE = 1353
 ACTION_COUNT = 2062
 
 
-def load_reference(project, weights):
-    sys.path.insert(0, str(project.resolve()))
-    from px0_12mb import ModelConfig, XiangqiNet
+def use_project(project):
+    """Make the Ming-Xiangqi repository root (which contains the ming_xiangqi package) importable."""
+    root = str(Path(project).resolve())
+    if root not in sys.path:
+        sys.path.insert(0, root)
 
-    with safe_open(weights, framework="pt", device="cpu") as checkpoint:
-        config = ModelConfig(**json.loads(checkpoint.metadata()["config"]))
-    if config.history:
+
+def default_weights(project):
+    return Path(project) / "ming_xiangqi" / "weights" / "ming-xiangqi-v1.safetensors"
+
+
+def load_reference(project, weights=None):
+    use_project(project)
+    from ming_xiangqi.network import load_model, read_config
+
+    weights = weights or default_weights(project)
+    if read_config(weights).history:
         raise ValueError("Browser export requires a single-frame checkpoint")
-    model = XiangqiNet(config).eval()
-    model.load_state_dict(load_file(weights), strict=True)
-    return model
+    return load_model(weights)
 
 
 def inputs(positions):
-    from xiangqi_mcts import encode_position
+    from ming_xiangqi.rules import encode_position
 
     states = np.zeros((len(positions), INPUT_SIZE), dtype=np.float32)
     pieces = np.zeros((len(positions), 1, 90), dtype=np.uint8)
@@ -44,7 +49,7 @@ def inputs(positions):
 
 @torch.inference_mode()
 def reference_values(model, states, pieces, repeats):
-    from px0_12mb import Batch
+    from ming_xiangqi.network import Batch
 
     batch = Batch(torch.from_numpy(pieces), torch.from_numpy(repeats),
                   torch.from_numpy(states[:, 1350:]), None, None)
@@ -98,15 +103,22 @@ def validate(path, model, positions):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("project", type=Path, help="Chess training project's experiments directory")
-    parser.add_argument("weights", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("public/models/xiangqi.onnx"))
+    parser.add_argument("project", type=Path, help="Ming-Xiangqi repository root (contains the ming_xiangqi package)")
+    parser.add_argument("weights", type=Path, nargs="?",
+                        help="Safetensors checkpoint (default: ming_xiangqi/weights/ming-xiangqi-v1.safetensors)")
+    parser.add_argument("--output", type=Path, default=Path("public/models/ming-xiangqi-v1.onnx"))
+    parser.add_argument("--verify", type=Path, metavar="ONNX",
+                        help="Only check an existing ONNX file against the checkpoint; nothing is written")
     args = parser.parse_args()
 
     torch.set_num_threads(4)
     model = load_reference(args.project, args.weights)
     sample_positions = import_module("xiangqi-fixtures").sample_positions
     positions = [item[2] for item in sample_positions(args.project, 64)]
+    if args.verify is not None:
+        validate(args.verify, model, positions)
+        print(f"Verified {args.verify}, {args.verify.stat().st_size:,} bytes")
+        return
     args.output.parent.mkdir(parents=True, exist_ok=True)
     pending = args.output.with_suffix(".onnx.tmp")
     try:

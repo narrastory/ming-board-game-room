@@ -23,7 +23,7 @@ assert.equal(new Set(fixture.opening_book.map(opening => opening.game_id)).size,
 assert.equal(new Set(fixture.positions.map(puzzle => puzzle.id)).size, 32);
 assert.equal(fixture.nodes, 128);
 assert.equal(fixture.time_ms, 80);
-const weights = await readFile(new URL('../public/models/xiangqi.onnx', import.meta.url));
+const weights = await readFile(new URL('../public/models/ming-xiangqi-v1.onnx', import.meta.url));
 assert.equal(weights.byteLength, 11_983_558);
 const sha256 = createHash('sha256').update(weights).digest('hex');
 const games: Game[] = [];
@@ -134,7 +134,7 @@ try {
         }, reject);
       };
       worker.onerror = ({ message, filename }) => { worker.terminate(); reject(new Error(message + ' (' + filename + ')')); };
-      worker.postMessage({ fixture, model: base + 'models/xiangqi.onnx', ortBase: base + 'ort/', preferGpu, quick });
+      worker.postMessage({ fixture, model: base + 'models/ming-xiangqi-v1.onnx', ortBase: base + 'ort/', preferGpu, quick });
     }), { fixture, base, preferGpu, quick });
   } finally {
     await browser.close();

@@ -188,14 +188,14 @@ function createEngineLoader<T extends Loadable>(model: string, create: (url: str
   };
 }
 
-export const useEngine = createEngineLoader('models/model.onnx', (url, gpu) => new Engine(url, gpu));
-export const useGomokuEngine = createEngineLoader('models/gomoku.onnx', (url, gpu) =>
+export const useEngine = createEngineLoader('models/ming-reversi-h1.onnx', (url, gpu) => new Engine(url, gpu));
+export const useGomokuEngine = createEngineLoader('models/ming-gomoku-v1.onnx', (url, gpu) =>
   new Engine<readonly number[], SearchInfo, SearchOptions>(url, gpu,
     new Worker(new URL('../gomoku/worker.ts', import.meta.url), { type: 'module' })));
-export const useXiangqiEngine = createEngineLoader('models/xiangqi.onnx', (url, gpu) =>
+export const useXiangqiEngine = createEngineLoader('models/ming-xiangqi-v1.onnx', (url, gpu) =>
   new Engine<XiangqiRequest, XiangqiInfo, XiangqiOptions>(url, gpu,
     new Worker(new URL('../xiangqi/worker.ts', import.meta.url), { type: 'module' })));
-export const useQuoridorEngine = createEngineLoader('models/quoridor.onnx', (url, gpu) =>
+export const useQuoridorEngine = createEngineLoader('models/ming-quoridor-v1.onnx', (url, gpu) =>
   new Engine<QuoridorRequest, QuoridorInfo, QuoridorOptions>(url, gpu,
     new Worker(new URL('../quoridor/worker.ts', import.meta.url), { type: 'module' })));
 
