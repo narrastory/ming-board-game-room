@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ACTIONS, actionName, canonicalAction, formatRecord, parseAction, parseRecord, type Player } from '../src/quoridor/actions';
 import { encode, goalDistance, initial, legalActions, pawnMoves, play, playLegal, position, wallStatus, type Position } from '../src/quoridor/board';
 import { hitTest, screenOf, squareAt, wallAt, wallRect } from '../src/quoridor/geometry';
+import { ruleDiagrams } from '../src/quoridor/examples';
 
 interface Ply {
   pawns: [number, number];
@@ -110,6 +111,14 @@ test('board projection and all wall anchors invert in both orientations', () => 
   assert.equal(hitTest(4.5, 4.5, true, false, 'south'), wallAt(0, 0, true, 'south'));
   assert.equal(hitTest(4.5, 4.5, false, true, 'south'), wallAt(0, 0, false, 'south'));
   assert.equal(hitTest(2, 2, true, false, 'south'), 0);
+});
+
+test('the rules diagrams show all legal squares and a wall that would close White’s last exit', () => {
+  assert.deepEqual(ruleDiagrams.map(diagram => diagram.targets), [
+    [31, 49, 39], [31, 41, 58, 39], [31, 41, 48, 50, 39], [],
+  ]);
+  const blocked = ruleDiagrams[3];
+  assert.equal(wallStatus(blocked.board, blocked.wall!.action), 'blocks-south');
 });
 
 test('20,000 legal plies and 1,000 new distance layouts meet the browser budgets', () => {

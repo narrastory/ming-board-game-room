@@ -72,8 +72,14 @@ try {
   await dialog.locator('button').filter({ hasText: /查看|View/ }).click();
   await page.getByRole('button', { name: /悔棋|Undo/ }).click();
   assert.equal(await page.getByRole('dialog').count(), 0);
+  await page.goto(base + '#/quoridor/learn');
+  await page.locator('.quoridor-rule-example').first().waitFor();
+  assert.equal(await page.locator('.quoridor-rule-example').count(), 4);
+  await page.getByRole('tab', { name: /关于|About/ }).click();
+  await page.locator('.quoridor-architecture').waitFor();
+  assert.match(await page.locator('.facts').innerText(), /631,010|631，010/);
   assert.equal(models.size, 0, 'local two-player play must not request model files');
-  console.log('Quoridor hub, mouse walls, invalid preview, touch confirmation, and PvP finish/undo verified');
+  console.log('Quoridor hub, mouse walls, touch confirmation, PvP finish/undo, and rules/about verified');
 } finally {
   await browser.close();
 }
