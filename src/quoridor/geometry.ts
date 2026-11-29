@@ -18,8 +18,8 @@ export function wallRect(a: Action, bottom: Player) {
   const anchor = anchorOf(a), r = anchor >> 3, c = anchor & 7;
   const k = bottom === 'south' ? r : 7 - r, j = bottom === 'south' ? c : 7 - c;
   return isHorizontal(a)
-    ? { x: 5 * j + 0.15, y: 5 * k + 4.1, width: 8.7, height: 0.8, rx: 0.3 }
-    : { x: 5 * j + 4.1, y: 5 * k + 0.15, width: 0.8, height: 8.7, rx: 0.3 };
+    ? { x: 5 * j + 0.1, y: 5 * k + 4, width: 8.8, height: 1, rx: 0.2 }
+    : { x: 5 * j + 4, y: 5 * k + 0.1, width: 1, height: 8.8, rx: 0.2 };
 }
 
 export function hitTest(u: number, v: number, lastHorizontal: boolean, coarse: boolean, bottom: Player): Action | null {

@@ -257,17 +257,6 @@ export function goalDistance(p: Position, player: Player): number {
   return topology(p).goals[side][p.pawns[side]];
 }
 
-export function shortestPath(p: Position, player: Player): number[] {
-  const t = topology(p);
-  const side = sideIndex(player), distance = t.goals[side], path = [];
-  let square = p.pawns[side];
-  while (distance[square] > 0) {
-    square = neighbors[square * 4 + goalStep(t.adjacency, distance, square)];
-    path.push(square);
-  }
-  return path;
-}
-
 export function canonicalLegal(p: Position, actions: readonly Action[]): Int32Array {
   return Int32Array.from(actions, a => canonicalAction(a, p.turn));
 }

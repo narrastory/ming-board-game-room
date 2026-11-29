@@ -1,8 +1,8 @@
 import { RotateCw } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ACTIONS, HORIZONTAL, actionName, anchorOf, isHorizontal, isWall, other, type Action, type Player } from './actions';
-import { goalDistance, pawnMoves, playLegal, shortestPath, wallStatus, type Position, type WallStatus } from './board';
+import { goalDistance, pawnMoves, playLegal, wallStatus, type Position, type WallStatus } from './board';
 import { hitTest, screenOf, squareAt, wallAt, wallRect } from './geometry';
 import '../styles/quoridor.css';
 
@@ -21,7 +21,6 @@ interface Props {
   allow?: (action: Action) => boolean;
   disabled?: boolean;
   last?: Action | null;
-  paths?: boolean | Player;
   marks?: readonly Mark[];
   preview?: readonly PreviewStep[];
   focusAction?: Action | null;
@@ -32,7 +31,6 @@ interface Props {
 
 const squares = Array.from({ length: 81 }, (_, i) => i);
 const wallActions = Array.from({ length: ACTIONS - HORIZONTAL }, (_, i) => i + HORIZONTAL);
-const players = ['north', 'south'] as const;
 const color = (side: Player) => side === 'north' ? 'black' : 'white';
 const distances = (board: Position): Distances => [goalDistance(board, 'north'), goalDistance(board, 'south')];
 const rotated = (action: Action) => action + (isHorizontal(action) ? 64 : -64);
@@ -61,7 +59,7 @@ export function WallIntentText({ intent, turn }: { intent: WallIntent; turn: Pla
 interface Preview { board: Position; action: Action; type: 'mouse' | 'touch' | 'keyboard' }
 
 export function QuoridorBoard({
-  position, bottom, compact, onAction, allow, disabled, last = position.moves.at(-1) ?? null, paths,
+  position, bottom, compact, onAction, allow, disabled, last = position.moves.at(-1) ?? null,
   marks, preview, focusAction, targets, demoWall, onIntent,
 }: Props) {
   const { t } = useTranslation();
@@ -74,21 +72,18 @@ export function QuoridorBoard({
   const dragged = useRef<{ id: number; x: number; y: number; before: Action | null; moved: boolean } | null>(null);
   const lastInput = useRef<'mouse' | 'touch'>('mouse');
   const previous = useRef<{ board: Position; bottom: Player } | null>(null);
-  const gradient = `quoridor-wall-fill-${useId()}`;
   const active = Boolean(onAction && !disabled && !position.winner);
   const current = active && pending?.board === position ? pending : null;
   const pawnTargets = useMemo(() => active ? pawnMoves(position).filter(move => !allow || allow(move)) : [], [active, allow, position]);
   const displayedTargets = targets ?? pawnTargets;
   const focused = focus ?? position.pawns[position.turn === 'north' ? 0 : 1];
-  const wallPreview = useMemo(() => {
+  const wallPreview = useMemo<WallIntent | null>(() => {
     if (!current || !isWall(current.action)) return null;
     const a = current.action, status = wallStatus(position, a);
-    const after = status === 'ok' ? playLegal(position, a) : null;
-    const intent: WallIntent = { kind: 'wall', action: a, status, before: distances(position),
-      after: after && distances(after) };
-    return { intent, after };
+    return { kind: 'wall', action: a, status, before: distances(position),
+      after: status === 'ok' ? distances(playLegal(position, a)) : null };
   }, [current, position]);
-  const intent = useMemo<Intent | null>(() => wallPreview?.intent ??
+  const intent = useMemo<Intent | null>(() => wallPreview ??
     (current ? { kind: 'move', action: current.action } : null), [wallPreview, current]);
   useEffect(() => { onIntent?.(intent); }, [intent, onIntent]);
 
@@ -205,13 +200,12 @@ export function QuoridorBoard({
       if (!isWall(position.moves[j])) { from = position.moves[j]; break; }
     }
   }
-  const beforePaths = players.map(side => shortestPath(position, side));
-  const afterPaths = wallPreview?.after ? players.map(side => shortestPath(wallPreview.after!, side)) : beforePaths;
-  const changed = afterPaths.map((route, i) => route.length !== beforePaths[i].length || route.some((square, j) => square !== beforePaths[i][j]));
   const homeFocus = focusAction ?? (allow ? intent?.action : null);
   const touch = current?.type === 'touch' && wallPreview;
-  const fixedPreview = wallPreview ? { action: wallPreview.intent.action, legal: wallPreview.intent.status === 'ok' } : demoWall;
-  const gridClass = 'quoridor-grid' + (touch ? ' pending' : '');
+  const fixedPreview = wallPreview ? { action: wallPreview.action, legal: wallPreview.status === 'ok' } : demoWall;
+  const wallCursor = current?.type === 'mouse' && wallPreview ? (wallPreview.status === 'ok' ? ' wall-ok' : ' wall-bad') : '';
+  const gridClass = 'quoridor-grid' + (touch ? ' pending' : '') + wallCursor;
+  const lastWall = last !== null && isWall(last) ? wallRect(last, bottom) : null;
   return <div className={'quoridor-board' + (compact ? ' compact' : '')}>
     <div className="quoridor-frame">
       {!compact && <div className="quoridor-ranks" aria-hidden="true">{Array.from({ length: 17 }, (_, i) =>
@@ -233,52 +227,44 @@ export function QuoridorBoard({
             const pawn = position.pawns[0] === square ? 'north' : position.pawns[1] === square ? 'south' : null;
             const target = displayedTargets.includes(square);
             const ghost = preview?.find(step => step.action === square);
+            const showGhost = ghost || current?.action === square;
             const label = pawn ? t('quoridor.pawnAt', { point: name, side: t('quoridor.' + color(pawn)) })
               : target ? t('quoridor.legalAt', { point: name }) : name;
-            const className = 'quoridor-cell' + (last === square ? ' quoridor-last' : '') + (from === square ? ' from' : '') +
-              (current?.action === square ? ' hover' : '');
+            const className = 'quoridor-cell' + (last === square ? ' quoridor-last' : '') + (from === square ? ' from' : '');
             return <button key={square} type="button" className={className} data-square={square}
               style={{ gridColumn: 2 * x + 1, gridRow: 2 * y + 1 }}
               aria-label={label} aria-disabled={!active || !pawnTargets.includes(square)} tabIndex={active && focused === square ? 0 : -1}
-              onFocus={() => { setFocus(square); if (allow && pawnTargets.includes(square)) updatePreview(square, 'keyboard'); }}
-              onBlur={() => { if (allow && current?.action === square) setPending(null); }}
+              onFocus={() => { setFocus(square); if (pawnTargets.includes(square)) updatePreview(square, 'keyboard'); }}
+              onBlur={() => { if (current?.type === 'keyboard' && current.action === square) setPending(null); }}
               onClick={event => { if (event.detail === 0) commit(square); }}>
-              {target && !ghost && <span className="quoridor-target" />}
+              {target && !showGhost && <span className="quoridor-target" />}
               {pawn && <span className={'quoridor-pawn ' + color(pawn)} data-side={pawn} />}
-              {ghost && <span className={'quoridor-pawn ghost ' + color(ghost.side ?? position.turn) +
-                (!ghost.step ? ' home-choice' : '') + (square === homeFocus ? ' active' : '')} />}
+              {showGhost && <span className={'quoridor-pawn ghost ' + color(ghost?.side ?? position.turn) +
+                (ghost?.step === 0 ? ' home-choice' : '') + (square === homeFocus ? ' active' : '')} />}
               {ghost && ghost.step > 0 && <span className="quoridor-step">{ghost.step}</span>}
             </button>;
           })}
-          <svg className="quoridor-overlay" viewBox="0 0 44 44" aria-hidden="true"
-            style={{ '--quoridor-wall-fill': `url(#${gradient})` } as CSSProperties}>
-            <defs><linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#6e4628" /><stop offset="1" stopColor="#3f2716" />
-            </linearGradient></defs>
-            {players.map((side, i) => (changed.some(Boolean) || paths === true || paths === side) &&
-              afterPaths[i].filter(square => !position.pawns.includes(square)).map(square => {
-                const [y, x] = screenOf(square, bottom), overlap = afterPaths[1 - i].includes(square);
-                return <circle key={side + square} cx={5 * x + 2 + (overlap ? i ? 0.7 : -0.7 : 0)} cy={5 * y + 2} r=".55"
-                  className={`quoridor-path ${color(side)}${changed[i] ? ' changed' : ''}`} />;
-              }))}
+          <svg className="quoridor-overlay" viewBox="0 0 44 44" aria-hidden="true">
             {wallActions.filter(a => (isHorizontal(a) ? position.h : position.v)[anchorOf(a)]).map(a =>
-              <rect key={a} {...wallRect(a, bottom)} className={'quoridor-wall' + (a === last ? ' quoridor-last drop' : '')} data-wall={actionName(a)} />)}
+              <rect key={a} {...wallRect(a, bottom)} className={'quoridor-wall' + (a === last && !compact ? ' drop' : '')} data-wall={actionName(a)} />)}
+            {lastWall && <line className="quoridor-wall-last"
+              x1={lastWall.x + Math.min(1.1, lastWall.width / 2)} x2={lastWall.x + lastWall.width - Math.min(1.1, lastWall.width / 2)}
+              y1={lastWall.y + Math.min(1.1, lastWall.height / 2)} y2={lastWall.y + lastWall.height - Math.min(1.1, lastWall.height / 2)} />}
+            {preview?.filter(step => isWall(step.action)).map(({ action, step }) => {
+              const rect = wallRect(action, bottom), x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+              return <g key={action + ':' + step}>
+                <rect {...rect} className={'quoridor-wall ghost' + (!step ? ' home-choice' : '') + (homeFocus === action ? ' active' : '')} />
+                {step > 0 && <><circle cx={x} cy={y} r=".95" fill="#1c232e" />
+                  <text x={x} y={y} className="quoridor-step-label">{step}</text></>}
+              </g>;
+            })}
             {marks?.slice(0, 3).map(mark => {
               const a = mark.action, rect = isWall(a) ? wallRect(a, bottom) : null;
               const [y, x] = rect ? [rect.y + rect.height / 2, rect.x + rect.width / 2] : screenOf(a, bottom).map(n => 5 * n + 2);
               return <g key={a} data-mark={actionName(a)}>
-                {rect ? <rect {...rect} className={`quoridor-wall quoridor-mark ${mark.kind}`} /> :
-                  <circle cx={x} cy={y} r="1.45" className={`quoridor-mark ${mark.kind}`} />}
-                {rect && mark.label && <rect x={x - 1.6} y={y - 0.9} width="3.2" height="1.8" rx=".9" fill="#f9dfb0" />}
-                {mark.label && <text x={x} y={y} className="quoridor-mark-label">{mark.label}</text>}
-              </g>;
-            })}
-            {preview?.filter(step => isWall(step.action)).map(({ action, step }) => {
-              const rect = wallRect(action, bottom), x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
-              return <g key={action + ':' + step}>
-                <rect {...rect} className={'quoridor-wall ghost' + (!step ? ' home-choice' : '') + (homeFocus === action ? ' preview active' : '')} />
-                {step > 0 && <><circle cx={x} cy={y} r=".9" fill="#1c232e" />
-                  <text x={x} y={y} className="quoridor-step-label">{step}</text></>}
+                {rect && <rect {...rect} className="quoridor-wall ghost" />}
+                <rect x={x - 1.7} y={y - 0.95} width="3.4" height="1.9" rx=".95" className={'quoridor-pill ' + mark.kind} />
+                <text x={x} y={y} className="quoridor-pill-text">{mark.label}</text>
               </g>;
             })}
             {fixedPreview && <rect {...wallRect(fixedPreview.action, bottom)}
@@ -292,16 +278,16 @@ export function QuoridorBoard({
     {onAction && !compact && !allow && <div className={'quoridor-touch-area' + (touchUsed ? ' touch-used' : '')}>
       {touch ? <div className="quoridor-wall-bar" role="group" aria-label={t('quoridor.wallBar')}>
         <button type="button" className="btn icon quiet" aria-label={t('quoridor.rotate')}
-          onClick={() => updatePreview(rotated(touch.intent.action), 'touch')}><RotateCw size={18} /></button>
-        <span className="quoridor-wall-bar-text"><WallIntentText intent={touch.intent} turn={position.turn} /></span>
+          onClick={() => updatePreview(rotated(touch.action), 'touch')}><RotateCw size={18} /></button>
+        <span className="quoridor-wall-bar-text"><WallIntentText intent={touch} turn={position.turn} /></span>
         <button type="button" className="btn quiet" onClick={() => setPending(null)}>{t('common.cancel')}</button>
-        <button type="button" className="btn primary" disabled={touch.intent.status !== 'ok'}
-          onClick={() => commit(touch.intent.action)}>{t('quoridor.place')}</button>
+        <button type="button" className="btn primary" disabled={touch.status !== 'ok'}
+          onClick={() => commit(touch.action)}>{t('quoridor.place')}</button>
       </div> : <p className="hint-text">{t('quoridor.touchHint')}</p>}
     </div>}
     <span className="quoridor-sr" aria-live="polite">
-      {wallPreview && wallPreview.intent.status !== 'ok'
-        ? <WallIntentText intent={wallPreview.intent} turn={position.turn} /> : notice}
+      {wallPreview && wallPreview.status !== 'ok'
+        ? <WallIntentText intent={wallPreview} turn={position.turn} /> : notice}
     </span>
   </div>;
 }

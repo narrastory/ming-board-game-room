@@ -56,15 +56,15 @@ export function QuoridorHome() {
   </div>;
 }
 
-function Scoreboard({ board, intent, onHover, resultTitle, human, thinking, hint }: {
-  board: Position; intent: Intent | null; onHover: (side: Player | null) => void; resultTitle: string;
+function Scoreboard({ board, intent, resultTitle, human, thinking, hint }: {
+  board: Position; intent: Intent | null; resultTitle: string;
   human?: Player; thinking?: boolean; hint?: boolean;
 }) {
   const { t } = useTranslation();
   return <div className="scoreboard">
     {players.map(side => {
       const n = board.stock[sideIndex(side)];
-      return <div key={side} onPointerEnter={() => onHover(side)} onPointerLeave={() => onHover(null)}
+      return <div key={side}
         className={'tally quoridor-tally' + (!board.winner && board.turn === side ? ' to-move' : '')}>
         <span className={'quoridor-pawn ' + (side === 'north' ? 'black' : 'white')} aria-hidden="true" />
         <strong>{human ? side === human ? t('ai.you') : 'AI' : t(sideKey(side))}</strong>
@@ -117,8 +117,6 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const [time, setTime] = useState(3);
   const [failed, setFailed] = useState(false);
   const [intent, setIntent] = useState<Intent | null>(null);
-  const [hovered, setHovered] = useState<Player | null>(null);
-  const [paths, setPaths] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [results, setResults] = useState<Record<string, SearchInfo>>({});
   const [paused, setPaused] = useState(false);
@@ -245,10 +243,10 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   return <div className={'page quoridor-page' + (ai ? ' quoridor-ai-page' : analysis ? ' analysis-page' : '')}>
     <PageHeader>{t('home.' + mode)}</PageHeader>
     <div className="play">
-      <Scoreboard board={board} intent={intent} onHover={setHovered} resultTitle={title}
+      <Scoreboard board={board} intent={intent} resultTitle={title}
         human={ai ? human : undefined} thinking={Boolean(aiTurn && ready)} hint={!analysis} />
       <div className="play-board">
-        <QuoridorBoard position={board} bottom={ai ? human : bottom} onAction={apply} onIntent={setIntent} paths={paths || (hovered ?? false)}
+        <QuoridorBoard position={board} bottom={ai ? human : bottom} onAction={apply} onIntent={setIntent}
           disabled={Boolean(aiTurn || board.winner)} marks={analysis ? marks : undefined} preview={analysis ? ghosts : undefined} />
         {!ai && <div className="quoridor-board-actions">
           {analysis && <MoveNavigator cursor={cursor} total={total} onNavigate={navigate} />}{flip}
@@ -279,9 +277,6 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
           <section className="section"><SearchSlider id="quoridor-time" title={t('ai.maxTime')} label={t('ai.seconds', { n: time })}
             value={time} min={1} max={30} step={1} ticks={[1, 10, 20, 30]} onChange={setTime} /></section>
         </>}
-        {!analysis && <section className="section"><label className="quoridor-show-paths">
-          <input type="checkbox" checked={paths} onChange={event => setPaths(event.target.checked)} />{t('quoridor.showPaths')}
-        </label></section>}
         {analysis && <>
           <section className="section"><h2>{t('analysis.winrate')}</h2>
             {black === null ? <p className="muted">{t('analysis.empty')}</p> : <>

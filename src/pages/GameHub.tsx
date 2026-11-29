@@ -11,7 +11,7 @@ import { parseIccs, position as xiangqiPosition, START_FEN } from '../xiangqi/bo
 import { XiangqiBoard } from '../xiangqi/XiangqiBoard';
 import { QuoridorBoard } from '../quoridor/QuoridorBoard';
 import { position as quoridorPosition } from '../quoridor/board';
-import { parseRecord as quoridorRecord } from '../quoridor/actions';
+import { isWall, parseRecord as quoridorRecord } from '../quoridor/actions';
 import '../styles/gomoku.css';
 import '../styles/hub.css';
 
@@ -20,6 +20,7 @@ const reversiRecord = importRecord('d3c3f5d2d1e3b2g6f4d6c5f3g3c2f6e2c7g5h4h3');
 const reversi = 'state' in reversiRecord ? reversiRecord.state.frames[reversiRecord.state.cursor].game : initialGame();
 const xiangqi = xiangqiPosition(START_FEN, parseIccs('h2e2 h9g7 h0g2 i9h9 i0h0 g6g5 h0h6 b9c7'));
 const quoridor = quoridorPosition(quoridorRecord('e8 e2 e6h d2 e5v f3v e3h d5v e7h d4h c3h b5v f8 c2 g8 b2 g7'));
+const quoridorLastWall = quoridor.moves.filter(isWall).at(-1) ?? null;
 const entries = ['reversi', 'gomoku', 'xiangqi', 'quoridor'] as const;
 
 export default function GameHub() {
@@ -34,7 +35,7 @@ export default function GameHub() {
         <div className="entry-board" aria-hidden="true">
           {game === 'gomoku' ? <GomokuBoard board={sample} compact showLast={false} /> :
             game === 'xiangqi' ? <XiangqiBoard position={xiangqi} compact last={null} /> :
-            game === 'quoridor' ? <QuoridorBoard position={quoridor} bottom="north" compact last={null} /> :
+            game === 'quoridor' ? <QuoridorBoard position={quoridor} bottom="north" compact last={quoridorLastWall} /> :
             <div className="reversi-sample">{Array.from({ length: 64 }, (_, i) => {
               const side = cell(reversi, i);
               return <span key={i} className={(i + Math.floor(i / 8)) % 2 ? 'dark' : undefined}>
