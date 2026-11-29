@@ -4,11 +4,13 @@
 
 **A 2.6 MB AlphaZero engine for standard 9×9 two-player Quoridor, trained from scratch by self-play.**
 
+[Architecture](#architecture) · [Training](#training-method) · [Search](#inference-and-search) · [Strength](#strength) · [Usage](#usage)
+
 ## Overview
 
 Ming-Quoridor combines a 631,010-parameter policy-value network, **QuoridorNet**, with a batched Gumbel AlphaZero search (MCTS) written in C++. It is a deep-learning engine in the AlphaZero style. It learned only from its own games: no human records, no opening book, and no external engine. The same weights run in the browser through ONNX.
 
-| | |
+| Item | Specification |
 |---|---|
 | Parameters | 631,010 |
 | Weights | `ming-quoridor-v1.pt`: 2,575,922 bytes (PyTorch, FP32 `state_dict`) · `ming-quoridor-v1.onnx`: 3,082,209 bytes (FP32) |
@@ -16,7 +18,63 @@ Ming-Quoridor combines a 631,010-parameter policy-value network, **QuoridorNet**
 | Search | Batched Gumbel AlphaZero over many trees, 16 root candidates, sequential halving |
 | Released checkpoint | Training round 980 |
 
-### How it was trained
+## Architecture
+
+![QuoridorNet forward pass and wall-aware attention showing a three-step detour between adjacent squares](docs/model-architecture.en.png)
+
+### Input
+
+The network always sees the board **from the side to move, walking from row 8 toward row 0**. When north is to move, the whole position is flipped top to bottom. Policy logits use these canonical coordinates, and `Board.canonical_action` maps between them and absolute engine actions.
+
+| Input | Shape | Content |
+|---|---|---|
+| Pawns | 2 × 9×9 | one-hot square of the side to move / the opponent |
+| Walls | 2 × 9×9 | horizontal and vertical wall anchors (8×8, zero-padded to 9×9) |
+| Open edges | 2 × 9×9 | whether square (r,c) connects down to (r+1,c) and right to (r,c+1) |
+| Goal distances | 2 × 9×9 | BFS distance from every square to own / opponent goal row, `d/80`, unreachable = −1 |
+| Wall inventory | 2 scalars | own and opponent walls remaining ÷ 10 |
+| Graph distances | 81×81 indices | shortest path length between every pair of squares through the current wall layout. Lengths 0–23 each get their own bucket, 24 and longer share one, and unreachable pairs get a separate bucket (26 buckets). Used only as an attention bias |
+
+The C++ engine computes the passage graph, the two distance maps and the all-pairs distances, then caches them per wall layout.
+
+### Trunk `RRTRTRTRTT`, width 64
+
+**R: residual block with global pooling** (82,240 parameters):
+`3×3 conv → BN → ReLU → + Linear([channel mean, channel max]) → 3×3 conv → BN`, then add the skip connection and apply ReLU.
+
+**T: Transformer block with graph bias** (34,188 parameters): the 81 squares are tokens, with 4-head self-attention (16 dims per head) and a pre-LayerNorm GELU MLP of 64→128→64. Each head adds two learned biases to the attention scores:
+- a **geometric** bias indexed by (Δrow, |Δcol|). That gives 17×9 = 153 entries. Row direction is kept because the goal row is fixed in the canonical view, and |Δcol| keeps the bias mirror-symmetric.
+- a **graph-distance** bias indexed by the bucket of the wall-aware shortest-path distance between the two squares (26 entries). Squares that are close on the board but separated by walls can attend to each other differently.
+
+```math
+\ell_{ij}^{(h)}=\frac{q_i^{(h)}\cdot k_j^{(h)}}{\sqrt{16}}+b_{\mathrm{geo}}^{(h)}(\Delta r,|\Delta c|)+b_{\mathrm{graph}}^{(h)}\bigl(\beta(d_{ij})\bigr)
+```
+
+Each head $h$ applies softmax over keys $j$. The shortest distance $d_{ij}$ along open edges maps to a bucket via $\beta$. Distinct heads learn separate geometric and graph-distance biases.
+
+### Heads
+
+| Head | Structure | Output |
+|---|---|---|
+| Move | 1×1 conv 64→32 → ReLU → 1×1 conv 32→1 | 81 pawn-destination logits (steps, straight jumps and diagonal jumps all name the destination square) |
+| Wall | 2×2 conv 64→32 (no padding) → ReLU → 1×1 conv 32→2 | 64 horizontal + 64 vertical wall-anchor logits |
+| Value | [global mean, global max, feature at own pawn, feature at opponent pawn, 2 scalars] (258) → Linear 258→128 → ReLU → Linear 128→3 | win / draw / loss for the side to move. The search uses P(win) − P(loss) |
+
+The 209 actions are `0–80` pawn moves (`9r + c`), `81–144` horizontal walls (`81 + 8r + c`) and `145–208` vertical walls (`145 + 8r + c`). The rules engine supplies the legal mask, and the softmax runs over legal moves only. At the start position there are 3 pawn moves and 128 legal walls. The move-head bias was initialized to log(128/3) so that pawn moves and walls start with about equal total prior.
+
+### Parameter breakdown
+
+| Part | Parameters | Share |
+|---|---:|---:|
+| Input (conv + scalar projection + BN) | 4,928 | 0.8% |
+| 5 residual blocks | 411,200 | 65.2% |
+| 5 Transformer blocks (incl. graph-distance bias) | 170,940 | 27.1% |
+| Move head | 2,113 | 0.3% |
+| Wall head | 8,290 | 1.3% |
+| Value head | 33,539 | 5.3% |
+| **Total** | **631,010** | |
+
+## Training method
 
 Each training round runs four steps:
 
@@ -53,6 +111,18 @@ python -m training.arena --round 0 --candidate runs/main/weights/round-00000000.
 
 The run directory holds weights, resumable checkpoints (model + AdamW), replay shards, per-round metrics and the arena state. An interrupted run resumes from the last committed round.
 
+## Inference and search
+
+ONNX Runtime Web uses WebGPU or WASM on the device. A worker batches leaf evaluations, uses sequential halving for root candidates, and reuses nearby subtrees. A winning move in one can be returned directly.
+
+`SearchForest` (C++20, `cpp/search.cpp`) implements Gumbel AlphaZero (Danihelka et al., ICLR 2022):
+
+- **Root:** up to 16 candidates, chosen by policy logits (plus Gumbel noise in self-play), are narrowed by sequential halving. The final move comes from the visit count, with the completed-Q improved policy breaking ties. With `self_play=False` no noise is added, so the search is deterministic.
+- **Inside the tree:** children are chosen deterministically from the improved policy (completed Q-values scaled by `(c_visit + max visits) × c_scale`, with `c_visit = 50` and `c_scale = 0.1`).
+- **Exact leaves:** finished games, and positions where the side to move can step onto its goal row, are scored exactly instead of by the network.
+- **Cycles:** if a pawn move repeats a position already on the current search path, the simulation stops there and backs up that ancestor's network value.
+- **Batching:** many trees, one per game, advance together on worker threads. All pending leaves go to the network as one batch. `advance` reuses the subtree of the move played. The training code can also replay a CUDA Graph per batch size.
+
 ## Strength
 
 **Round 980 is rated 1643 project Elo, and it scores 43.8% (about −44 Elo) against the public Qudor AI Gen85 engine.**
@@ -67,75 +137,6 @@ The run directory holds weights, resumable checkpoints (model + AdamW), replay s
 - The Gen85 match used 24 of those positions, with sides swapped, and 64 simulations per move for both engines on the same RTX 5070 Ti. The deficit comes from the middlegame (5–11). Openings and endgames were even (8–8 each). The interval includes 0 (two-sided p = 0.375). These numbers hold only for these positions and search budgets. They do not map to human ratings.
 
 Full report with all pairings, method and raw data (Chinese): [benchmarks/strength-report.zh-CN.md](benchmarks/strength-report.zh-CN.md).
-
-## Architecture
-
-```mermaid
-flowchart TD
-    P["8 board planes, 9×9<br/>pawns · walls · open edges · goal distances"] --> S["3×3 conv 8→64<br/>+ linear projection of 2 scalars<br/>BatchNorm · ReLU"]
-    W["2 scalars<br/>own / opponent walls left ÷ 10"] --> S
-    D["81×81 graph-distance buckets"] -.-> T1 & T2 & T3 & T4 & T5
-    S --> R1["R"] --> R2["R"] --> T1["T"] --> R3["R"] --> T2["T"] --> R4["R"] --> T3["T"] --> R5["R"] --> T4["T"] --> T5["T"]
-    T5 --> M["move head<br/>81 pawn destinations"]
-    T5 --> H["wall head<br/>64 horizontal + 64 vertical anchors"]
-    T5 --> V["value head<br/>win / draw / loss"]
-```
-
-### Input
-
-The network always sees the board **from the side to move, walking from row 8 toward row 0**. When north is to move, the whole position is flipped top to bottom. Policy logits use these canonical coordinates, and `Board.canonical_action` maps between them and absolute engine actions.
-
-| Input | Shape | Content |
-|---|---|---|
-| Pawns | 2 × 9×9 | one-hot square of the side to move / the opponent |
-| Walls | 2 × 9×9 | horizontal and vertical wall anchors (8×8, zero-padded to 9×9) |
-| Open edges | 2 × 9×9 | whether square (r,c) connects down to (r+1,c) and right to (r,c+1) |
-| Goal distances | 2 × 9×9 | BFS distance from every square to own / opponent goal row, `d/80`, unreachable = −1 |
-| Wall inventory | 2 scalars | own and opponent walls remaining ÷ 10 |
-| Graph distances | 81×81 indices | shortest path length between every pair of squares through the current wall layout. Lengths 0–23 each get their own bucket, 24 and longer share one, and unreachable pairs get a separate bucket (26 buckets). Used only as an attention bias |
-
-The C++ engine computes the passage graph, the two distance maps and the all-pairs distances, then caches them per wall layout.
-
-### Trunk `RRTRTRTRTT`, width 64
-
-**R: residual block with global pooling** (82,240 parameters):
-`3×3 conv → BN → ReLU → + Linear([channel mean, channel max]) → 3×3 conv → BN`, then add the skip connection and apply ReLU.
-
-**T: Transformer block with graph bias** (34,188 parameters): the 81 squares are tokens, with 4-head self-attention (16 dims per head) and a pre-LayerNorm GELU MLP of 64→128→64. Each head adds two learned biases to the attention scores:
-- a **geometric** bias indexed by (Δrow, |Δcol|). That gives 17×9 = 153 entries. Row direction is kept because the goal row is fixed in the canonical view, and |Δcol| keeps the bias mirror-symmetric.
-- a **graph-distance** bias indexed by the bucket of the wall-aware shortest-path distance between the two squares (26 entries). Squares that are close on the board but separated by walls can attend to each other differently.
-
-### Heads
-
-| Head | Structure | Output |
-|---|---|---|
-| Move | 1×1 conv 64→32 → ReLU → 1×1 conv 32→1 | 81 pawn-destination logits (steps, straight jumps and diagonal jumps all name the destination square) |
-| Wall | 2×2 conv 64→32 (no padding) → ReLU → 1×1 conv 32→2 | 64 horizontal + 64 vertical wall-anchor logits |
-| Value | [global mean, global max, feature at own pawn, feature at opponent pawn, 2 scalars] (258) → Linear 258→128 → ReLU → Linear 128→3 | win / draw / loss for the side to move. The search uses P(win) − P(loss) |
-
-The 209 actions are `0–80` pawn moves (`9r + c`), `81–144` horizontal walls (`81 + 8r + c`) and `145–208` vertical walls (`145 + 8r + c`). The rules engine supplies the legal mask, and the softmax runs over legal moves only. At the start position there are 3 pawn moves and 128 legal walls. The move-head bias was initialized to log(128/3) so that pawn moves and walls start with about equal total prior.
-
-### Parameter breakdown
-
-| Part | Parameters | Share |
-|---|---:|---:|
-| Input (conv + scalar projection + BN) | 4,928 | 0.8% |
-| 5 residual blocks | 411,200 | 65.2% |
-| 5 Transformer blocks (incl. graph-distance bias) | 170,940 | 27.1% |
-| Move head | 2,113 | 0.3% |
-| Wall head | 8,290 | 1.3% |
-| Value head | 33,539 | 5.3% |
-| **Total** | **631,010** | |
-
-### Search
-
-`SearchForest` (C++20, `cpp/search.cpp`) implements Gumbel AlphaZero (Danihelka et al., ICLR 2022):
-
-- **Root:** up to 16 candidates, chosen by policy logits (plus Gumbel noise in self-play), are narrowed by sequential halving. The final move comes from the visit count, with the completed-Q improved policy breaking ties. With `self_play=False` no noise is added, so the search is deterministic.
-- **Inside the tree:** children are chosen deterministically from the improved policy (completed Q-values scaled by `(c_visit + max visits) × c_scale`, with `c_visit = 50` and `c_scale = 0.1`).
-- **Exact leaves:** finished games, and positions where the side to move can step onto its goal row, are scored exactly instead of by the network.
-- **Cycles:** if a pawn move repeats a position already on the current search path, the simulation stops there and backs up that ancestor's network value.
-- **Batching:** many trees, one per game, advance together on worker threads. All pending leaves go to the network as one batch. `advance` reuses the subtree of the move played. The training code can also replay a CUDA Graph per batch size.
 
 ## Usage
 

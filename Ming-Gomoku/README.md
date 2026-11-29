@@ -1,14 +1,16 @@
-**English** | [简体中文](README.zh-CN.md)
-
 # Ming-Gomoku
 
+**English** | [简体中文](README.zh-CN.md)
+
 **A 15×15 freestyle Gomoku engine: a 1.49M-parameter policy-value network plus a native C++ MCTS.**
+
+[Architecture](#architecture) · [Training](#training-method) · [Search](#inference-and-search) · [Strength](#strength) · [Usage](#usage)
 
 ## Overview
 
 Ming-Gomoku pairs **GomokuNet**, a deep-learning policy-value network, with an AlphaZero-style Monte Carlo tree search (Gumbel root selection, batched across many trees, with tactical checks for immediate wins and forced blocks). Rules: 15×15 board, no forbidden moves, five or more in a row wins.
 
-| | |
+| Item | Specification |
 |---|---|
 | Parameters | 1,490,700 |
 | Weights | `ming-gomoku-v1.pt` 6.0 MB (PyTorch state dict, FP32) / `ming-gomoku-v1.onnx` 6.69 MB (FP32) |
@@ -16,9 +18,46 @@ Ming-Gomoku pairs **GomokuNet**, a deep-learning policy-value network, with an A
 | Training | **supervised pretraining only**: 2 epochs on the FS15x dataset; no self-play in the released weights |
 | Strength | ~1865 local Elo (Yixin 2018 = 1500); 49 W / 3 D / 20 L against Carbon, Yixin and Rapfi |
 
-### How the released weights were trained
+## Architecture
+
+![GomokuNet with line mixing, regular and shifted windows, global attention, and two output heads](docs/model-architecture.en.png)
+
+### Network (GomokuNet)
+
+A 3×3 convolution maps the two planes to 225 tokens of width 128. Three stages of line mixing and attention feed the final LayerNorm. The policy MLP maps each token from 128 to 64 to one logit. The outcome MLP maps pooled mean and max features from 256 to 128 to three logits.
+
+**Input.** Two binary 15×15 planes from the point of view of the side to move: its own stones and the opponent's stones. Actions are numbered `row × 15 + column` (H8, the centre, is 112). The value used by search is P(win) − P(loss).
+
+**LineBlock** (84,096 parameters). Fives are made along straight lines, so each block mixes information along the four directions. After LayerNorm, a depthwise 9×9 convolution in which each channel has only 9 trainable taps on one line (32 channels each for horizontal, vertical, diagonal and anti-diagonal) reaches 4 points in both directions. GELU and a linear projection are applied, followed by a residual add and a pre-norm MLP (128→256→128, GELU).
+
+**Attention blocks** (4 heads × 32 dims, pre-norm, MLP ×2, residual). 5×5 window attention runs on the 9 windows that tile the board. The shifted variant rolls the board by 2 points and masks pairs of points that wrapped around the edge. Full-board attention covers all 225 points. Positions are encoded with a learned relative bias per head, indexed by the unordered pair (max(|Δrow|,|Δcol|), min(|Δrow|,|Δcol|)). The bias is therefore unchanged by the 8 board symmetries. There are 15 such classes in a 5×5 window and 120 on the full board.
+
+```math
+\operatorname{Attn}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{32}}+B+M\right)V
+```
+
+The learned relative position bias is $B$. The additive mask $M$ blocks wrapped pairs in shifted windows and is zero in regular windows and global attention.
+
+| Part | Parameters | Share |
+|---|---|---|
+| Stem (Conv3×3 2→128) | 2,432 | 0.2% |
+| 3 LineBlocks | 252,288 | 16.9% |
+| 6 window-attention blocks (plain + shifted) | 795,240 | 53.3% |
+| 3 full-board attention blocks | 398,880 | 26.8% |
+| Final LayerNorm | 256 | 0.0% |
+| Policy head | 8,321 | 0.6% |
+| Outcome head | 33,283 | 2.2% |
+| **Total** | **1,490,700** | |
+
+## Training method
 
 The released weights are the result of **supervised learning, not self-play reinforcement learning**. The network was trained to predict the policy and win/loss/draw targets in the `fs15x_label28b` split of the ModelScope dataset [`sigmoid/katago-gomoku-distill-2025.5`](https://www.modelscope.cn/datasets/sigmoid/katago-gomoku-distill-2025.5) (NPZ shards in KataGo training-data format). The AlphaZero self-play script in `training/` can fine-tune these weights, but only a 24-game pilot was ever run with it and its output is not released.
+
+The policy term uses examples with valid move soft labels. The outcome term uses the whole batch.
+
+```math
+\mathcal L=H(\pi_{\mathrm{teacher}},\pi_{\mathrm{model}})+H(q_{\mathrm{teacher}},q_{\mathrm{model}})
+```
 
 | Setting | Value |
 |---|---|
@@ -50,6 +89,16 @@ python -m training.alphazero_loop --run-root runs/az --weights ming_gomoku/weigh
     --book runs/book.json --hours 21
 ```
 
+## Inference and search
+
+The Web UI batches ONNX evaluations in a worker and checks immediate wins, required replies and double threats before inference. Its expected score is $p_{\mathrm W}+p_{\mathrm D}/2$. The native engine supports Gumbel search and PUCT.
+
+`ming_gomoku.SearchForest` (C++20, `cpp/search.cpp`) searches many positions at once. Its leaves are batched into one network call per round, and worker threads advance the trees in parallel.
+
+- **Default (Gumbel AlphaZero, deterministic in play):** at the root, take the top 16 moves by prior (Gumbel noise is added only with `self_play=True`). Visits are allocated by sequential halving, and the final move maximises prior logit + σ(completed Q), with `c_visit = 50`, `c_scale = 0.1`. Below the root, the child chosen is the one whose improved policy most exceeds its visit share. Setting `gumbel = False` switches to PUCT (`c_puct = 1.5`, Dirichlet α 0.15 / 25% for self-play).
+- **Tactical checks at every new leaf:** a side with an immediate five is scored as a win. A side facing two separate winning points of the opponent is scored as a loss. Optional settings (`solve_tree`, `skip_forced`, `vcf_depth`) propagate win/loss proofs, follow single forced blocks without spending a network call, and run a shallow VCF (continuous-four) search. These are off by default and were off in the benchmark.
+- The simulation budget counts descents from the root (the root's own evaluation is free). `advance()` keeps the subtree below the played move.
+
 ## Strength
 
 **About 1865 local Elo with 128 simulations per move: well ahead of Yixin 2018 and Carbon 2017, clearly behind Rapfi.**
@@ -63,43 +112,6 @@ python -m training.alphazero_loop --run-root runs/az --weights ming_gomoku/weigh
 
 - 12 Gomocup 2026 freestyle 15×15 openings, each played with both colours. Ming-Gomoku used the default native search with 128 simulations per move (Ryzen 9 9950X + RTX 5070 Ti, BF16); the engines got 200 ms per move. Ratings come from a Bradley–Terry fit over 144 games, including the engine-vs-engine games, with Yixin fixed at 1500.
 - This is a quick local comparison, not a Gomocup rating. See the full report (in Chinese), with the method, confidence intervals and all game records: [benchmarks/strength-report.zh-CN.md](benchmarks/strength-report.zh-CN.md).
-
-## Architecture
-
-### Network (GomokuNet)
-
-```
-input [B,2,15,15] ─ Conv3×3 2→128 ─ 225 tokens × 128
-  ├─ 3 × stage: LineBlock → 5×5 window attention → shifted 5×5 window attention → full-board attention
-  ├─ LayerNorm
-  ├─ policy head:  per point Linear 128→64 → GELU → Linear 64→1    → 225 logits (occupied points masked)
-  └─ outcome head: [mean, max] over points (256) → Linear 256→128 → GELU → Linear 128→3 → win / loss / draw
-```
-
-**Input.** Two binary 15×15 planes from the point of view of the side to move: its own stones and the opponent's stones. Actions are numbered `row × 15 + column` (H8, the centre, is 112). The value used by search is P(win) − P(loss).
-
-**LineBlock** (84,096 parameters). Fives are made along straight lines, so each block mixes information along the four directions. After LayerNorm, a depthwise 9×9 convolution in which each channel has only 9 trainable taps on one line (32 channels each for horizontal, vertical, diagonal and anti-diagonal) reaches 4 points in both directions. GELU and a linear projection are applied, followed by a residual add and a pre-norm MLP (128→256→128, GELU).
-
-**Attention blocks** (4 heads × 32 dims, pre-norm, MLP ×2, residual). 5×5 window attention runs on the 9 windows that tile the board. The shifted variant rolls the board by 2 points and masks pairs of points that wrapped around the edge. Full-board attention covers all 225 points. Positions are encoded with a learned relative bias per head, indexed by the unordered pair (max(|Δrow|,|Δcol|), min(|Δrow|,|Δcol|)). The bias is therefore unchanged by the 8 board symmetries. There are 15 such classes in a 5×5 window and 120 on the full board.
-
-| Part | Parameters | Share |
-|---|---|---|
-| Stem (Conv3×3 2→128) | 2,432 | 0.2% |
-| 3 LineBlocks | 252,288 | 16.9% |
-| 6 window-attention blocks (plain + shifted) | 795,240 | 53.3% |
-| 3 full-board attention blocks | 398,880 | 26.8% |
-| Final LayerNorm | 256 | 0.0% |
-| Policy head | 8,321 | 0.6% |
-| Outcome head | 33,283 | 2.2% |
-| **Total** | **1,490,700** | |
-
-### Search
-
-`ming_gomoku.SearchForest` (C++20, `cpp/search.cpp`) searches many positions at once. Its leaves are batched into one network call per round, and worker threads advance the trees in parallel.
-
-- **Default (Gumbel AlphaZero, deterministic in play):** at the root, take the top 16 moves by prior (Gumbel noise is added only with `self_play=True`). Visits are allocated by sequential halving, and the final move maximises prior logit + σ(completed Q), with `c_visit = 50`, `c_scale = 0.1`. Below the root, the child chosen is the one whose improved policy most exceeds its visit share. Setting `gumbel = False` switches to PUCT (`c_puct = 1.5`, Dirichlet α 0.15 / 25% for self-play).
-- **Tactical checks at every new leaf:** a side with an immediate five is scored as a win. A side facing two separate winning points of the opponent is scored as a loss. Optional settings (`solve_tree`, `skip_forced`, `vcf_depth`) propagate win/loss proofs, follow single forced blocks without spending a network call, and run a shallow VCF (continuous-four) search. These are off by default and were off in the benchmark.
-- The simulation budget counts descents from the root (the root's own evaluation is free). `advance()` keeps the subtree below the played move.
 
 ## Usage
 

@@ -8,16 +8,16 @@ import { AllPackages } from 'mathjax-full/js/input/tex/AllPackages.js';
 
 const formulas = {
   "en": [
-    "y = \\mathrm{ReLU}\\big(\\mathrm{GN}(W_1 * x)\\big) + \\mathrm{Linear}\\big([\\,\\overline{y},\\ \\max y\\,]\\big),\\\\ x' = \\mathrm{ReLU}\\big(x + \\mathrm{GN}(W_2 * y)\\big)",
+    "u = \\mathrm{ReLU}\\big(\\mathrm{GN}(W_1 * x)\\big),\\\\ y = u + \\mathrm{Linear}\\big([\\,\\overline{u},\\ \\max u\\,]\\big),\\\\ x' = \\mathrm{ReLU}\\big(x + \\mathrm{GN}(W_2 * y)\\big)",
     "y^{(d)}_{\\ell,\\,i} = \\sum_{j=1}^{8} M^{(d,g)}_{ij}\\; x_{\\ell,\\,j},\\\\ x' = x + \\mathrm{Conv}_{1\\times1}\\Big(\\mathrm{GELU}\\big[\\,y^{(\\text{row})}, y^{(\\text{col})}, y^{(\\diagup)}, y^{(\\diagdown)}\\big]\\Big)",
     "\\mathrm{Attn}(Q,K,V) = \\mathrm{softmax}\\!\\left(\\frac{QK^{\\top}}{\\sqrt{d}} + B_{c(i,j)}\\right)V",
-    "\\text{Win rate} = P(\\text{win}) + \\tfrac{1}{2}\\,P(\\text{draw})"
+    "s = p_{\\mathrm W} + \\tfrac{1}{2}p_{\\mathrm D}"
   ],
   "zh": [
-    "y = \\mathrm{ReLU}\\big(\\mathrm{GN}(W_1 * x)\\big) + \\mathrm{Linear}\\big([\\,\\overline{y},\\ \\max y\\,]\\big),\\\\ x' = \\mathrm{ReLU}\\big(x + \\mathrm{GN}(W_2 * y)\\big)",
+    "u = \\mathrm{ReLU}\\big(\\mathrm{GN}(W_1 * x)\\big),\\\\ y = u + \\mathrm{Linear}\\big([\\,\\overline{u},\\ \\max u\\,]\\big),\\\\ x' = \\mathrm{ReLU}\\big(x + \\mathrm{GN}(W_2 * y)\\big)",
     "y^{(d)}_{\\ell,\\,i} = \\sum_{j=1}^{8} M^{(d,g)}_{ij}\\; x_{\\ell,\\,j},\\\\ x' = x + \\mathrm{Conv}_{1\\times1}\\Big(\\mathrm{GELU}\\big[\\,y^{(\\text{行})}, y^{(\\text{列})}, y^{(\\diagup)}, y^{(\\diagdown)}\\big]\\Big)",
     "\\mathrm{Attn}(Q,K,V) = \\mathrm{softmax}\\!\\left(\\frac{QK^{\\top}}{\\sqrt{d}} + B_{c(i,j)}\\right)V",
-    "\\text{胜率} = P(\\text{胜}) + \\tfrac{1}{2}\\,P(\\text{和})"
+    "s = p_{\\mathrm W} + \\tfrac{1}{2}p_{\\mathrm D}"
   ]
 };
 const adaptor = liteAdaptor();

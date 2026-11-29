@@ -16,10 +16,6 @@
 .xiangqi-repetition-note { margin-top: 20px; }
 .xiangqi-repetition-note .link { white-space: nowrap; }
 
-.xiangqi-paper > header { padding: 8px 0 12px; }
-.xiangqi-paper > header h2 { font-family: var(--serif); font-size: var(--step-3); font-weight: 500; }
-.xiangqi-paper > header + h2 { margin-top: 15px; }
-.xiangqi-paper .table-note { overflow-wrap: anywhere; }
 .xiangqi-architecture {
   --xiangqi-fig-rule: #d5cdbd;
   --xiangqi-policy-bg: #e3eced; --xiangqi-policy-ink: #264e56;

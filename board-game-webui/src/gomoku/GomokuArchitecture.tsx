@@ -144,7 +144,7 @@ export function GomokuArchitecture({ language }: { language: keyof typeof labels
   const t = labels[language];
   const mlp = 'MLP 128 → 256 → 128';
   return <figure className="paper-figure gomoku-architecture">
-    <div className="fig-scroll"><Overview t={t} /></div>
+    <div className="fig-scroll" role="region" aria-label={t.overview} tabIndex={0}><Overview t={t} /></div>
     <div className="fig-panels">
       <BlockPanel title={t.line} color="var(--fig-l)" skips={[[-1, 5], [5, 8]]} ops={[
         { label: 'LayerNorm' }, { label: 'Reshape → 128 × 15 × 15' },

@@ -4,11 +4,13 @@ English | [简体中文](README.zh-CN.md)
 
 **A 2.94M-parameter Transformer policy/value network with Monte Carlo tree search for Xiangqi.**
 
+[Architecture](#architecture) · [Training](#training-method) · [Search](#inference-and-search) · [Strength](#strength) · [Usage](#usage)
+
 Ming-Xiangqi pairs a small AlphaZero-style network with a batched PUCT search, native Xiangqi rules (including perpetual-check and perpetual-chase adjudication) and a short checking-win prover. The FP32 weights fit in 11.8 MB and run in a browser through ONNX.
 
 ## Overview
 
-| | |
+| Item | Specification |
 |---|---|
 | Model | AlphaZero-style policy/value network (10-layer Transformer over the 90 intersections) + MCTS (PUCT); no alpha-beta search |
 | Parameters | 2,937,527 |
@@ -16,7 +18,41 @@ Ming-Xiangqi pairs a small AlphaZero-style network with a batched PUCT search, n
 | Strength | 43.75% score vs Fairy-Stockfish NNUE depth 5 (about -44 Elo) at 128 simulations per move |
 | Training | Supervised only: distillation of Px0 self-play data, then human game records |
 
-### How it was trained
+## Architecture
+
+![XiangqiNet with square and rule embeddings, ten Transformer layers, and policy and value heads](docs/model-architecture.en.png)
+
+The encoder processes 90 intersection tokens with width 192 using ten pre-norm Transformer layers. Attention uses six heads of width 32 and a per-head 19 × 17 table of relative rank and file offsets. The feed-forward width is 352. The value head mean-pools the final tokens and uses a 192 → 128 → 3 MLP.
+
+### Input
+
+Everything is encoded from the side to move's perspective (for Black the board is flipped rank-wise and the colours swapped), so one network plays both sides.
+
+| Input | Content |
+|---|---|
+| 90 piece codes | empty, or one of 7 own / 7 opponent piece types per intersection |
+| 3 rule features | black to move, current position already repeated, no-capture half-moves / 119 |
+
+The network sees only the current position. The rules engine keeps the full move history for repetition, perpetual check/chase and the 120-ply no-capture rule; adding 7 history frames to the network was tested and gave no significant playing gain (see the design doc).
+
+```math
+\ell_a=\frac{S_{u(a)}\cdot T_{v(a)}}{\sqrt{64}},\qquad a\in\{0,\ldots,2061\}
+```
+
+The action table maps action $a$ to a source $u(a)$ and destination $v(a)$. Their 64-dimensional projections $S$ and $T$ determine the logit.
+
+### Parameters
+
+| Part | Parameters |
+|---|---:|
+| Embeddings (pieces, positions, rule projection) | 20,928 |
+| 10 Transformer layers (286,642 each: QKV 111,168, output 37,056, FFN 135,712, norms 768, relative bias 1,938) | 2,866,420 |
+| Final LayerNorm | 384 |
+| Policy head | 24,704 |
+| Value head | 25,091 |
+| **Total** | **2,937,527** |
+
+## Training method
 
 The network was trained by supervised learning in four stages, each starting from the previous weights. Policy targets are Px0 search visit distributions (Px0Data) or the move played (human games); value targets are game results as win/draw/loss. Every training position is mirrored left-right with probability 0.5, and data is split into training/validation by whole game.
 
@@ -67,6 +103,19 @@ python training/rl_selfplay.py --run runs/rl01 --generations 10
 
 Each run writes `relative.safetensors` (or `gen_XXXX.safetensors`) and a `results.json` training record.
 
+## Inference and search
+
+A Web Worker batches inference with WebGPU or WASM. PUCT uses policy probabilities normalized over legal moves and leaf value $p_{\mathrm W}-p_{\mathrm L}$. Proven results propagate through the tree.
+
+`ming_xiangqi.search.Search` is a Python PUCT search used by the benchmark:
+
+- Priors are a softmax of the policy logits over the legal moves; the leaf value is P(win) - P(loss). Selection uses `Q + 1.5 * P * sqrt(N_parent) / (1 + N)`; unvisited moves start at the parent value minus 0.3 x sqrt(prior mass already visited) (Lc0-style first-play urgency).
+- Leaves are collected in batches with virtual visits; on CUDA the network runs in BF16 through captured CUDA graphs (batch 1/4/8/16). The tree is reused after each move.
+- A native checking-win prover (sequences of checks, depth 7 plies at the root and 5 inside the tree, within 1,024 nodes and 2.5 ms per move) proves short forced mates; proven results are backed up exactly.
+- Repetition handling: Xiangqi perpetual-check/chase rulings come from the native rules; the search can avoid drawing repetitions when another move is nearly as good, and a draw-preference parameter makes draws slightly less attractive.
+
+`ming_xiangqi.batched` drives `cpp/batched_engine.cc`, a multi-threaded C++ engine that plays hundreds of games at once with PUCT or Gumbel root search (sequential halving); it is used for self-play RL and arenas.
+
 ## Strength
 
 **At 128 simulations per move, Ming-Xiangqi scores 43.75% (about -44 Elo) against Fairy-Stockfish with NNUE at depth 5, and is clearly ahead at NNUE depth 3.**
@@ -83,52 +132,6 @@ Each run writes `relative.safetensors` (or `gen_XXXX.safetensors`) and a `result
 - Windows, AMD Ryzen 9 9950X, RTX 5070 Ti. On 32 short checking-win puzzles (30 from XiangqiBench), the standard profile found the first winning move in 23 (71.9%), versus 10 for the raw policy.
 
 Full report (Chinese), with methodology, tactics breakdown and raw games: [benchmarks/strength-report.zh-CN.md](benchmarks/strength-report.zh-CN.md).
-
-## Architecture
-
-```
-90 tokens (one per intersection, side-to-move view)
-  token = piece embedding (15 classes) + learned absolute position (90) + Linear(3 rule features)
-  -> 10 x pre-norm Transformer layer: width 192, 6 heads x 32, FFN 352 (GELU),
-         + learned 2D relative-position bias per head (19 x 17 rank/file offsets)
-  -> LayerNorm
-  -> policy head: source/target projections (64 each), scaled dot product over all 90 x 90 pairs,
-                  gathered to the 2,062 Px0 move indices
-  -> value head:  mean over tokens -> Linear 192->128 -> GELU -> Linear 128->3 (win/draw/loss)
-```
-
-### Input
-
-Everything is encoded from the side to move's perspective (for Black the board is flipped rank-wise and the colours swapped), so one network plays both sides.
-
-| Input | Content |
-|---|---|
-| 90 piece codes | empty, or one of 7 own / 7 opponent piece types per intersection |
-| 3 rule features | black to move, current position already repeated, no-capture half-moves / 119 |
-
-The network sees only the current position. The rules engine keeps the full move history for repetition, perpetual check/chase and the 120-ply no-capture rule; adding 7 history frames to the network was tested and gave no significant playing gain (see the design doc).
-
-### Parameters
-
-| Part | Parameters |
-|---|---:|
-| Embeddings (pieces, positions, rule projection) | 20,928 |
-| 10 Transformer layers (286,642 each: QKV 111,168, output 37,056, FFN 135,712, norms 768, relative bias 1,938) | 2,866,420 |
-| Final LayerNorm | 384 |
-| Policy head | 24,704 |
-| Value head | 25,091 |
-| **Total** | **2,937,527** |
-
-### Search
-
-`ming_xiangqi.search.Search` is a Python PUCT search used by the benchmark:
-
-- Priors are a softmax of the policy logits over the legal moves; the leaf value is P(win) - P(loss). Selection uses `Q + 1.5 * P * sqrt(N_parent) / (1 + N)`; unvisited moves start at the parent value minus 0.3 x sqrt(prior mass already visited) (Lc0-style first-play urgency).
-- Leaves are collected in batches with virtual visits; on CUDA the network runs in BF16 through captured CUDA graphs (batch 1/4/8/16). The tree is reused after each move.
-- A native checking-win prover (sequences of checks, depth 7 plies at the root and 5 inside the tree, within 1,024 nodes and 2.5 ms per move) proves short forced mates; proven results are backed up exactly.
-- Repetition handling: Xiangqi perpetual-check/chase rulings come from the native rules; the search can avoid drawing repetitions when another move is nearly as good, and a draw-preference parameter makes draws slightly less attractive.
-
-`ming_xiangqi.batched` drives `cpp/batched_engine.cc`, a multi-threaded C++ engine that plays hundreds of games at once with PUCT or Gumbel root search (sequential halving); it is used for self-play RL and arenas.
 
 ## Usage
 

@@ -1,6 +1,7 @@
 import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { EngineOverview } from '../components/EngineOverview';
 import { PageHeader } from '../components/layout/AppShell';
 import { gomokuLearnCopy } from '../i18n/gomoku-learn';
 import { parseRecord, position } from './board';
@@ -54,19 +55,16 @@ function Rules({ copy }: { copy: Copy }) {
 }
 
 function About({ copy, language }: { copy: Copy; language: keyof typeof gomokuLearnCopy }) {
-  return <article className="prose gomoku-paper">
-    <header><p className="muted small">{copy.report}</p><h2>{copy.paperTitle}</h2></header>
-    <h2>{copy.abstractTitle}</h2><p>{copy.abstract}</p>
-    <dl className="facts">
-      <div><dt>{copy.parameters}</dt><dd className="num">1,490,700</dd></div>
-      <div><dt>{copy.modelSize}</dt><dd className="num">6.69 MB</dd></div>
-    </dl>
+  return <article className="prose engine-about">
+    <EngineOverview title={copy.paperTitle} summary={copy.abstract} facts={[
+      [copy.parameters, '1,490,700'], [copy.modelSize, '6.69 MB'],
+    ]} />
 
-    <h2>1. {copy.architecture}</h2>
+    <h2>{copy.architecture}</h2>
     <GomokuArchitecture language={language} />
     <p>{copy.lineText}</p><p>{copy.attentionText} <a className="link" href={references[1][3]} target="_blank" rel="noopener noreferrer">[2]</a></p>
 
-    <h2>2. {copy.trainTitle}</h2>
+    <h2>{copy.trainTitle}</h2>
     <p>{copy.trainText} <a className="link" href={references[3][3]} target="_blank" rel="noopener noreferrer">[4]</a></p>
     <figure className="formula">
       <figcaption><strong>{copy.lossLabel}</strong></figcaption>
@@ -75,7 +73,7 @@ function About({ copy, language }: { copy: Copy; language: keyof typeof gomokuLe
     </figure>
     <p>{copy.selfPlay} <a className="link" href={references[2][3]} target="_blank" rel="noopener noreferrer">[3]</a></p>
 
-    <h2>3. {copy.searchTitle}</h2>
+    <h2>{copy.searchTitle}</h2>
     <p>{copy.searchText}</p>
     <figure className="formula">
       <figcaption><strong>{copy.valueLabel}</strong></figcaption>
@@ -83,7 +81,8 @@ function About({ copy, language }: { copy: Copy; language: keyof typeof gomokuLe
         <span><var>s</var> = (1 + <var>v</var>) / 2 = <var>p</var><sub>W</sub> + ½<var>p</var><sub>D</sub></span></div>
     </figure>
 
-    <h2>4. {copy.resultsTitle}</h2>
+    <h2>{copy.resultsTitle}</h2>
+    <p>{copy.strength}</p>
     <div className="table-wrap">
       <table className="bench num">
         <caption>{copy.tableCaption}</caption>

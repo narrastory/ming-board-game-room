@@ -2,6 +2,7 @@ import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { QUORIDOR_MODEL_SIZE_MB } from '../config';
+import { EngineOverview } from '../components/EngineOverview';
 import { PageHeader } from '../components/layout/AppShell';
 import { quoridorLearnCopy } from '../i18n/quoridor-learn';
 import { ruleDiagrams } from './examples';
@@ -42,32 +43,30 @@ function Rules({ copy }: { copy: Copy }) {
 }
 
 function About({ copy }: { copy: Copy }) {
-  return <article className="prose quoridor-paper">
-    <header><h2>{copy.paperTitle}</h2></header>
-    <h2>{copy.abstractTitle}</h2><p>{copy.abstract}</p>
-    <dl className="facts">
-      <div><dt>{copy.parameters}</dt><dd className="num">631,010</dd></div>
-      <div><dt>{copy.modelSize}</dt><dd className="num">{QUORIDOR_MODEL_SIZE_MB} MB</dd></div>
-      <div><dt>{copy.input}</dt><dd>{copy.inputShape}</dd></div>
-      <div><dt>{copy.searchMethod}</dt><dd>{copy.halving}</dd></div>
-    </dl>
-    <h2>1. {copy.architectureTitle}</h2>
+  const rows = [[128, '63 / 63 / 2', '50.0%'], [128, '95 / 33 / 0', '74.2%'], [48, '21 / 27 / 0', '43.8%']] as const;
+  return <article className="prose engine-about">
+    <EngineOverview title={copy.paperTitle} summary={copy.abstract} facts={[
+      [copy.parameters, '631,010'], [copy.modelSize, `${QUORIDOR_MODEL_SIZE_MB} MB`], [copy.checkpoint, '980'],
+    ]} />
+    <h2>{copy.architectureTitle}</h2>
     <QuoridorArchitecture labels={copy.diagram} />
     <p>{copy.architectureText}</p>
     <p>{copy.attentionText} <Citation index={2} /></p>
-    <h2>2. {copy.trainTitle}</h2>
+    <h2>{copy.trainTitle}</h2>
     <p>{copy.trainText} <Citation index={0} /></p>
-    <p className="muted small table-note">{copy.trainSource}</p>
-    <h2>3. {copy.searchTitle}</h2>
+    <h2>{copy.searchTitle}</h2>
     <p>{copy.searchText} <Citation index={1} /></p>
-    <h2>4. {copy.resultsTitle}</h2>
+    <h2>{copy.resultsTitle}</h2>
     <p>{copy.resultsText}</p>
     <div className="table-wrap">
       <table className="bench num">
         <thead><tr>{copy.resultColumns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
         <tbody>
-          <tr><th scope="row">1</th><td>216</td><td>40</td></tr>
-          <tr><th scope="row">150</th><td>255</td><td>1</td></tr>
+          {rows.map(([games, record, score], index) => (
+            <tr key={copy.opponents[index]}>
+              <th scope="row">{copy.opponents[index]}</th><td>{games}</td><td>{record}</td><td className="score">{score}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

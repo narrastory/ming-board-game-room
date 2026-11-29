@@ -2,6 +2,7 @@ import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { XIANGQI_MODEL_SIZE_MB } from '../config';
 import { Link } from 'react-router';
+import { EngineOverview } from '../components/EngineOverview';
 import { PageHeader } from '../components/layout/AppShell';
 import { xiangqiLearnCopy } from '../i18n/xiangqi-learn';
 import { moveFrom, moveTo } from './actions';
@@ -106,30 +107,28 @@ function ResultsTable({ caption, columns, rows }: { caption: string; columns: st
 }
 
 function About({ copy }: { copy: Copy }) {
-  return <article className="prose xiangqi-paper">
-    <header><h2>{copy.paperTitle}</h2></header>
-    <h2>{copy.abstractTitle}</h2><p>{copy.abstract}</p>
-    <dl className="facts">
-      <div><dt>{copy.parameters}</dt><dd className="num">2,937,527</dd></div>
-      <div><dt>{copy.modelSize}</dt><dd className="num">{XIANGQI_MODEL_SIZE_MB} MB</dd></div>
-    </dl>
+  return <article className="prose engine-about xiangqi-paper">
+    <EngineOverview title={copy.paperTitle} summary={copy.abstract} facts={[
+      [copy.parameters, '2,937,527'], [copy.modelSize, `${XIANGQI_MODEL_SIZE_MB} MB`],
+    ]} />
 
-    <h2>1. {copy.architectureTitle}</h2>
+    <h2>{copy.architectureTitle}</h2>
     <XiangqiArchitecture labels={copy.diagram} />
     <p>{copy.architectureText}</p>
     <p>{copy.transformerText} <Citation index={0} /></p>
 
-    <h2>2. {copy.trainTitle}</h2>
+    <h2>{copy.trainTitle}</h2>
     <p>{copy.trainText}</p>
     <p className="muted small">{copy.trainSource}</p>
 
-    <h2>3. {copy.searchTitle}</h2>
+    <h2>{copy.searchTitle}</h2>
     <p>{copy.searchText} <Citation index={1} /></p>
     <p>{copy.solverText} <Citation index={2} /> <Citation index={3} /></p>
     <ResultsTable caption={copy.inferenceCaption} columns={copy.inferenceColumns} rows={inferenceRows} />
     <p className="muted small table-note">{copy.inferenceSource}</p>
 
-    <h2>4. {copy.resultsTitle}</h2>
+    <h2>{copy.resultsTitle}</h2>
+    <p>{copy.strength}</p>
     <p>{copy.resultsText}</p>
     <ResultsTable caption={copy.resultsCaption} columns={copy.resultsColumns} rows={validationRows.map((row, index) => [copy.checkpoints[index], ...row])} />
     <p className="muted small table-note">{copy.resultsSource}</p>

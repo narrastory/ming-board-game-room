@@ -2,6 +2,7 @@ import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Architecture } from '../components/Architecture';
+import { EngineOverview } from '../components/EngineOverview';
 import { Board } from '../components/board/Board';
 import { PageHeader, SourceLink } from '../components/layout/AppShell';
 import { beginGame, move } from '../game/state';
@@ -12,14 +13,19 @@ import '../styles/learn.css';
 const opening = beginGame();
 const before = opening.frames[0];
 const after = move(opening, 19).frames[1];
-/* Raw results (benchmarks/results/edax-h1.jsonl in Ming-Reversi); score, interval and Elo are derived. */
-const results = [[5, 173, 4, 23], [10, 86, 13, 101], [12, 71, 13, 116], [15, 52, 14, 134]] as const;
+/* Opening-pair bootstrap intervals from Ming-Reversi/benchmarks/strength-report.zh-CN.md. */
+const results = [
+  [5, 175, 2, 23, '83.75–92.00%'],
+  [9, 110, 9, 81, '51.25–63.25%'],
+  [10, 89, 16, 95, '43.50–53.50%'],
+  [12, 69, 9, 122, '32.00–41.50%'],
+  [15, 54, 12, 134, '25.25–34.75%'],
+] as const;
 const minus = (text: string) => text.replace('-', '−');
-const benchmark = results.map(([depth, w, d, l]) => {
+const benchmark = results.map(([level, w, d, l, ci]) => {
   const n = w + d + l, score = (w + d / 2) / n;
-  const half = 1.96 * Math.sqrt(score * (1 - score) / n);
   const elo = Math.round(-400 * Math.log10(1 / score - 1));
-  return { depth, w, d, l, score: (100 * score).toFixed(1) + '%', ci: '±' + (100 * half).toFixed(1) + '%', elo: elo > 0 ? '+' + elo : minus(String(elo)) };
+  return { level, w, d, l, score: (100 * score).toFixed(2) + '%', ci, elo: elo > 0 ? '+' + elo : minus(String(elo)) };
 });
 
 const references = [
@@ -69,31 +75,10 @@ function Rules({ copy }: { copy: typeof learnCopy.en }) {
 function About({ language }: { language: keyof typeof learnCopy }) {
   const copy = learnCopy[language];
   return (
-    <article className="prose">
-      <h2>{copy.overviewTitle}</h2>
-      <p><RichText text={copy.overview} /></p>
-      <dl className="facts">
-        <div><dt>{copy.modelParams}</dt><dd className="num">838,998</dd></div>
-        <div><dt>{copy.modelFile}</dt><dd className="num">1.95 MB</dd></div>
-      </dl>
-      <p className="muted">{copy.modelExecution}</p>
-
-      <h2>{copy.edaxTitle}</h2>
-      <p><RichText text={copy.edax} /></p>
-      <div className="table-wrap">
-        <table className="bench num">
-          <caption>{copy.tableTitle}</caption>
-          <thead><tr>{[...copy.table, ...copy.tableColumns].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-          <tbody>{benchmark.map(row => (
-            <tr key={row.depth}>
-              <th scope="row">{row.depth}</th><td>{row.w}</td><td>{row.d}</td><td>{row.l}</td>
-              <td className="score">{row.score}</td><td>{row.ci}</td><td>{row.elo}</td>
-            </tr>
-          ))}</tbody>
-        </table>
-      </div>
-      <p className="muted small table-note">{copy.tableNote}</p>
-
+    <article className="prose engine-about">
+      <EngineOverview title={copy.overviewTitle} summary={<RichText text={copy.overview} />} facts={[
+        [copy.modelParams, '838,998'], [copy.modelFile, '1.95 MB'],
+      ]} />
       <h2>{copy.architectureTitle}</h2>
       <Architecture language={language} />
       <p><RichText text={copy.architecture} /></p>
@@ -107,8 +92,28 @@ function About({ language }: { language: keyof typeof learnCopy }) {
         ))}
       </div>
 
+      <h2>{copy.trainTitle}</h2>
+      <p><RichText text={copy.trainText} /></p>
+
       <h2>{copy.searchTitle}</h2>
       <p><RichText text={copy.search} /></p>
+      <p className="muted">{copy.modelExecution}</p>
+
+      <h2>{copy.edaxTitle}</h2>
+      <p><RichText text={copy.edax} /></p>
+      <div className="table-wrap">
+        <table className="bench num">
+          <caption>{copy.tableTitle}</caption>
+          <thead><tr>{[...copy.table, ...copy.tableColumns].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+          <tbody>{benchmark.map(row => (
+            <tr key={row.level}>
+              <th scope="row">{row.level}</th><td>{row.w}</td><td>{row.d}</td><td>{row.l}</td>
+              <td className="score">{row.score}</td><td>{row.ci}</td><td>{row.elo}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p className="muted small table-note">{copy.tableNote}</p>
 
       <h2>{copy.thanksTitle}</h2>
       <p><RichText text={copy.thanks} /></p>

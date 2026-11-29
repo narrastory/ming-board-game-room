@@ -6,13 +6,13 @@ import { useId, type ReactNode } from 'react';
 type Lang = 'zh' | 'en';
 const text = {
   zh: {
-    caption: '图 1　MingNet 网络结构。(a) 整体结构：输入经 3×3 卷积升到 80 个通道，经过 9 个积木组成的主干，再由三个输出头分别给出落子概率、胜/和/负与终局子差、每格终局归属。(b)–(d) 三种积木的内部结构，⊕ 表示残差相加。',
+    caption: '图 1　MingNet H1 网络结构。(a) 棋盘卷积特征与 6 个全局标量的线性投影相加，经 9 个主干块后送入策略、价值和归属头。价值头同时预测胜和负与终局子差。(b)–(d) 三类主干块，⊕ 表示残差相加。',
     a: '(a) 整体结构', b: '(b) 卷积块 C', c: '(c) 棋线混合块 L', d: '(d) 注意力块 A',
-    input: '输入', stem: '主干入口', trunk: '主干：9 个积木，宽度 80', policy: '策略头', value: '价值头', owner: '归属头',
+    input: '输入', stem: '输入投影', trunk: '主干：9 个块，宽度 80', policy: '策略头', value: '价值头', owner: '归属头',
     shape: '80 × 8 × 8',
   },
   en: {
-    caption: 'Figure 1. The MingNet architecture. (a) Overview: a 3×3 convolution lifts the input to 80 channels, a trunk of 9 blocks processes it, and three heads output move probabilities, win/draw/loss with the final disc difference, and the final owner of every square. (b)–(d) Inside each block type; ⊕ denotes a residual addition.',
+    caption: 'Figure 1. MingNet H1. (a) The stem adds a projection of six global scalars to the board features. Nine trunk blocks feed the policy, value and ownership heads. The value head predicts the outcome distribution and final disc margin. (b)–(d) The three block types. ⊕ denotes residual addition.',
     a: '(a) Overview', b: '(b) Convolution block C', c: '(c) Line-mixing block L', d: '(d) Attention block A',
     input: 'Input', stem: 'Stem', trunk: 'Trunk: 9 blocks, width 80', policy: 'Policy head', value: 'Value head', owner: 'Ownership head',
     shape: '80 × 8 × 8',
@@ -41,7 +41,7 @@ function Overview({ t }: { t: typeof text.en }) {
   const x0 = 236, w = 30, gap = 8;
   const trunkEnd = x0 + blocks.length * w + (blocks.length - 1) * gap;
   const heads = [
-    { y: 34, name: t.policy, out: <>π ∈ Δ<tspan className="sup" dy="-6">64</tspan></> },
+    { y: 34, name: t.policy, out: <>logits ∈ ℝ<tspan className="sup" dy="-6">64</tspan></> },
     { y: 104, name: t.value, out: <>(p<tspan className="sub" dy="4">W</tspan><tspan dy="-4">, p</tspan><tspan className="sub" dy="4">D</tspan><tspan dy="-4">, p</tspan><tspan className="sub" dy="4">L</tspan><tspan dy="-4">), ŝ</tspan></> },
     { y: 174, name: t.owner, out: <>ô ∈ [−1, 1]<tspan className="sup" dy="-6">64</tspan></> },
   ];
@@ -70,8 +70,9 @@ function Overview({ t }: { t: typeof text.en }) {
 
       <FigureArrow marker={marker} d="M118 122H146" />
       <rect x="148" y="92" width="66" height="60" rx="4" className="fig-box" />
-      <text x="181" y="117" className="fig-label" textAnchor="middle">{t.stem}</text>
-      <text x="181" y="136" className="fig-small" textAnchor="middle">Conv 3×3</text>
+      <text x="181" y="110" className="fig-label" textAnchor="middle">{t.stem}</text>
+      <text x="181" y="127" className="fig-small" textAnchor="middle">Conv 3×3</text>
+      <text x="181" y="142" className="fig-small" textAnchor="middle">+ Linear(s)</text>
       <FigureArrow marker={marker} d="M214 122H234" />
 
       {/* trunk */}
@@ -148,7 +149,7 @@ export function Architecture({ language }: { language: Lang }) {
   const qk = <>softmax(QK<tspan className="sup" dy="-5">⊤</tspan><tspan dy="5">/√d + B) V</tspan></>;
   return (
     <figure className="paper-figure">
-      <div className="fig-scroll"><Overview t={t} /></div>
+      <div className="fig-scroll" role="region" aria-label={t.a} tabIndex={0}><Overview t={t} /></div>
       <div className="fig-panels">
         <BlockPanel title={t.b} color="var(--fig-c)" skips={[[-1, 5]]} ops={[
           { label: 'Conv 3×3' }, { label: 'GroupNorm · ReLU' }, { label: 'Global pooling bias', kind: 'core' },

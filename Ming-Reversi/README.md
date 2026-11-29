@@ -4,9 +4,11 @@
 
 **A 1.7 MB Othello (Reversi) engine: a small policy-value network plus Gumbel AlphaZero search and an exact endgame solver.**
 
+[Architecture](#architecture) · [Training](#training-method) · [Search](#inference-and-search) · [Strength](#strength) · [Usage](#usage)
+
 ## Overview
 
-| | |
+| Item | Specification |
 |---|---|
 | Model | MingNet H1 (`ming-reversi-h1`) |
 | Parameters | 838,998 |
@@ -14,7 +16,44 @@
 | Type | AlphaZero-style deep learning: policy-value network + Gumbel MCTS. An α-β exact solver takes over at ≤14 empty squares |
 | Runs on | CPU / CUDA via PyTorch, or in the browser via ONNX Runtime Web (WASM / WebGPU) |
 
-### How it was trained
+## Architecture
+
+![MingNet H1: four input planes, nine trunk blocks, and policy, value and ownership heads](docs/model-architecture.en.png)
+
+The trunk has width 80 and the block layout `clcalclca`: 4 convolution blocks (c), 3 line-mixing blocks (l) and 2 attention blocks (a). Convolutions capture local shapes, line mixers carry information along flipping directions, and attention handles long-range relations.
+
+**Input.** Everything is encoded from the side to move's perspective. There are 4 planes of 8×8 (own discs, opponent discs, own legal moves, opponent legal moves). The network also computes 6 scalars internally: empties/60, parity of empties, own and opponent mobility/16, and own and opponent disc counts/64.
+
+**c · convolution block** (128,400 params). A residual block with global-pooling bias:
+
+```
+u = ReLU(GroupNorm(Conv3×3(x)))
+y = u + Linear([mean(u), max(u)])
+x = ReLU(x + GroupNorm(Conv3×3(y)))
+```
+
+**l · line-mixing block** (66,768 params). This block is specific to Othello. Discs flip only along straight lines, so the block splits the board into 60 lines across 4 directions (rows, columns, diagonals, anti-diagonals). Channels form 8 groups, and each group learns an 8×8 position-mixing matrix per direction. One layer can therefore pass information along a whole line. A 1×1 convolution fuses the four directions, followed by a global-pooling bias and a channel MLP (2× expansion), all with residual connections. In the ONNX export the line matrices are expanded into dense 64×64 matrix multiplications. This is about 2× faster in WASM than index gathering, at the same file size.
+
+**a · attention block** (52,224 params). Global self-attention over the 64 squares: 4 heads of 20 dimensions, pre-LayerNorm and a 2× MLP. It uses a learned relative-position bias with 36 classes keyed by (|Δrow|, |Δcol|), where (a, b) and (b, a) share a class. The bias is invariant under all 8 board symmetries. Class (k, 0) means "same row or column, distance k" and class (k, k) means "same diagonal, distance k".
+
+```math
+\operatorname{Attn}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{20}}+B\right)V
+```
+
+The attention bias $B_{ij}$ looks up one of 36 offset classes. Meanings of the indices are shared across all four attention heads, with separately learned weights in each head.
+
+**Heads**
+
+| Output | Structure | Meaning |
+|---|---|---|
+| Policy | 1×1 conv 80→40 → ReLU → 1×1 conv 40→1 | 64 move logits, illegal moves masked |
+| Win/draw/loss | [mean, max, 6 scalars] → Linear 166→80 → ReLU → Linear 80→3 | Outcome for the side to move |
+| Disc margin | shared hidden layer → Linear 80→1 → tanh | Final disc difference / 64 |
+| Ownership | 1×1 conv 80→1 → tanh | Final owner of each square |
+
+**Parameter breakdown:** stem 3,600 (0.4%) · 4 convolution blocks 513,600 (61.2%) · 3 line-mixing blocks 200,304 (23.9%) · 2 attention blocks 104,448 (12.4%) · heads 17,046 (2.0%). **Total 838,998.**
+
+## Training method
 
 H1 was trained in three stages. The training code and data are not part of this repository, only the resulting weights.
 
@@ -29,6 +68,18 @@ H1 was trained in three stages. The training code and data are not part of this 
 The fine-tune halved the value error on held-out level-17 positions, from 9.96 to 4.49 discs. Move agreement with the engines on held-out games rose from 53.8% to 60.1%. At 64 simulations per side, H1 scores 55.1% against l80c and 69.5% against R1455 (400 games each).
 
 The Egaroucid data may not be redistributed under its terms, so it is not included. Download it from the Egaroucid website.
+
+## Inference and search
+
+The Web UI uses the same H1 weights with batched ONNX Runtime Web evaluation and PUCT. The exact endgame solver uses the selected difficulty’s empty-square threshold and time budget. Engine benchmarks below use the native Gumbel configuration.
+
+Gumbel AlphaZero search ([Danihelka et al., 2022](https://openreview.net/forum?id=bERaNdoegnO)) is implemented in C++:
+
+- **Root.** The search keeps 16 candidate moves. In play no Gumbel noise is added, so the result is deterministic. Sequential halving allocates the simulations, and the final move is chosen from the improved policy using completed Q-values.
+- **Non-root nodes** select moves deterministically from the improved policy.
+- **Symmetry.** Each position is fed to the network under one of the 8 board symmetries, chosen by its hash. This acts as a free symmetry ensemble.
+- **Endgame.** At ≤14 empties the whole move is solved exactly by α-β search with a transposition table. Leaves with ≤10 empties use exact values instead of the network.
+- **Batching.** Several search trees advance in parallel threads, and their pending leaves are batched into one network call.
 
 ## Strength
 
@@ -45,53 +96,6 @@ The Egaroucid data may not be redistributed under its terms, so it is not includ
 - **Opponent:** Edax ran single-threaded with no opening book. Each level used 100 random 8-move openings, and each opening was played once with each colour. All games were played to the end.
 - **The search matters:** the raw policy network without search scores only 1.75% against Level 10.
 - **Full report:** [benchmarks/strength-report.zh-CN.md](benchmarks/strength-report.zh-CN.md) (Chinese) has confidence intervals, policy-only results and per-opening outcomes.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    A["Input 4×8×8<br/>own · opponent · own legal · opponent legal"] --> S["3×3 conv → 80 channels<br/>+ linear projection of 6 global scalars<br/>GroupNorm · ReLU"]
-    G["6 global scalars<br/>empties · parity · mobility ×2 · disc count ×2"] --> S
-    S --> B1["c"] --> B2["l"] --> B3["c"] --> B4["a"] --> B5["l"] --> B6["c"] --> B7["l"] --> B8["c"] --> B9["a"]
-    B9 --> P["Policy head<br/>64 move logits"]
-    B9 --> V["Value head<br/>win/draw/loss · final disc margin"]
-    B9 --> O["Ownership head<br/>final owner of each square"]
-```
-
-The trunk has width 80 and the block layout `clcalclca`: 4 convolution blocks (c), 3 line-mixing blocks (l) and 2 attention blocks (a). Convolutions capture local shapes, line mixers carry information along flipping directions, and attention handles long-range relations.
-
-**Input.** Everything is encoded from the side to move's perspective. There are 4 planes of 8×8 (own discs, opponent discs, own legal moves, opponent legal moves). The network also computes 6 scalars internally: empties/60, parity of empties, own and opponent mobility/16, and own and opponent disc counts/64.
-
-**c · convolution block** (128,400 params). A residual block with global-pooling bias:
-
-```
-y = ReLU(GroupNorm(Conv3×3(x)))
-y = y + Linear([mean(y), max(y)])
-x = ReLU(x + GroupNorm(Conv3×3(y)))
-```
-
-**l · line-mixing block** (66,768 params). This block is specific to Othello. Discs flip only along straight lines, so the block splits the board into 60 lines across 4 directions (rows, columns, diagonals, anti-diagonals). Channels form 8 groups, and each group learns an 8×8 position-mixing matrix per direction. One layer can therefore pass information along a whole line. A 1×1 convolution fuses the four directions, followed by a global-pooling bias and a channel MLP (2× expansion), all with residual connections. In the ONNX export the line matrices are expanded into dense 64×64 matrix multiplications. This is about 2× faster in WASM than index gathering, at the same file size.
-
-**a · attention block** (52,224 params). Global self-attention over the 64 squares: 4 heads of 20 dimensions, pre-LayerNorm and a 2× MLP. It uses a learned relative-position bias with 36 classes keyed by (|Δrow|, |Δcol|), where (a, b) and (b, a) share a class. The bias is invariant under all 8 board symmetries. Class (k, 0) means "same row or column, distance k" and class (k, k) means "same diagonal, distance k".
-
-**Heads**
-
-| Output | Structure | Meaning |
-|---|---|---|
-| Policy | 1×1 conv 80→40 → ReLU → 1×1 conv 40→1 | 64 move logits, illegal moves masked |
-| Win/draw/loss | [mean, max, 6 scalars] → Linear 166→80 → ReLU → Linear 80→3 | Outcome for the side to move |
-| Disc margin | shared hidden layer → Linear 80→1 → tanh | Final disc difference / 64 |
-| Ownership | 1×1 conv 80→1 → tanh | Final owner of each square |
-
-**Parameter breakdown:** stem 3,600 (0.4%) · 4 convolution blocks 513,600 (61.2%) · 3 line-mixing blocks 200,304 (23.9%) · 2 attention blocks 104,448 (12.4%) · heads 17,046 (2.0%). **Total 838,998.**
-
-**Search.** Gumbel AlphaZero search ([Danihelka et al., 2022](https://openreview.net/forum?id=bERaNdoegnO)) is implemented in C++:
-
-- **Root.** The search keeps 16 candidate moves. In play no Gumbel noise is added, so the result is deterministic. Sequential halving allocates the simulations, and the final move is chosen from the improved policy using completed Q-values.
-- **Non-root nodes** select moves deterministically from the improved policy.
-- **Symmetry.** Each position is fed to the network under one of the 8 board symmetries, chosen by its hash. This acts as a free symmetry ensemble.
-- **Endgame.** At ≤14 empties the whole move is solved exactly by α-β search with a transposition table. Leaves with ≤10 empties use exact values instead of the network.
-- **Batching.** Several search trees advance in parallel threads, and their pending leaves are batched into one network call.
 
 ## Usage
 
