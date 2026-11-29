@@ -1,179 +1,168 @@
 # Ming-Reversi
 
-**一个只有 1.7 MB 的黑白棋（Othello）神经网络引擎。**
+**English** | [简体中文](README.zh-CN.md)
 
-Ming-Reversi 由一个 83.9 万参数的策略-价值网络 **MingNet** 和 C++ 实现的 Gumbel AlphaZero 搜索组成，残局阶段切换为精确求解。权重以 FP16 存储只有 1.7 MB（ONNX 1.95 MB），可以直接放进静态网页，在浏览器里用 WebAssembly / WebGPU 运行，同时棋力可以和经典引擎 Edax 的中等深度搜索抗衡。
+**A 1.7 MB Othello (Reversi) engine: a small policy-value network plus Gumbel AlphaZero search and an exact endgame solver.**
+
+## Overview
 
 | | |
 |---|---|
-| 参数量 | 838,998 |
-| 权重大小 | 1.7 MB（PyTorch, FP16）/ 1.95 MB（ONNX, FP16） |
-| 对 Edax 深度 10 | 得分率 46.3%（200 局） |
-| 对 Edax 深度 5 | 得分率 87.5%（200 局） |
-| 搜索 | Gumbel AlphaZero 多树批量搜索，≤14 空精确求解 |
+| Model | MingNet H1 (`ming-reversi-h1`) |
+| Parameters | 838,998 |
+| Weight size | 1.7 MB PyTorch FP16 (`.pt`), 1.95 MB ONNX FP16 (`.onnx`) |
+| Type | AlphaZero-style deep learning: policy-value network + Gumbel MCTS. An α-β exact solver takes over at ≤14 empty squares |
+| Runs on | CPU / CUDA via PyTorch, or in the browser via ONNX Runtime Web (WASM / WebGPU) |
 
-## 与 Edax 的对战
+### How it was trained
 
-对手为 [Edax 4.7](https://github.com/abulmo/edax-reversi)（官方 Windows x86-64-v3 版本，单线程，关闭开局库，固定搜索深度）。Ming-Reversi 每步 400 次模拟，剩余 14 个空格起整步精确求解。每个深度用 100 个随机 8 手开局，每个开局双方各执黑一次，共 200 局，所有对局下到终局。
+H1 was trained in three stages. The training code and data are not part of this repository, only the resulting weights.
 
-| Edax 深度 | 胜 | 和 | 负 | Ming-Reversi 得分率 | 约合 Elo 差 | 平均子差 | 子差中位数 |
-|---|---|---|---|---|---|---|---|
-| 5 | 173 | 4 | 23 | **87.5%** | +338 | +0.6 | +3 |
-| 10 | 86 | 13 | 101 | **46.3%** | −26 | −16.1 | −6 |
-| 12 | 71 | 13 | 116 | **38.8%** | −80 | −19.5 | −22 |
-| 15 | 52 | 14 | 134 | **29.5%** | −151 | −24.1 | −30 |
+1. **Self-play.** An earlier AlphaZero self-play run with Gumbel MCTS trained for 1,479 rounds. Its best checkpoint, R1455, has 272k parameters.
+2. **Distillation (two rounds).** R1455 played games with a much larger search than in play: 128/256 Gumbel simulations per move, with exact solving at ≤14 empties. Larger student networks were trained on the visit distributions and results of those games. A second round used the best student as the teacher. This produced **l80c**, the architecture released here, which scores 62.4% against R1455 at equal search.
+3. **Fine-tuning on Egaroucid data.** l80c was fine-tuned for one pass over 38.58M positions from the public [Egaroucid](https://www.egaroucid.nyanyan.dev/) datasets:
+   - **25.5M board positions with Egaroucid level-17 evaluations.** These train the value outputs.
+   - **13.0M positions from Egaroucid self-play games, taken after 8–20 random opening moves.** The move played trains the policy, the game's final score trains the value, and the final board trains the ownership head.
+   - **Validation** used 65,535 positions labelled by Edax at depth 15, with a score for every legal move.
+   - **Settings:** batch 1024 (about 37,400 steps), learning rate 6e-4 annealed over the pass, about 58 minutes on one RTX 5070 Ti.
 
-- 得分率 =（胜 + 0.5 × 和）/ 局数。200 局的 95% 置信区间约为 ±7 个百分点。
-- 赢棋多为小胜，输棋常是大比分（深度 5 时得分率 87.5%，平均子差却只有 +0.6），这是因为网络优化的是胜率而不是子差。
-- 对局环境：AMD Ryzen 9 9950X + NVIDIA RTX 5070 Ti。复现方法见[下文](#复现对-edax-的测试)。
+The fine-tune halved the value error on held-out level-17 positions, from 9.96 to 4.49 discs. Move agreement with the engines on held-out games rose from 53.8% to 60.1%. At 64 simulations per side, H1 scores 55.1% against l80c and 69.5% against R1455 (400 games each).
 
-## 模型结构
+The Egaroucid data may not be redistributed under its terms, so it is not included. Download it from the Egaroucid website.
+
+## Strength
+
+**With 400 simulations per move, H1 plays at about the level of Edax 4.7 Level 10.** Against it, H1 scores 48.5% (95% CI 43.5–53.5%), about −10 Elo.
+
+| Edax 4.7 level | W / D / L (200 games) | H1 score | Relative Elo |
+|---|---|---|---|
+| 5 | 175 / 2 / 23 | **88.0%** | +346 |
+| 9 | 110 / 9 / 81 | **57.3%** | +51 |
+| 10 | 89 / 16 / 95 | **48.5%** | −10 |
+| 12 | 69 / 9 / 122 | **36.8%** | −94 |
+| 15 | 54 / 12 / 134 | **30.0%** | −147 |
+
+- **Opponent:** Edax ran single-threaded with no opening book. Each level used 100 random 8-move openings, and each opening was played once with each colour. All games were played to the end.
+- **The search matters:** the raw policy network without search scores only 1.75% against Level 10.
+- **Full report:** [benchmarks/strength-report.zh-CN.md](benchmarks/strength-report.zh-CN.md) (Chinese) has confidence intervals, policy-only results and per-opening outcomes.
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    A["输入 4×8×8<br/>己方子 · 对方子 · 己方合法落点 · 对方合法落点"] --> S["3×3 卷积 → 80 通道<br/>+ 6 个全局标量的线性投影<br/>GroupNorm · ReLU"]
-    G["全局标量 ×6<br/>空格数 · 奇偶 · 双方行动力 · 双方子数"] --> S
-    S --> B1["c  卷积块"] --> B2["l  棋线混合块"] --> B3["c  卷积块"] --> B4["a  注意力块"] --> B5["l  棋线混合块"] --> B6["c  卷积块"] --> B7["l  棋线混合块"] --> B8["c  卷积块"] --> B9["a  注意力块"]
-    B9 --> P["策略头<br/>64 个落点 logits"]
-    B9 --> V["价值头<br/>胜/和/负 · 终局子差"]
-    B9 --> O["归属头<br/>每格终局归属"]
+    A["Input 4×8×8<br/>own · opponent · own legal · opponent legal"] --> S["3×3 conv → 80 channels<br/>+ linear projection of 6 global scalars<br/>GroupNorm · ReLU"]
+    G["6 global scalars<br/>empties · parity · mobility ×2 · disc count ×2"] --> S
+    S --> B1["c"] --> B2["l"] --> B3["c"] --> B4["a"] --> B5["l"] --> B6["c"] --> B7["l"] --> B8["c"] --> B9["a"]
+    B9 --> P["Policy head<br/>64 move logits"]
+    B9 --> V["Value head<br/>win/draw/loss · final disc margin"]
+    B9 --> O["Ownership head<br/>final owner of each square"]
 ```
 
-主干宽度 80，布局 `clcalclca`：4 个卷积块、3 个棋线混合块、2 个注意力块交替排列。卷积负责相邻格子的局部形状，棋线混合块沿翻子方向传递信息，注意力块负责全盘的远距离关系。
+The trunk has width 80 and the block layout `clcalclca`: 4 convolution blocks (c), 3 line-mixing blocks (l) and 2 attention blocks (a). Convolutions capture local shapes, line mixers carry information along flipping directions, and attention handles long-range relations.
 
-### 输入
+**Input.** Everything is encoded from the side to move's perspective. There are 4 planes of 8×8 (own discs, opponent discs, own legal moves, opponent legal moves). The network also computes 6 scalars internally: empties/60, parity of empties, own and opponent mobility/16, and own and opponent disc counts/64.
 
-全部以**行棋方视角**编码，网络对黑白对称：
-
-| 输入 | 内容 |
-|---|---|
-| 4 个 8×8 平面 | 己方棋子、对方棋子、己方合法落点、对方合法落点 |
-| 6 个全局标量（网络内部计算） | 空格数 / 60、空格数奇偶、己方行动力 / 16、对方行动力 / 16、己方子数 / 64、对方子数 / 64 |
-
-### 三种积木
-
-**c · 卷积块**（128,400 参数）：带全局池化偏置的残差块。
+**c · convolution block** (128,400 params). A residual block with global-pooling bias:
 
 ```
 y = ReLU(GroupNorm(Conv3×3(x)))
-y = y + Linear([mean(y), max(y)])        # 全盘均值和最大值偏置每个通道
+y = y + Linear([mean(y), max(y)])
 x = ReLU(x + GroupNorm(Conv3×3(y)))
 ```
 
-**l · 棋线混合块**（66,768 参数）：专为黑白棋设计。翻子只沿 8 个方向的直线发生，所以把棋盘拆成 4 个方向（行、列、主对角线、副对角线）共 60 条线。通道分成 8 组，每组每个方向学习一个 8×8 的“线内位置混合矩阵”，一层就能把信息传遍整条线，作用相当于沿线方向的全连接。四个方向的结果拼接后用 1×1 卷积融合，再加全局池化偏置和通道 MLP（扩展 2 倍），均为残差连接。导出 ONNX 时，线内矩阵在图内展开成 64×64 的稠密矩阵，计算全部变成矩阵乘法，在 WebAssembly 中比索引收集快约 2 倍，文件大小不变。
+**l · line-mixing block** (66,768 params). This block is specific to Othello. Discs flip only along straight lines, so the block splits the board into 60 lines across 4 directions (rows, columns, diagonals, anti-diagonals). Channels form 8 groups, and each group learns an 8×8 position-mixing matrix per direction. One layer can therefore pass information along a whole line. A 1×1 convolution fuses the four directions, followed by a global-pooling bias and a channel MLP (2× expansion), all with residual connections. In the ONNX export the line matrices are expanded into dense 64×64 matrix multiplications. This is about 2× faster in WASM than index gathering, at the same file size.
 
-**a · 注意力块**（52,224 参数）：64 个格子之间的全局自注意力（4 头，每头 20 维，前置 LayerNorm，MLP 扩展 2 倍）。位置信息使用**可学习的相对位置偏置**：两个格子按 (|行距|, |列距|) 归入 36 类（(a, b) 与 (b, a) 视为同一类），每个头每类一个偏置值，加在注意力分数上。这样的偏置在棋盘的 8 种旋转/翻转下完全不变；其中 (k, 0) 恰好是“同行或同列相距 k”，(k, k) 恰好是“同一对角线相距 k”，注意力可以直接学会更关注能互相翻子的格子。
+**a · attention block** (52,224 params). Global self-attention over the 64 squares: 4 heads of 20 dimensions, pre-LayerNorm and a 2× MLP. It uses a learned relative-position bias with 36 classes keyed by (|Δrow|, |Δcol|), where (a, b) and (b, a) share a class. The bias is invariant under all 8 board symmetries. Class (k, 0) means "same row or column, distance k" and class (k, k) means "same diagonal, distance k".
 
-### 输出头
+**Heads**
 
-| 输出 | 结构 | 含义 |
+| Output | Structure | Meaning |
 |---|---|---|
-| 策略 | 1×1 卷积 80→40 → ReLU → 1×1 卷积 40→1 | 64 个落点的 logits，非法落点被屏蔽 |
-| 胜/和/负 | [全盘均值, 全盘最大值, 6 个标量] → Linear 166→80 → ReLU → Linear 80→3 | 行棋方的胜、和、负概率 |
-| 终局子差 | 与上共享隐藏层 → Linear 80→1 → tanh | 预测终局子差 / 64 |
-| 归属 | 1×1 卷积 80→1 → tanh | 每一格终局属于哪一方 |
+| Policy | 1×1 conv 80→40 → ReLU → 1×1 conv 40→1 | 64 move logits, illegal moves masked |
+| Win/draw/loss | [mean, max, 6 scalars] → Linear 166→80 → ReLU → Linear 80→3 | Outcome for the side to move |
+| Disc margin | shared hidden layer → Linear 80→1 → tanh | Final disc difference / 64 |
+| Ownership | 1×1 conv 80→1 → tanh | Final owner of each square |
 
-### 参数分布
+**Parameter breakdown:** stem 3,600 (0.4%) · 4 convolution blocks 513,600 (61.2%) · 3 line-mixing blocks 200,304 (23.9%) · 2 attention blocks 104,448 (12.4%) · heads 17,046 (2.0%). **Total 838,998.**
 
-| 部分 | 参数量 | 占比 |
-|---|---|---|
-| 输入层（卷积 + 标量投影 + 归一化） | 3,600 | 0.4% |
-| 4 个卷积块 | 513,600 | 61.2% |
-| 3 个棋线混合块 | 200,304 | 23.9% |
-| 2 个注意力块 | 104,448 | 12.4% |
-| 输出头 | 17,046 | 2.0% |
-| **合计** | **838,998** | |
+**Search.** Gumbel AlphaZero search ([Danihelka et al., 2022](https://openreview.net/forum?id=bERaNdoegnO)) is implemented in C++:
 
-## 搜索
+- **Root.** The search keeps 16 candidate moves. In play no Gumbel noise is added, so the result is deterministic. Sequential halving allocates the simulations, and the final move is chosen from the improved policy using completed Q-values.
+- **Non-root nodes** select moves deterministically from the improved policy.
+- **Symmetry.** Each position is fed to the network under one of the 8 board symmetries, chosen by its hash. This acts as a free symmetry ensemble.
+- **Endgame.** At ≤14 empties the whole move is solved exactly by α-β search with a transposition table. Leaves with ≤10 empties use exact values instead of the network.
+- **Batching.** Several search trees advance in parallel threads, and their pending leaves are batched into one network call.
 
-`ming_reversi.MCTS` 是 C++ 实现的 Gumbel AlphaZero 搜索（Danihelka et al., 2022）：
+## Usage
 
-- 根节点取 16 个候选着法（对弈时不加 Gumbel 噪声，取先验最高的 16 个，搜索结果完全确定），按序贯减半（Sequential Halving）分配模拟次数，最终按补全 Q 值的改进策略选点；非根节点按改进策略确定性选择。
-- 推理时，每个局面按哈希固定选择 8 种棋盘对称之一输入网络，再把策略映射回原棋盘，相当于免费的对称集成。
-- 根节点剩余 ≤ 14 个空格时整步精确求解，树内叶子 ≤ 10 个空格时用精确值代替网络估值。精确求解器是带置换表的 α-β 搜索。
-- 多棵搜索树并行推进（多线程），所有树的待评估叶子合并成一个批次送入网络。
-
-## 快速开始
-
-需要 Python ≥ 3.10、PyTorch、NumPy，以及支持 C++20 的编译器（GCC ≥ 10、Clang ≥ 12 或 MSVC 2022）。
+Requirements: Python ≥ 3.10, PyTorch, NumPy and a C++20 compiler (GCC ≥ 10, Clang ≥ 12 or MSVC 2022).
 
 ```bash
-git clone <this repo> Ming-Reversi && cd Ming-Reversi
 pip install -e .
-python -m pytest -q tests          # 7 项测试
-python examples/play.py            # 在终端里和引擎下棋（你执黑）
-python examples/analyze.py f5d6c3d3c4
+python -m pytest -q tests                  # 7 tests
+python examples/analyze.py f5d6c3d3c4      # analyse a position
 ```
 
-Windows 上若使用 MinGW（例如 w64devkit），可以运行 `python setup.py build_ext --inplace --compiler=mingw32`。设置环境变量 `MING_REVERSI_NATIVE_ARCH=1` 会按本机 CPU 优化编译。
+On Windows with MinGW (e.g. w64devkit) use `python setup.py build_ext --inplace --compiler=mingw32`. Set `MING_REVERSI_NATIVE_ARCH=1` to compile for the local CPU.
 
-### Python 接口
+### Python API
 
 ```python
-from ming_reversi import Board, Engine, parse_square, square_name
+from ming_reversi import Board, Engine, parse_square
 
-engine = Engine.load()                 # 加载自带权重，有 CUDA 时自动使用 GPU（FP16）
+engine = Engine.load()               # bundled weights, CUDA FP16 if available
 board = Board()
 board.play(parse_square("f5"))
 
 analysis = engine.analyze(board, simulations=400)
-print(analysis.best, analysis.value, analysis.exact)   # 例如 'd6', 胜率差, 是否精确解
+print(analysis.best, analysis.value, analysis.exact)
 for move in analysis.moves:
     print(move.move, move.visits, move.value)
 
 board.play(engine.best_move(board, simulations=400))
 ```
 
-- `Board`：位棋盘。a1 为 0、h8 为 63，编号为 `行 × 8 + 列`。强制弃权自动处理，提供 `legal_moves()`（64 位掩码）、`play()`、`is_terminal()`、`counts()`、`outcome_for(color)`、`encode()` 等。
-- `MingNet` / `load_model()`：网络本体，`forward` 返回 `Output(logits, wdl, score, ownership)`。
-- `MCTS`：可同时搜索多个局面，`search(model, simulations=n)` 返回每个根节点的访问次数、改进策略和选中的着法。
-- `solve_endgame(board)`：精确求解（≤ 20 个空格），返回（胜负值，全部最优着法的掩码）。
+| Name | Purpose |
+|---|---|
+| `Board` | Bitboard with a1 = 0 … h8 = 63 (`row × 8 + col`). Forced passes are automatic. It provides `legal_moves()` (64-bit mask), `play()`, `is_terminal()`, `counts()`, `outcome_for(color)` and `encode()` |
+| `MingNet`, `load_model()` | The network. `forward` returns `Output(logits, wdl, score, ownership)` |
+| `MCTS` | Searches several positions at once. `search(model, simulations=n)` returns visits, the improved policy and the chosen move per root |
+| `solve_endgame(board)` | Exact solve for ≤20 empties. Returns (outcome, mask of all optimal moves) |
 
-### 导出到浏览器
+### Export to ONNX
 
 ```bash
 pip install -e ".[onnx]"
 python tools/export_onnx.py ming_reversi/weights/ming-reversi-h1.onnx
 ```
 
-ONNX 模型的输入为 `states`（float32 [B,4,8,8]），输出为 `policy`、`wdl`、`score`、`ownership`，可直接用 [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/) 在浏览器里推理。参考速度（Chrome，4 线程 WASM）：每秒约 600–800 次局面评估。仓库自带的 `ming-reversi-h1.onnx` 即由此脚本生成。
+The model takes input `states` (float32 `[B,4,8,8]`) and returns `policy`, `wdl`, `score` and `ownership`. It runs directly in [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/). In Chrome with 4-thread WASM it evaluates about 600–800 positions per second.
 
-## 复现对 Edax 的测试
+### Reproduce the Edax benchmark
+
+Download Edax 4.7 and `eval.7z` from the [Edax releases](https://github.com/abulmo/edax-reversi/releases). Put `eval.dat` in a `data/` folder next to the executable, then run:
 
 ```bash
-# 从 https://github.com/abulmo/edax-reversi/releases 下载 Edax 及其 eval.dat（放在可执行文件旁的 data/ 目录）
-python benchmarks/edax_match.py --edax path/to/wEdax-x86-64-v3.exe --depth 10 --pairs 100 --simulations 400
+python benchmarks/edax_match.py --edax path/to/wEdax-x86-64-v3.exe --depth 10 --pairs 100 \
+    --seed 20261129 --simulations 400 --edax-processes 16 --workers 8
 ```
 
-开局由固定种子生成，同样的参数会得到同样的开局。上表的原始结果保存在 `benchmarks/results/edax-h1.jsonl`。
-
-## 目录结构
+## Layout
 
 ```
 Ming-Reversi/
-├── cpp/                      # C++20 核心
-│   ├── board.hpp / board.cpp     位棋盘、合法着法、翻子
-│   ├── endgame.cpp               精确残局求解
-│   ├── search.hpp / search_tree.cpp / search_forest.cpp   Gumbel MCTS
-│   └── bindings.cpp / search_bindings.cpp                 pybind11 绑定
-├── ming_reversi/
-│   ├── network.py            # MingNet 模型结构
-│   ├── search.py             # 搜索接口
-│   ├── engine.py             # 高层接口：加载权重、分析、选点
-│   └── weights/
-│       ├── ming-reversi-h1.pt     PyTorch 权重（FP16，1.7 MB）
-│       └── ming-reversi-h1.onnx   ONNX 权重（FP16，1.95 MB）
-├── examples/                 # 终端对弈、局面分析
-├── benchmarks/edax_match.py  # 与 Edax 对战
-├── tools/export_onnx.py      # 导出 ONNX
-└── tests/                    # 棋盘、残局求解、模型、引擎测试
+├── cpp/            C++20 core: bitboard, exact endgame solver, Gumbel MCTS, pybind11 bindings
+├── ming_reversi/   Python package (network.py, search.py, engine.py) and weights/
+├── benchmarks/     Edax match script, raw results, full strength report
+├── examples/       Position analysis example
+├── tools/          ONNX export
+└── tests/
 ```
 
-## 许可证
+## License and acknowledgements
 
-[MIT](LICENSE)
+The code and weights are released under the [MIT](LICENSE) license.
 
-## 致谢
-
-- [Edax](https://github.com/abulmo/edax-reversi)（Richard Delorme）：用作对战基准。
-- Gumbel AlphaZero 搜索参考 Danihelka et al., *Policy improvement by planning with Gumbel*, ICLR 2022；全局池化偏置的思路来自 KataGo。
+- [Edax](https://github.com/abulmo/edax-reversi) (Richard Delorme) is the benchmark opponent and labelled the validation set.
+- Part of the training data comes from [Egaroucid](https://www.egaroucid.nyanyan.dev/).
+- The search follows Danihelka et al., *Policy improvement by planning with Gumbel*, ICLR 2022. The global-pooling bias comes from KataGo.
