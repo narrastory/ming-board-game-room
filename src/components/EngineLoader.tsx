@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { XIANGQI_MODEL_SIZE_MB } from '../config';
+import { QUORIDOR_MODEL_SIZE_MB, XIANGQI_MODEL_SIZE_MB } from '../config';
 import { beginGame } from '../game/state';
 import { useBackendLabel, type EngineLoadView } from '../engine/loader';
 import { Board } from './board/Board';
 
 const opening = beginGame().frames[0];
-type Game = 'reversi' | 'gomoku' | 'xiangqi';
+type Game = 'reversi' | 'gomoku' | 'xiangqi' | 'quoridor';
+const modelSize: Partial<Record<Game, string>> = { xiangqi: XIANGQI_MODEL_SIZE_MB, quoridor: QUORIDOR_MODEL_SIZE_MB };
 
 function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: Game }) {
   const { t, i18n } = useTranslation();
@@ -32,7 +33,7 @@ function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: Gam
       </div>
       <p className="muted num">
         {downloading && <span>{t('loader.download', { loaded: format.format(state.loaded / 1e6), total: format.format(state.total / 1e6) })}</span>}
-        {' '}{t(copy + '.note', { size: XIANGQI_MODEL_SIZE_MB })}
+        {' '}{t(copy + '.note', { size: modelSize[game] })}
       </p>
     </div>
   );

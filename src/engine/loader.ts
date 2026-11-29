@@ -4,6 +4,7 @@ import { Engine } from './client';
 import { ensureServiceWorker } from './serviceWorker';
 import type { SearchInfo, SearchOptions } from '../gomoku/search';
 import type { SearchInfo as XiangqiInfo, SearchOptions as XiangqiOptions, XiangqiRequest } from '../xiangqi/search';
+import type { SearchInfo as QuoridorInfo, SearchOptions as QuoridorOptions, QuoridorRequest } from '../quoridor/search';
 
 interface Backend { gpu: boolean; threads: number }
 interface Loadable extends Backend { ready: Promise<string>; dispose(): void }
@@ -194,6 +195,9 @@ export const useGomokuEngine = createEngineLoader('models/gomoku.onnx', (url, gp
 export const useXiangqiEngine = createEngineLoader('models/xiangqi.onnx', (url, gpu) =>
   new Engine<XiangqiRequest, XiangqiInfo, XiangqiOptions>(url, gpu,
     new Worker(new URL('../xiangqi/worker.ts', import.meta.url), { type: 'module' })));
+export const useQuoridorEngine = createEngineLoader('models/quoridor.onnx', (url, gpu) =>
+  new Engine<QuoridorRequest, QuoridorInfo, QuoridorOptions>(url, gpu,
+    new Worker(new URL('../quoridor/worker.ts', import.meta.url), { type: 'module' })));
 
 export function useBackendLabel(engine: Backend) {
   const { t } = useTranslation();
