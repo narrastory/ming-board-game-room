@@ -1,0 +1,215 @@
+.quoridor-board { --rim: 14px; container-type: inline-size; position: relative; }
+.quoridor-board.compact { --rim: 8px; }
+.quoridor-frame { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+.quoridor-board.compact .quoridor-frame { grid-template-columns: minmax(0, 1fr); }
+.quoridor-ranks, .quoridor-files {
+  display: grid; font-size: 12px; line-height: 1; color: var(--mist-2); text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.quoridor-ranks { grid-template-rows: repeat(8, minmax(0, 4fr) minmax(0, 1fr)) minmax(0, 4fr); padding-block: var(--rim); align-items: center; }
+.quoridor-ranks > :nth-child(even), .quoridor-files > :nth-child(even) { visibility: hidden; } /* 缝隙轨道占位 */
+.quoridor-files {
+  grid-template-columns: repeat(8, minmax(0, 4fr) minmax(0, 1fr)) minmax(0, 4fr);
+  margin-top: 8px; padding-inline: var(--rim); margin-left: calc(1.2em + 8px);
+}
+
+/* 木纹与五子棋完全相同 */
+.quoridor-wood {
+  position: relative; padding: var(--rim); border-radius: 3px; border: 1px solid #8b633b;
+  background: repeating-linear-gradient(3deg, #ac78500c 0 1px, transparent 1px 6px),
+    linear-gradient(142deg, #e0bc82, #d3a568 60%, #c6955e);
+  box-shadow: 0 9px 24px #060b14a0, inset 0 0 0 2px #f1cea16b;
+}
+
+/* 终点线：画在木框内侧，提示这一边是谁的终点 */
+.quoridor-goal { position: absolute; left: var(--rim); right: var(--rim); height: 4px; border-radius: 2px; pointer-events: none; }
+.quoridor-goal.top { top: calc(var(--rim) / 2 - 2px); }
+.quoridor-goal.bottom { bottom: calc(var(--rim) / 2 - 2px); }
+.quoridor-goal.black { background: #1c232e; }
+.quoridor-goal.white { background: #f6efdd; box-shadow: 0 0 0 1px #8b633b; }
+.quoridor-board.compact .quoridor-goal { height: 3px; }
+
+/* 缝隙是比格子深一档的木色，看起来像槽 */
+.quoridor-grid {
+  position: relative; display: grid; aspect-ratio: 1; isolation: isolate; border-radius: 2px;
+  grid-template-columns: repeat(8, minmax(0, 4fr) minmax(0, 1fr)) minmax(0, 4fr);
+  grid-template-rows: repeat(8, minmax(0, 4fr) minmax(0, 1fr)) minmax(0, 4fr);
+  background: #9c6f45; box-shadow: inset 0 1px 3px #4a2c1680;
+  touch-action: pan-y;  /* 手机上棋盘几乎占满屏幕，平时必须能在棋盘上滑动页面 */
+}
+/* 有待确认的预览墙时才禁止滚动，这样按住预览墙拖动时页面不跟着动。
+   浏览器在 pointerdown 时决定 touch-action，所以这个类要在预览出现时就加上。 */
+.quoridor-grid.pending { touch-action: none; }
+.quoridor-cell {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0;
+  border-radius: 2px; background: linear-gradient(145deg, #e3c08a, #d2a56b);
+  box-shadow: inset 0 1px 0 #f6dcae80, inset 0 -1px 0 #9b6d4280;
+}
+.quoridor-board.compact .quoridor-cell { border-radius: 1px; }
+.quoridor-cell[aria-disabled='true'] { cursor: default; }
+.quoridor-cell:focus-visible { z-index: 2; outline: 2px solid #3f2a1a; outline-offset: -2px; }
+
+/* 兵：与五子棋棋子同色系，中间多一圈内环，看起来是“兵”而不是“棋子” */
+.quoridor-pawn {
+  position: relative; width: 72%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 2px 3px #3a221d80, inset 0 0 0 1px #ffffff2a;
+  transition: transform .16s ease-out;
+}
+.quoridor-pawn::before { content: ''; position: absolute; inset: 24%; border-radius: 50%; }
+.quoridor-pawn.black { background: radial-gradient(circle at 36% 24%, #44444a, #18181d 52%, #0c0c0e); }
+.quoridor-pawn.black::before { border: 2px solid #ffffff30; }
+.quoridor-pawn.white { background: radial-gradient(circle at 34% 24%, #fffbf0, #ede0c7 57%, #c1ac91); }
+.quoridor-pawn.white::before { border: 2px solid #8a6f4d55; }
+.quoridor-board.compact .quoridor-pawn::before { border-width: 1px; }
+.quoridor-pawn.ghost { opacity: .45; }
+
+/* 可走的格子：小圆点，与象棋一致 */
+.quoridor-target { width: 26%; aspect-ratio: 1; border-radius: 50%; background: #7a5428b0; pointer-events: none; transition: transform .12s ease; }
+.quoridor-cell.hover .quoridor-target { background: #5c3c23; transform: scale(1.3); }
+
+/* 上一步：兵的终点画四角折线（照抄象棋 .xiangqi-point.last::after），起点画虚线圆 */
+.quoridor-cell.last::after {
+  content: ''; position: absolute; inset: 3%; pointer-events: none; z-index: 1;
+  --c: #b0782e; --l: 24%; --w: 2px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l) no-repeat;
+}
+.quoridor-cell.from::before {
+  content: ''; position: absolute; inset: 30%; border-radius: 50%; border: 2px dashed #b0782e; opacity: .8; pointer-events: none;
+}
+
+/* 步数角标（推演虚影） */
+.quoridor-step {
+  position: absolute; right: -6%; top: -6%; min-width: 1.5em; padding: 1px 3px; border-radius: 8px;
+  background: #1c232e; color: var(--ivory); font: 600 2.2cqi/1.2 var(--font); text-align: center;
+}
+
+/* SVG 叠加层 */
+.quoridor-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+.quoridor-wall { fill: var(--quoridor-wall-fill); stroke: #2b1a0e; stroke-width: .08; }
+.quoridor-wall.last { stroke: var(--brass); stroke-width: .3; }
+.quoridor-wall.drop { animation: quoridor-drop .14s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes quoridor-drop { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+.quoridor-wall.preview { fill: var(--brass); stroke: #7a5428; stroke-width: .1; opacity: .85; }
+.quoridor-wall.invalid { fill: var(--alarm); stroke: #8c3b2e; stroke-width: .1; stroke-dasharray: .5 .35; opacity: .6; }
+.quoridor-wall.ghost { opacity: .45; }
+.quoridor-path { stroke: none; }
+.quoridor-path.black { fill: #1c232e; opacity: .5; }
+.quoridor-path.white { fill: #fffaf0; stroke: #6b4a26; stroke-width: .12; opacity: .85; }
+.quoridor-path.changed { opacity: 1; }    /* 预览墙后，路线有变化的那一方 */
+
+/* 分析标记 */
+.quoridor-mark.best { fill: var(--brass); }
+.quoridor-mark.other { fill: #6b4a26; opacity: .6; }
+.quoridor-mark-label {
+  font: 700 1.25px var(--font); font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central;
+  fill: #322211; paint-order: stroke; stroke: #f9dfb0; stroke-width: .3;
+}
+.quoridor-step-label { font: 600 1.1px var(--font); text-anchor: middle; dominant-baseline: central; fill: var(--ivory); }
+
+@media (prefers-reduced-motion: reduce) {
+  .quoridor-pawn, .quoridor-target { transition: none; }
+  .quoridor-wall.drop { animation: none; }
+}
+.quoridor-wall-bar {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule);
+}
+.quoridor-wall-bar-text { color: var(--mist); font-size: var(--step--1); }
+.home.quoridor-home { grid-template-columns: minmax(0, clamp(260px, calc((100dvh - 230px) * .95), 520px)) minmax(0, 460px); }
+.quoridor-home .mode { grid-template-columns: 3.2em 1fr; }
+.quoridor-page .play { --board: clamp(320px, calc(100dvh - 210px), 600px); }
+.quoridor-page.analysis-page .play { --board: clamp(320px, calc(100dvh - 270px), 580px); }
+@media (max-width: 760px), (hover: none) and (max-width: 768px) {
+  .quoridor-page > .play { grid-template: 'score' auto 'board' auto 'side' auto / minmax(0, 1fr); gap: 16px; }
+  .quoridor-page .play > .scoreboard { margin-bottom: 0; }
+  .quoridor-page .play-board { position: static; }
+}
+.quoridor-tally { grid-template-rows: auto auto auto auto; }
+.quoridor-tally .quoridor-pawn { grid-row: span 2; width: 26px; }
+.quoridor-tally strong { font-size: var(--step-2); }
+.quoridor-ai-page .quoridor-tally strong { font-size: var(--step-1); font-weight: 500; }
+.quoridor-stock { grid-column: 1 / -1; display: flex; align-items: center; gap: 3px; margin-top: 8px; font-size: var(--step--1); color: var(--mist); }
+.quoridor-stock i { width: 5px; height: 14px; border-radius: 1px; background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+.quoridor-stock i.on { background: linear-gradient(#8a5a35, #5a3a22); box-shadow: none; }
+.quoridor-stock span { margin-left: 8px; font-variant-numeric: tabular-nums; }
+.quoridor-distance { grid-column: 1 / -1; margin-top: 2px; font-size: var(--step--1); color: var(--mist); font-variant-numeric: tabular-nums; }
+.quoridor-record table { table-layout: fixed; }
+.quoridor-record.moves-table :is(th, td) { text-align: left; }
+.quoridor-record.moves-table td { padding: 0 4px; }
+.quoridor-record.moves-table td:first-child { padding: 6px 8px; }
+.quoridor-record .move-link {
+  display: block; width: 100%; padding: 6px 4px; font-size: var(--step--1); text-align: left; font-variant-numeric: tabular-nums;
+}
+.quoridor-record .move-link[aria-current='step'] { background: rgb(200 164 90 / .1); color: var(--brass); }
+.quoridor-record .move-link.future { opacity: .4; }
+.quoridor-record .move-link:disabled { opacity: 1; cursor: default; text-decoration: none; }
+.quoridor-record:focus-visible { outline-offset: -2px; }
+
+@media (width > 768px), (width > 760px) and (hover: hover) {
+  .shell:has(> .main > .quoridor-ai-page) { block-size: max(100dvh, 700px); }
+  .shell:has(> .main > .quoridor-ai-page) > :is(.topbar, .footer) { flex: none; }
+  .shell:has(> .main > .quoridor-ai-page) > .main { min-block-size: 0; padding-bottom: 16px; }
+  .shell:has(> .main > .quoridor-ai-page) > .footer { padding-block: clamp(10px, calc((100dvh - 520px) / 18), 20px); }
+  .quoridor-ai-page { display: flex; flex: 1; flex-direction: column; min-block-size: 0; }
+  .quoridor-ai-page > .page-head { flex: none; }
+  .quoridor-ai-page > .play { flex: 1; min-block-size: 0; grid-template-rows: auto minmax(0, 1fr); }
+  .quoridor-ai-page .play > .scoreboard { margin-bottom: 10px; }
+  .quoridor-ai-page .play > .side { display: flex; flex-direction: column; align-self: stretch; min-block-size: 0; }
+  .quoridor-ai-page .side > .section { flex: none; padding-block: clamp(6px, calc((100dvh - 600px) / 20), 15px); }
+  .quoridor-ai-page .side > .section > h2 { margin-bottom: 6px; }
+  .quoridor-ai-page .side > .quoridor-history { display: flex; flex: 1; flex-direction: column; min-block-size: 0; }
+  .quoridor-ai-page .quoridor-record {
+    flex: 1; min-block-size: 0; max-block-size: none; overflow: hidden auto;
+    overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+  }
+}
+
+@media (width > 768px) and (height <= 760px), (width > 760px) and (hover: hover) and (height <= 760px) {
+  .quoridor-ai-page .quoridor-tally { padding-bottom: 4px; }
+  .quoridor-ai-page .turn { margin-top: 6px; }
+  .quoridor-ai-page .play > .scoreboard { margin-bottom: 6px; }
+  .quoridor-ai-page .side > .section { padding-block: 4px; }
+  .quoridor-ai-page .side > .section > h2 { margin-bottom: 4px; }
+  .quoridor-ai-page .quoridor-play-preferences { margin-top: 4px; }
+  .quoridor-ai-page .slider { height: 26px; }
+  /* Fit the sticky header and a complete round in the short desktop frame. */
+  .quoridor-ai-page .quoridor-record { flex: 0 1 auto; max-block-size: 60px; }
+  .quoridor-ai-page .quoridor-record th { height: 27px; padding-block: 0; }
+  .quoridor-ai-page .quoridor-record tbody tr { height: 32px; }
+  .quoridor-ai-page .quoridor-record td:first-child { line-height: 1.4; }
+  .quoridor-ai-page .quoridor-record.moves-table td:first-child,
+  .quoridor-ai-page .quoridor-record .move-link { padding-block: 4px; }
+}
+
+.quoridor-ranks { width: 1.2em; }
+.quoridor-cell > :is(.quoridor-pawn, .quoridor-target) { grid-area: 1 / 1; }
+.quoridor-pawn.home-choice, .quoridor-wall.home-choice { opacity: .32; }
+.quoridor-pawn.home-choice.active { opacity: .8; box-shadow: 0 0 0 2px var(--brass); }
+.quoridor-wall.home-choice.active { opacity: .8; }
+.quoridor-board-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.quoridor-board-actions .navigator { flex: 1; padding-inline: 0; }
+.quoridor-show-paths { display: flex; align-items: center; gap: 5px; color: var(--mist); font-size: var(--step--1); }
+.quoridor-show-paths input { accent-color: var(--brass); }
+.quoridor-opening-hint { display: block; color: var(--mist-2); font-size: var(--step--1); }
+.quoridor-touch-hint, .quoridor-touch-area { display: none; }
+.quoridor-touch-area.touch-used { display: block; }
+.quoridor-touch-area { min-height: 56px; }
+.quoridor-sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+@media (pointer: coarse) {
+  .quoridor-touch-hint, .quoridor-touch-area { display: block; }
+  .quoridor-pointer-hint { display: none; }
+}
+@media (max-width: 760px), (hover: none) and (max-width: 768px) {
+  .home.quoridor-home { grid-template-columns: minmax(0, 1fr); }
+  .quoridor-board-actions .navigator { min-width: 0; gap: 4px; }
+  .quoridor-board-actions .ply { flex: 1; min-width: 0; font-size: var(--step--1); white-space: nowrap; }
+}
+

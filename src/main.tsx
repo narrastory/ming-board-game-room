@@ -29,6 +29,10 @@ const XiangqiHome = lazy(() => import('./xiangqi/Pages').then(module => ({ defau
 const XiangqiPlay = lazy(() => import('./xiangqi/Pages').then(module => ({ default: module.XiangqiPlay })));
 // oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
 const XiangqiLearn = lazy(() => import('./xiangqi/Learn'));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const QuoridorHome = lazy(() => import('./quoridor/Pages').then(module => ({ default: module.QuoridorHome })));
+// oxlint-disable-next-line react/only-export-components -- The router owns this lazy page.
+const QuoridorPlay = lazy(() => import('./quoridor/Pages').then(module => ({ default: module.QuoridorPlay })));
 
 const router = createHashRouter([{
   element: <AppShell />,
@@ -49,6 +53,8 @@ const router = createHashRouter([{
     { path: 'xiangqi/ai', element: <Suspense fallback={null}><XiangqiPlay key="ai" mode="ai" /></Suspense> },
     { path: 'xiangqi/analysis', element: <Suspense fallback={null}><XiangqiPlay key="analysis" mode="analysis" /></Suspense> },
     { path: 'xiangqi/learn', element: <Suspense fallback={null}><XiangqiLearn /></Suspense> },
+    { path: 'quoridor', element: <Suspense fallback={null}><QuoridorHome /></Suspense> },
+    { path: 'quoridor/pvp', element: <Suspense fallback={null}><QuoridorPlay key="pvp" /></Suspense> },
     ...['pvp', 'ai', 'analysis', 'learn'].map(path => ({ path, element: <Navigate to={'/reversi/' + path} replace /> })),
     { path: '*', element: <Navigate to="/" replace /> },
   ],

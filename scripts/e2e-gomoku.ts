@@ -18,7 +18,8 @@ try {
   await page.waitForFunction(() => crossOriginIsolated);
   await page.getByRole('heading', { name: 'Board Game Room', exact: true }).waitFor();
   await page.getByRole('link', { name: /^Chinese Chess / }).waitFor();
-  await page.getByText('Chess', { exact: true }).waitFor();
+  await page.getByRole('link', { name: /^Quoridor / }).waitFor();
+  assert.equal(await page.locator('.game-entry').count(), 4);
   assert.equal(await page.locator('.reversi-sample .disc').count(), 24);
   assert.equal(await page.locator('.entry-board .gomoku-stone.last').count(), 0);
   await page.screenshot({ path: 'shots/game-hub-1440.png', animations: 'disabled' });

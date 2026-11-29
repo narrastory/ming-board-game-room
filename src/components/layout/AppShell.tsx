@@ -5,7 +5,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 import logo from '../../assets/logo.svg';
 import { GITHUB_URL } from '../../config';
 
-const games = ['reversi', 'gomoku', 'xiangqi'];
+const games = ['reversi', 'gomoku', 'xiangqi', 'quoridor'];
 
 export function AppShell() {
   const { t, i18n } = useTranslation();
