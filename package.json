@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:engine": "tsx scripts/test-engine.ts",
-    "test:game": "node --import tsx --test scripts/test-game.ts scripts/test-levels.ts scripts/test-gomoku.ts scripts/test-xiangqi.ts scripts/test-xiangqi-search.ts",
+    "test:game": "node --import tsx --test scripts/test-game.ts scripts/test-levels.ts scripts/test-gomoku.ts scripts/test-xiangqi.ts scripts/test-xiangqi-search.ts scripts/test-quoridor.ts",
     "predev": "node scripts/render-math.mjs",
     "prebuild": "node scripts/render-math.mjs",
     "test:e2e": "npm run build && tsx scripts/e2e.ts"
