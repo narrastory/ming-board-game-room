@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77", "pybind11>=2.12"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ming-gomoku"
+version = "1.0.0"
+description = "15x15 freestyle Gomoku engine: 1.49M-parameter GomokuNet policy-value network with native batched MCTS"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "torch>=2.1"]
+
+[project.optional-dependencies]
+onnx = ["onnx>=1.15", "onnxruntime>=1.17"]
+train = ["requests>=2.28"]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["ming_gomoku"]
+
+[tool.setuptools.package-data]
+ming_gomoku = ["weights/*.pt", "weights/*.onnx"]
