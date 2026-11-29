@@ -199,6 +199,22 @@
 .quoridor-show-paths { display: flex; align-items: center; gap: 5px; color: var(--mist); font-size: var(--step--1); }
 .quoridor-show-paths input { accent-color: var(--brass); }
 .quoridor-opening-hint { display: block; color: var(--mist-2); font-size: var(--step--1); }
+.quoridor-odds .quoridor-pawn { display: inline-block; width: 16px; margin-inline: 5px; vertical-align: middle; }
+.quoridor-record-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.quoridor-candidate-perspective { margin-block: 0 4px; color: var(--mist); font-size: var(--step--1); }
+.quoridor-candidates { max-block-size: 19rem; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--rule) transparent; }
+.quoridor-candidates.candidates li { display: block; padding: 0; }
+.quoridor-candidates button {
+  display: grid; grid-template-columns: 5.4em 5.2em minmax(0, 1fr); align-items: baseline; gap: 8px; width: 100%;
+  border: 0; background: transparent; padding: 8px 7px; text-align: left;
+}
+.quoridor-candidates .previewing > button { background: rgb(200 164 90 / .12); box-shadow: inset 2px 0 var(--brass); }
+.quoridor-candidates .previewing :is(.cand-sq, .cand-value) { color: var(--brass); }
+.quoridor-candidates button:focus-visible { outline-offset: -2px; }
+.quoridor-candidates .cand-line { font-size: var(--step--1); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quoridor-candidates .cand-value small { display: block; color: var(--mist); white-space: nowrap; }
+.quoridor-candidate-toggle { margin-top: 8px; }
+.quoridor-search-status { margin-top: 10px; }
 .quoridor-touch-hint, .quoridor-touch-area { display: none; }
 .quoridor-touch-area.touch-used { display: block; }
 .quoridor-touch-area { min-height: 56px; }
