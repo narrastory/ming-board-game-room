@@ -73,6 +73,17 @@ test('a winning pawn step takes no network call', async () => {
   assert.equal(info.stats.networkEvaluations, 0);
 });
 
+test('a finished game returns a solved loss for the side to move and no actions', async () => {
+  const board = playLegal({ ...initial(), pawns: [67, 8] as const }, 76);
+  const tree = new QuoridorSearch(board, async () => { throw new Error('A finished game must not invoke ONNX'); });
+  const info = await tree.run({ sims: 64, timeMs: 500, includePolicy: true });
+  assert.equal(info.solved, true);
+  assert.equal(info.value, -1);
+  assert.equal(info.best, null);
+  assert.deepEqual(info.moves, []);
+  assert.deepEqual(info.policy, []);
+});
+
 test('the no-wall solver proves three jump races and leaves a timed-out race unproven', async () => {
   function brute(board: Position, depth: number): number {
     if (board.winner) return -1;

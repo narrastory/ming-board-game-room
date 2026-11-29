@@ -235,7 +235,7 @@ export function QuoridorBoard({
             const ghost = preview?.find(step => step.action === square);
             const label = pawn ? t('quoridor.pawnAt', { point: name, side: t('quoridor.' + color(pawn)) })
               : target ? t('quoridor.legalAt', { point: name }) : name;
-            const className = 'quoridor-cell' + (last === square ? ' last' : '') + (from === square ? ' from' : '') +
+            const className = 'quoridor-cell' + (last === square ? ' quoridor-last' : '') + (from === square ? ' from' : '') +
               (current?.action === square ? ' hover' : '');
             return <button key={square} type="button" className={className} data-square={square}
               style={{ gridColumn: 2 * x + 1, gridRow: 2 * y + 1 }}
@@ -262,7 +262,7 @@ export function QuoridorBoard({
                   className={`quoridor-path ${color(side)}${changed[i] ? ' changed' : ''}`} />;
               }))}
             {wallActions.filter(a => (isHorizontal(a) ? position.h : position.v)[anchorOf(a)]).map(a =>
-              <rect key={a} {...wallRect(a, bottom)} className={'quoridor-wall' + (a === last ? ' last drop' : '')} data-wall={actionName(a)} />)}
+              <rect key={a} {...wallRect(a, bottom)} className={'quoridor-wall' + (a === last ? ' quoridor-last drop' : '')} data-wall={actionName(a)} />)}
             {marks?.slice(0, 3).map(mark => {
               const a = mark.action, rect = isWall(a) ? wallRect(a, bottom) : null;
               const [y, x] = rect ? [rect.y + rect.height / 2, rect.x + rect.width / 2] : screenOf(a, bottom).map(n => 5 * n + 2);

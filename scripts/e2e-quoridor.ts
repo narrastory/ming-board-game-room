@@ -38,11 +38,16 @@ try {
   await page.waitForURL('**/#/quoridor/pvp');
   const wall = await wallPoint(page, 'e6h');
   await page.mouse.move(wall.x, wall.y);
-  await page.locator('.quoridor-wall.preview[data-preview-wall="e6h"]').waitFor();
+  const preview = page.locator('.quoridor-wall.preview[data-preview-wall="e6h"]');
+  await preview.waitFor();
+  const previewWidth = await preview.evaluate(rect => (rect as SVGGraphicsElement).getBBox().width);
   assert.match(await page.locator('.scoreboard .turn').innerText(), /→/);
   await page.screenshot({ path: 'shots/quoridor/desk-wall-preview.png' });
   await page.mouse.click(wall.x, wall.y);
-  await page.locator('.quoridor-wall.last[data-wall="e6h"]').waitFor();
+  const placed = page.locator('.quoridor-wall[data-wall="e6h"]');
+  await placed.waitFor();
+  assert.equal(await placed.evaluate(rect => (rect as SVGGraphicsElement).getBBox().width), previewWidth,
+    'A committed wall retains the preview width');
   assert.match(await page.locator('.quoridor-stock').first().getAttribute('aria-label') ?? '', /9/);
   await page.locator('.lang-switch').click();
   await page.locator('.quoridor-wall-name').filter({ hasText: 'e6 横' }).waitFor();
@@ -68,7 +73,12 @@ try {
   await touch.locator('.quoridor-wall[data-wall="e6h"]').waitFor();
 
   await page.reload();
-  for (const square of ['d9', 'f1', 'd8', 'f2', 'd7', 'f3', 'd6', 'f4',
+  await move(page, 'd9');
+  const landed = await page.locator(`.quoridor-cell[data-square="${parseAction('d9')}"]`).boundingBox();
+  const adjacent = await page.locator(`.quoridor-cell[data-square="${parseAction('e9')}"]`).boundingBox();
+  assert.ok(landed && adjacent && Math.abs(landed.width - adjacent.width) < 1 &&
+    Math.abs(landed.height - adjacent.height) < 1, 'The latest move retains the full square');
+  for (const square of ['f1', 'd8', 'f2', 'd7', 'f3', 'd6', 'f4',
     'd5', 'f5', 'd4', 'f6', 'd3', 'f7', 'd2', 'f8', 'd1']) await move(page, square);
   const dialog = page.getByRole('dialog', { name: /黑方获胜|Black wins/ });
   await dialog.waitFor();

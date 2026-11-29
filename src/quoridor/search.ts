@@ -269,7 +269,7 @@ export class QuoridorSearch {
       const scores = solved ? [] : improvedLogits(root);
       const order = root.edges.map((_, i) => i).sort((a, b) => root.edges[b].visits - root.edges[a].visits || scores[b] - scores[a]);
       const remembered = root.edges.findIndex(edge => edge.action === this.lastBest);
-      const first = solved ? 0 : round?.best(scores) ?? (remembered < 0 ? order[0] : remembered);
+      const first = solved ? order[0] : round?.best(scores) ?? (remembered < 0 ? order[0] : remembered);
       const best = root.edges[first]?.action ?? null;
       const ordered = first === undefined ? [] : [first, ...order.filter(i => i !== first)];
       const moves = ordered.filter(i => root.edges[i].visits > 0 || i === first || solved).map(i => {

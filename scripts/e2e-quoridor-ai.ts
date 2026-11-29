@@ -5,7 +5,8 @@ const browser = await chromium.launch({
   channel: 'chrome', args: ['--disable-webgpu'],
 });
 try {
-  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 720 },
+    reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
   const page = await context.newPage();
   const requests = new Set<string>();
