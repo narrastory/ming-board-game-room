@@ -1,0 +1,27 @@
+{
+  "rounds": [
+    980,
+    790
+  ],
+  "weight_sha256": [
+    "ba40f4ba6f6c8965f0e22ad8e93ea6f44bae12bb71620bf0fdbb9a703fdf4c6f",
+    "2826bcf80f35272528e19128c98978d1fdd60eea49737cb438debbbf655448a9"
+  ],
+  "book_sha256": "a1d7b15c7b92b4763f6146e6deaac7b81e1fbc70dc72e674362daefc8d947b32",
+  "seed": 980790,
+  "positions": 96,
+  "torch": "2.13.0+cu132",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "config": {
+    "interval": 5,
+    "simulations": 128,
+    "max_plies": 256,
+    "parallel": 64,
+    "min_score": 0.55,
+    "alpha": 0.05,
+    "search_workers": 8,
+    "inference_backend": "cuda-graph",
+    "inference_weights": "bf16"
+  },
+  "primary_statistic": "two-sided paired label permutation; truncated games are neutral"
+}

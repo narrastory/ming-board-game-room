@@ -1,0 +1,691 @@
+{
+  "schema": 1,
+  "presets": {
+    "opening": {
+      "positions": 24,
+      "side_to_move_counts": {
+        "south": 12,
+        "north": 12
+      },
+      "setup_plies_min_max": [
+        4,
+        11
+      ],
+      "total_wall_stock_min_max": [
+        15,
+        19
+      ],
+      "positions_without_remaining_walls": 0,
+      "mean_absolute_pawn_goal_distance_gap": 1.1666666666666667
+    },
+    "middle": {
+      "positions": 24,
+      "side_to_move_counts": {
+        "north": 12,
+        "south": 12
+      },
+      "setup_plies_min_max": [
+        14,
+        27
+      ],
+      "total_wall_stock_min_max": [
+        3,
+        14
+      ],
+      "positions_without_remaining_walls": 0,
+      "mean_absolute_pawn_goal_distance_gap": 2.7916666666666665
+    },
+    "endgame": {
+      "positions": 16,
+      "side_to_move_counts": {
+        "south": 8,
+        "north": 8
+      },
+      "setup_plies_min_max": [
+        28,
+        54
+      ],
+      "total_wall_stock_min_max": [
+        0,
+        4
+      ],
+      "positions_without_remaining_walls": 8,
+      "mean_absolute_pawn_goal_distance_gap": 2.0
+    }
+  },
+  "starting_positions": 64,
+  "games": 768,
+  "capped_games": 30,
+  "match_seconds_total": 313.5967257000011,
+  "method": {
+    "model": "Bradley\u2013Terry fractional-binomial likelihood on paired games' observed scores.",
+    "anchor_round": 150,
+    "anchor_elo": 1500,
+    "elo_scale": 173.71779276130073,
+    "capped_game_score": 0.5,
+    "pseudowins_per_side_per_matchup": 0.5,
+    "bootstrap_replicates": 20000,
+    "bootstrap_seed": 20261129,
+    "bootstrap_interval": "Nominal pointwise percentile 95%; 64 positions sampled with replacement.",
+    "bootstrap_cluster": "Each sampled position carries both colors for all six matchups jointly.",
+    "pair_test": "Two-sided exact within-position label-swap randomization, unadjusted."
+  },
+  "elo": [
+    {
+      "round": 50,
+      "rating": 1363.475378913348,
+      "ci95": [
+        1321.4684752043918,
+        1397.7124680523257
+      ]
+    },
+    {
+      "round": 150,
+      "rating": 1500.0,
+      "ci95": [
+        1500.0,
+        1500.0
+      ]
+    },
+    {
+      "round": 790,
+      "rating": 1632.6425738089927,
+      "ci95": [
+        1594.4432834771146,
+        1677.3736719661474
+      ]
+    },
+    {
+      "round": 980,
+      "rating": 1642.867617372341,
+      "ci95": [
+        1604.4726495582347,
+        1687.1575216559884
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "rounds": [
+        980,
+        790
+      ],
+      "games": 128,
+      "wins": 63,
+      "losses": 63,
+      "truncated": 2,
+      "score": 0.5,
+      "score_bounds_from_caps": [
+        0.4921875,
+        0.5078125
+      ],
+      "by_stage": {
+        "opening": {
+          "games": 48,
+          "wins": 23,
+          "losses": 23,
+          "truncated": 2,
+          "score": 0.5,
+          "score_bounds_from_caps": [
+            0.4791666666666667,
+            0.5208333333333334
+          ]
+        },
+        "middle": {
+          "games": 48,
+          "wins": 24,
+          "losses": 24,
+          "truncated": 0,
+          "score": 0.5,
+          "score_bounds_from_caps": [
+            0.5,
+            0.5
+          ]
+        },
+        "endgame": {
+          "games": 32,
+          "wins": 16,
+          "losses": 16,
+          "truncated": 0,
+          "score": 0.5,
+          "score_bounds_from_caps": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "by_candidate_side": {
+        "north": {
+          "games": 64,
+          "wins": 32,
+          "losses": 30,
+          "truncated": 2,
+          "score": 0.515625,
+          "score_bounds_from_caps": [
+            0.5,
+            0.53125
+          ]
+        },
+        "south": {
+          "games": 64,
+          "wins": 31,
+          "losses": 33,
+          "truncated": 0,
+          "score": 0.484375,
+          "score_bounds_from_caps": [
+            0.484375,
+            0.484375
+          ]
+        }
+      },
+      "pair_score_distribution": {
+        "0.0": 7,
+        "1.0": 49,
+        "1.5": 2,
+        "2.0": 6
+      },
+      "file_sha256": "fcc05f634696e3f893f856828301c38bbf20eca7e0cd23fd7846aed84475fff0",
+      "match_seconds": 40.785090900000796,
+      "mean_additional_plies": 37.3671875,
+      "score_ci95": [
+        0.4453125,
+        0.5546875
+      ],
+      "paired_randomization_two_sided_pvalue": 1.0,
+      "direct_elo_difference_smoothed": 0.0,
+      "direct_elo_difference_ci95": [
+        -37.855278844580056,
+        37.855278844580035
+      ],
+      "fitted_elo_difference": 10.225043563348436,
+      "fitted_elo_difference_ci95": [
+        -16.242740440909454,
+        37.6764892976713
+      ]
+    },
+    {
+      "rounds": [
+        980,
+        150
+      ],
+      "games": 128,
+      "wins": 95,
+      "losses": 33,
+      "truncated": 0,
+      "score": 0.7421875,
+      "score_bounds_from_caps": [
+        0.7421875,
+        0.7421875
+      ],
+      "by_stage": {
+        "opening": {
+          "games": 48,
+          "wins": 45,
+          "losses": 3,
+          "truncated": 0,
+          "score": 0.9375,
+          "score_bounds_from_caps": [
+            0.9375,
+            0.9375
+          ]
+        },
+        "middle": {
+          "games": 48,
+          "wins": 34,
+          "losses": 14,
+          "truncated": 0,
+          "score": 0.7083333333333334,
+          "score_bounds_from_caps": [
+            0.7083333333333334,
+            0.7083333333333334
+          ]
+        },
+        "endgame": {
+          "games": 32,
+          "wins": 16,
+          "losses": 16,
+          "truncated": 0,
+          "score": 0.5,
+          "score_bounds_from_caps": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "by_candidate_side": {
+        "north": {
+          "games": 64,
+          "wins": 46,
+          "losses": 18,
+          "truncated": 0,
+          "score": 0.71875,
+          "score_bounds_from_caps": [
+            0.71875,
+            0.71875
+          ]
+        },
+        "south": {
+          "games": 64,
+          "wins": 49,
+          "losses": 15,
+          "truncated": 0,
+          "score": 0.765625,
+          "score_bounds_from_caps": [
+            0.765625,
+            0.765625
+          ]
+        }
+      },
+      "pair_score_distribution": {
+        "1.0": 33,
+        "2.0": 31
+      },
+      "file_sha256": "072381928e0ca1fac355b2c284b3f4a4d202bc66df041e9f632435ee0a590ab5",
+      "match_seconds": 25.2958985999976,
+      "mean_additional_plies": 31.0546875,
+      "score_ci95": [
+        0.6796875,
+        0.8046875
+      ],
+      "paired_randomization_two_sided_pvalue": 9.313225746154785e-10,
+      "direct_elo_difference_smoothed": 181.98342581876042,
+      "direct_elo_difference_ci95": [
+        129.5839825240882,
+        243.36006774359254
+      ],
+      "fitted_elo_difference": 142.8676173723411,
+      "fitted_elo_difference_ci95": [
+        104.47264955823466,
+        187.15752165598843
+      ]
+    },
+    {
+      "rounds": [
+        790,
+        150
+      ],
+      "games": 128,
+      "wins": 89,
+      "losses": 35,
+      "truncated": 4,
+      "score": 0.7109375,
+      "score_bounds_from_caps": [
+        0.6953125,
+        0.7265625
+      ],
+      "by_stage": {
+        "opening": {
+          "games": 48,
+          "wins": 43,
+          "losses": 4,
+          "truncated": 1,
+          "score": 0.90625,
+          "score_bounds_from_caps": [
+            0.8958333333333334,
+            0.9166666666666666
+          ]
+        },
+        "middle": {
+          "games": 48,
+          "wins": 30,
+          "losses": 16,
+          "truncated": 2,
+          "score": 0.6458333333333334,
+          "score_bounds_from_caps": [
+            0.625,
+            0.6666666666666666
+          ]
+        },
+        "endgame": {
+          "games": 32,
+          "wins": 16,
+          "losses": 15,
+          "truncated": 1,
+          "score": 0.515625,
+          "score_bounds_from_caps": [
+            0.5,
+            0.53125
+          ]
+        }
+      },
+      "by_candidate_side": {
+        "north": {
+          "games": 64,
+          "wins": 43,
+          "losses": 19,
+          "truncated": 2,
+          "score": 0.6875,
+          "score_bounds_from_caps": [
+            0.671875,
+            0.703125
+          ]
+        },
+        "south": {
+          "games": 64,
+          "wins": 46,
+          "losses": 16,
+          "truncated": 2,
+          "score": 0.734375,
+          "score_bounds_from_caps": [
+            0.71875,
+            0.75
+          ]
+        }
+      },
+      "pair_score_distribution": {
+        "1.0": 35,
+        "1.5": 4,
+        "2.0": 25
+      },
+      "file_sha256": "7726f5f13a9443cfe223db167ffc3f039c33e9086c30610e2480d69d349d793a",
+      "match_seconds": 56.15422060000128,
+      "mean_additional_plies": 40.2421875,
+      "score_ci95": [
+        0.65234375,
+        0.76953125
+      ],
+      "paired_randomization_two_sided_pvalue": 3.725290298461914e-09,
+      "direct_elo_difference_smoothed": 154.95593053549177,
+      "direct_elo_difference_ci95": [
+        108.42670891461519,
+        207.405575951155
+      ],
+      "fitted_elo_difference": 132.64257380899267,
+      "fitted_elo_difference_ci95": [
+        94.44328347711472,
+        177.37367196614744
+      ]
+    },
+    {
+      "rounds": [
+        980,
+        50
+      ],
+      "games": 128,
+      "wins": 100,
+      "losses": 22,
+      "truncated": 6,
+      "score": 0.8046875,
+      "score_bounds_from_caps": [
+        0.78125,
+        0.828125
+      ],
+      "by_stage": {
+        "opening": {
+          "games": 48,
+          "wins": 45,
+          "losses": 0,
+          "truncated": 3,
+          "score": 0.96875,
+          "score_bounds_from_caps": [
+            0.9375,
+            1.0
+          ]
+        },
+        "middle": {
+          "games": 48,
+          "wins": 38,
+          "losses": 7,
+          "truncated": 3,
+          "score": 0.8229166666666666,
+          "score_bounds_from_caps": [
+            0.7916666666666666,
+            0.8541666666666666
+          ]
+        },
+        "endgame": {
+          "games": 32,
+          "wins": 17,
+          "losses": 15,
+          "truncated": 0,
+          "score": 0.53125,
+          "score_bounds_from_caps": [
+            0.53125,
+            0.53125
+          ]
+        }
+      },
+      "by_candidate_side": {
+        "north": {
+          "games": 64,
+          "wins": 50,
+          "losses": 11,
+          "truncated": 3,
+          "score": 0.8046875,
+          "score_bounds_from_caps": [
+            0.78125,
+            0.828125
+          ]
+        },
+        "south": {
+          "games": 64,
+          "wins": 50,
+          "losses": 11,
+          "truncated": 3,
+          "score": 0.8046875,
+          "score_bounds_from_caps": [
+            0.78125,
+            0.828125
+          ]
+        }
+      },
+      "pair_score_distribution": {
+        "1.0": 22,
+        "1.5": 6,
+        "2.0": 36
+      },
+      "file_sha256": "033347d99bf4ba8e76c0a2e041e61e0e01f1230f7d098c78be9dbd89aa940460",
+      "match_seconds": 60.3352487000011,
+      "mean_additional_plies": 44.1328125,
+      "score_ci95": [
+        0.74609375,
+        0.859375
+      ],
+      "paired_randomization_two_sided_pvalue": 4.547473508864641e-13,
+      "direct_elo_difference_smoothed": 243.36006774359254,
+      "direct_elo_difference_ci95": [
+        185.5029172646724,
+        310.4762198472463
+      ],
+      "fitted_elo_difference": 279.392238458993,
+      "fitted_elo_difference_ci95": [
+        216.79239368684742,
+        355.5828240453833
+      ]
+    },
+    {
+      "rounds": [
+        790,
+        50
+      ],
+      "games": 128,
+      "wins": 95,
+      "losses": 22,
+      "truncated": 11,
+      "score": 0.78515625,
+      "score_bounds_from_caps": [
+        0.7421875,
+        0.828125
+      ],
+      "by_stage": {
+        "opening": {
+          "games": 48,
+          "wins": 42,
+          "losses": 0,
+          "truncated": 6,
+          "score": 0.9375,
+          "score_bounds_from_caps": [
+            0.875,
+            1.0
+          ]
+        },
+        "middle": {
+          "games": 48,
+          "wins": 36,
+          "losses": 7,
+          "truncated": 5,
+          "score": 0.8020833333333334,
+          "score_bounds_from_caps": [
+            0.75,
+            0.8541666666666666
+          ]
+        },
+        "endgame": {
+          "games": 32,
+          "wins": 17,
+          "losses": 15,
+          "truncated": 0,
+          "score": 0.53125,
+          "score_bounds_from_caps": [
+            0.53125,
+            0.53125
+          ]
+        }
+      },
+      "by_candidate_side": {
+        "north": {
+          "games": 64,
+          "wins": 49,
+          "losses": 11,
+          "truncated": 4,
+          "score": 0.796875,
+          "score_bounds_from_caps": [
+            0.765625,
+            0.828125
+          ]
+        },
+        "south": {
+          "games": 64,
+          "wins": 46,
+          "losses": 11,
+          "truncated": 7,
+          "score": 0.7734375,
+          "score_bounds_from_caps": [
+            0.71875,
+            0.828125
+          ]
+        }
+      },
+      "pair_score_distribution": {
+        "1.0": 23,
+        "1.5": 9,
+        "2.0": 32
+      },
+      "file_sha256": "dbd412acfeda34518833fcda3b2eb147001afb2fe41058beb01b956f8817383c",
+      "match_seconds": 65.6955306000018,
+      "mean_additional_plies": 52.1328125,
+      "score_ci95": [
+        0.73046875,
+        0.83984375
+      ],
+      "paired_randomization_two_sided_pvalue": 9.094947017729282e-13,
+      "direct_elo_difference_smoothed": 222.86533697616937,
+      "direct_elo_difference_ci95": [
+        171.6239236997692,
+        284.48178430121214
+      ],
+      "fitted_elo_difference": 269.16719489564457,
+      "fitted_elo_difference_ci95": [
+        207.05745069157112,
+        344.40255382744976
+      ]
+    },
+    {
+      "rounds": [
+        150,
+        50
+      ],
+      "games": 128,
+      "wins": 94,
+      "losses": 27,
+      "truncated": 7,
+      "score": 0.76171875,
+      "score_bounds_from_caps": [
+        0.734375,
+        0.7890625
+      ],
+      "by_stage": {
+        "opening": {
+          "games": 48,
+          "wins": 45,
+          "losses": 0,
+          "truncated": 3,
+          "score": 0.96875,
+          "score_bounds_from_caps": [
+            0.9375,
+            1.0
+          ]
+        },
+        "middle": {
+          "games": 48,
+          "wins": 33,
+          "losses": 13,
+          "truncated": 2,
+          "score": 0.7083333333333334,
+          "score_bounds_from_caps": [
+            0.6875,
+            0.7291666666666666
+          ]
+        },
+        "endgame": {
+          "games": 32,
+          "wins": 16,
+          "losses": 14,
+          "truncated": 2,
+          "score": 0.53125,
+          "score_bounds_from_caps": [
+            0.5,
+            0.5625
+          ]
+        }
+      },
+      "by_candidate_side": {
+        "north": {
+          "games": 64,
+          "wins": 47,
+          "losses": 14,
+          "truncated": 3,
+          "score": 0.7578125,
+          "score_bounds_from_caps": [
+            0.734375,
+            0.78125
+          ]
+        },
+        "south": {
+          "games": 64,
+          "wins": 47,
+          "losses": 13,
+          "truncated": 4,
+          "score": 0.765625,
+          "score_bounds_from_caps": [
+            0.734375,
+            0.796875
+          ]
+        }
+      },
+      "pair_score_distribution": {
+        "1.0": 27,
+        "1.5": 7,
+        "2.0": 30
+      },
+      "file_sha256": "64a3c67b49ee05c8d0c3d2d0c72ad38fdf2182948d3162c9f21c14f1e430db76",
+      "match_seconds": 65.33073629999853,
+      "mean_additional_plies": 47.8046875,
+      "score_ci95": [
+        0.703125,
+        0.8203125
+      ],
+      "paired_randomization_two_sided_pvalue": 1.4551915228366852e-11,
+      "direct_elo_difference_smoothed": 199.94575274328886,
+      "direct_elo_difference_ci95": [
+        148.47513987868106,
+        260.87383894479007
+      ],
+      "fitted_elo_difference": 136.5246210866519,
+      "fitted_elo_difference_ci95": [
+        102.28753194767424,
+        178.5315247956081
+      ]
+    }
+  ]
+}

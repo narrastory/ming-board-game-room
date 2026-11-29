@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77", "pybind11>=2.12"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ming-quoridor"
+version = "1.0.0"
+description = "A 2.6 MB AlphaZero engine for 9x9 Quoridor: QuoridorNet (5R+5T) policy-value network with batched Gumbel MCTS in C++"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "torch>=2.1"]
+
+[project.optional-dependencies]
+onnx = ["onnx>=1.15", "onnxruntime>=1.17"]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["ming_quoridor"]
+
+[tool.setuptools.package-data]
+ming_quoridor = ["weights/*.pt", "weights/*.onnx"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

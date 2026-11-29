@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "matches": [
+    [
+      980,
+      790
+    ],
+    [
+      980,
+      150
+    ],
+    [
+      790,
+      150
+    ],
+    [
+      980,
+      50
+    ],
+    [
+      790,
+      50
+    ],
+    [
+      150,
+      50
+    ]
+  ],
+  "weights": {
+    "50": {
+      "path": "artifacts/alphazero-main/weights/round-00000050.pt",
+      "sha256": "ccec27fb5360f9aea0497aa58c5e8936f5fcdb00cdf1f5226945e8b9b97486b4"
+    },
+    "150": {
+      "path": "artifacts/alphazero-main/weights/round-00000150.pt",
+      "sha256": "b271652378b6f114ca515b1ffd05c9f127fc607ac0a5c47d436d464c14263ff0"
+    },
+    "790": {
+      "path": "artifacts/seetacloud-continuation/weights/best-round-00000790.pt",
+      "sha256": "2826bcf80f35272528e19128c98978d1fdd60eea49737cb438debbbf655448a9"
+    },
+    "980": {
+      "path": "artifacts/seetacloud-continuation/weights/best-round-00000980.pt",
+      "sha256": "ba40f4ba6f6c8965f0e22ad8e93ea6f44bae12bb71620bf0fdbb9a703fdf4c6f"
+    }
+  },
+  "preset_seed": 20261129,
+  "preset_file_sha256": "a8a489d7a529a96770870380706636edbd77579a84e7caf4838fd3f3f67f33d7",
+  "preset_book_digest": "12ca25e9c8d302b7062fe2bf9be2df113be9781176792c164b75d7546ea44e79",
+  "generation": {
+    "stage_plies_and_wall_rates": {
+      "opening": [
+        4,
+        11,
+        0.32
+      ],
+      "middle": [
+        14,
+        27,
+        0.5
+      ],
+      "endgame": [
+        28,
+        55,
+        0.67
+      ]
+    },
+    "stage_per_side_and_stock_limits": [
+      [
+        "opening",
+        12,
+        null
+      ],
+      [
+        "middle",
+        12,
+        null
+      ],
+      [
+        "endgame",
+        4,
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "endgame",
+        4,
+        [
+          1,
+          4
+        ]
+      ]
+    ],
+    "method": "First eligible positions from independent fixture-policy rollouts; deterministic shuffle.",
+    "symmetry": "Arena side-to-move canonical key minimized across the board and its left-right mirror.",
+    "excluded": [
+      {
+        "path": "arena/presets.json",
+        "sha256": "ef78e0ad1e080a5fcd1fa81b8ea600d78f68bbdc38f72a5fadda75efafc855b5",
+        "presets": 24
+      },
+      {
+        "path": "artifacts/seetacloud-continuation/rematch-980-vs-790/presets.json",
+        "sha256": "9784e6b086c418c6988a941db2fa5ebf95b0cfbdcf6ba0ad3b3a187f9152bce2",
+        "presets": 96
+      }
+    ]
+  },
+  "arena_config": {
+    "interval": 5,
+    "simulations": 128,
+    "max_plies": 256,
+    "parallel": 64,
+    "min_score": 0.55,
+    "alpha": 0.05,
+    "search_workers": 8,
+    "inference_backend": "cuda-graph",
+    "inference_weights": "bf16"
+  },
+  "graph_batch_capacity": 64,
+  "schedule": "Both colors on all 64 presets per match. First round is the arena candidate.",
+  "cap_treatment": "Nonterminal at 256 additional plies is recorded as null and contributes 0.5 to analysis.",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "numpy": "2.5.2",
+    "torch": "2.13.0+cu132",
+    "torch_cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "torch_cpu_threads": 4
+  },
+  "program_sha256": {
+    "runner": "784628e64c884b5e97f5b61876c24daaff84307ac76cde92573369ef7cd2bf57",
+    "native_extension": "72fa174cf0ace28e16f2ad5b18dfa7866211a178849e9eddebc26b979d3cf77e",
+    "webui_fixtures": "d909dc401cd0e43eb77b91081cbfa3e46e0d7dc389d54b278595c89d0675f002",
+    "quoridor_arena.py": "814efdb52fe39822fcc55a90c5b063579196f953602409bcdf509cbe89b3c564",
+    "quoridor_model.py": "39cc5b246fb7c6038acfa9a45fd1d2f535fdb9fb8466999bd5fadf083526075b",
+    "quoridor_selfplay.py": "e6dd020d2b3c0dc2aece9f6eac6182fa43bef08f047b8fe14b0f27cf43e98aa0"
+  }
+}
