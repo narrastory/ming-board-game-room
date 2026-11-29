@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+# Downloaded by build_native.py (GPL-3.0 Px0, Apache-2.0 Abseil)
+third_party/
+# Built by build_native.py
+ming_xiangqi/native/
+# Training data and run outputs
+data/
+runs/

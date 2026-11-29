@@ -1,0 +1,721 @@
+{
+  "config": {
+    "run": "px0_12mb\\rl01",
+    "initialize_from": "experiments\\px0_12mb\\stream02-autodl\\relative.safetensors",
+    "archive": "datasets\\xiangqi\\px0data-v727.zip",
+    "generations": 10,
+    "samples_per_gen": 100000,
+    "replay": 500000,
+    "reuse": 4.0,
+    "sp_batch": 768,
+    "px0_batch": 256,
+    "lr": 5e-05,
+    "warmup_steps": 200,
+    "value_mix": 0.5,
+    "sims": 128,
+    "sims_fast": 32,
+    "p_full": 0.25,
+    "gumbel_m": 16,
+    "gumbel_c_scale": 0.1,
+    "mate_nodes": 640,
+    "max_plies": 300,
+    "resign": -0.9,
+    "resign_plies": 3,
+    "resign_disable": 0.1,
+    "pools": 2,
+    "concurrent": 256,
+    "leaves": 4,
+    "threads": 16,
+    "eval_every": 2,
+    "eval_openings": 64,
+    "eval_sims": 128,
+    "seed": 20261201
+  },
+  "initial_weights_sha256": "ed57ccfdd24c44b9ccf249c2f32e5e5faa743ae712c7cbb8dc25f6967f71a3d5",
+  "generations": [
+    {
+      "generation": 1,
+      "weights_in": "experiments\\px0_12mb\\stream02-autodl\\relative.safetensors",
+      "selfplay": {
+        "seconds": 162.4977312000001,
+        "samples": 100022,
+        "samples_per_s": 615.5285939155312,
+        "moves_per_s": 820.2268364962866,
+        "simulations_per_s": 45684.680919409635,
+        "evaluations_per_s": 45385.51981949146,
+        "policy_rows": 25063,
+        "games": 1696,
+        "causes": {
+          "mate_proof": 576,
+          "resign": 1071,
+          "mate": 17,
+          "repetition": 16,
+          "stalemate": 7,
+          "material": 7,
+          "no_capture": 2
+        },
+        "red_results": {
+          "1": 918,
+          "-1": 754,
+          "0": 24
+        },
+        "mean_plies": 58.34375,
+        "resign_checked_games": 81,
+        "resign_false_positive_rate": 0.07407407407407407
+      },
+      "train": {
+        "seconds": 77.42408009999963,
+        "steps": 521,
+        "total_steps": 521,
+        "replay_positions": 94651,
+        "mean_policy_loss": 1.9919031583873874,
+        "mean_value_loss": 0.8673937755445601,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.7847876080747689,
+          "value_ce": 1.1012883133960156,
+          "positions": 5371
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.719763200957948,
+          "value_ce": 0.9068991022388755,
+          "positions": 5371
+        },
+        "px0_holdout": {
+          "policy_ce": 2.357793421855922,
+          "value_ce": 0.7881619817899115,
+          "positions": 4095
+        }
+      }
+    },
+    {
+      "generation": 2,
+      "weights_in": "px0_12mb\\rl01\\gen_0001.safetensors",
+      "selfplay": {
+        "seconds": 123.1325123000006,
+        "samples": 100128,
+        "samples_per_s": 813.1727204269795,
+        "moves_per_s": 823.0401386847973,
+        "simulations_per_s": 45334.4116491317,
+        "evaluations_per_s": 44874.386925019906,
+        "policy_rows": 25050,
+        "games": 1133,
+        "causes": {
+          "resign": 482,
+          "mate_proof": 540,
+          "no_capture": 9,
+          "repetition": 30,
+          "mate": 15,
+          "material": 12,
+          "ply_cap": 39,
+          "stalemate": 6
+        },
+        "red_results": {
+          "-1": 510,
+          "1": 535,
+          "0": 49,
+          "none": 39
+        },
+        "mean_plies": 87.94880847308032,
+        "resign_checked_games": 78,
+        "resign_false_positive_rate": 0.11538461538461539
+      },
+      "train": {
+        "seconds": 66.16596359999858,
+        "steps": 522,
+        "total_steps": 1043,
+        "replay_positions": 188753,
+        "mean_policy_loss": 1.8780529633792424,
+        "mean_value_loss": 0.8127382610036039,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.7930589654696698,
+          "value_ce": 0.8668382646552439,
+          "positions": 6026
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.8013975893149117,
+          "value_ce": 0.8633891807376369,
+          "positions": 6026
+        },
+        "px0_holdout": {
+          "policy_ce": 2.418476049774878,
+          "value_ce": 0.7999567462702228,
+          "positions": 4095
+        }
+      },
+      "arena": {
+        "games": 128,
+        "wins": 47,
+        "draws": 31,
+        "losses": 47,
+        "cutoffs": 3,
+        "causes": {
+          "mate": 84,
+          "repetition": 36,
+          "stalemate": 4,
+          "ply_cap": 3,
+          "no_capture": 1
+        },
+        "score": 0.5,
+        "elo": 0.0,
+        "elo_95": [
+          -46.41800937932699,
+          46.41800937932698
+        ],
+        "finished_score": 0.5,
+        "mean_plies": 91.2890625,
+        "opponent": "experiments\\px0_12mb\\stream02-autodl\\relative.safetensors",
+        "cumulative_elo": 0.0,
+        "seconds": 50.08743460000005
+      }
+    },
+    {
+      "generation": 3,
+      "weights_in": "px0_12mb\\rl01\\gen_0002.safetensors",
+      "selfplay": {
+        "seconds": 117.69897409999976,
+        "samples": 100046,
+        "samples_per_s": 850.0159051088976,
+        "moves_per_s": 826.4982829616711,
+        "simulations_per_s": 45480.889200036036,
+        "evaluations_per_s": 45006.297127954414,
+        "policy_rows": 25030,
+        "games": 1065,
+        "causes": {
+          "mate_proof": 526,
+          "resign": 421,
+          "repetition": 27,
+          "ply_cap": 43,
+          "mate": 18,
+          "no_capture": 16,
+          "material": 12,
+          "stalemate": 2
+        },
+        "red_results": {
+          "-1": 437,
+          "1": 530,
+          "0": 55,
+          "none": 43
+        },
+        "mean_plies": 93.54460093896714,
+        "resign_checked_games": 37,
+        "resign_false_positive_rate": 0.13513513513513514
+      },
+      "train": {
+        "seconds": 66.3312363999994,
+        "steps": 522,
+        "total_steps": 1565,
+        "replay_positions": 283431,
+        "mean_policy_loss": 1.8133464868954772,
+        "mean_value_loss": 0.7997874416610747,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.6629550579896908,
+          "value_ce": 0.8577505188443089,
+          "positions": 5368
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.6750856137861816,
+          "value_ce": 0.85898241023193,
+          "positions": 5368
+        },
+        "px0_holdout": {
+          "policy_ce": 2.4653685778197496,
+          "value_ce": 0.814191635187729,
+          "positions": 4095
+        }
+      }
+    },
+    {
+      "generation": 4,
+      "weights_in": "px0_12mb\\rl01\\gen_0003.safetensors",
+      "selfplay": {
+        "seconds": 125.48252839999986,
+        "samples": 100077,
+        "samples_per_s": 797.537324726078,
+        "moves_per_s": 831.9803667583742,
+        "simulations_per_s": 45559.55377131217,
+        "evaluations_per_s": 45107.570529316865,
+        "policy_rows": 24884,
+        "games": 1050,
+        "causes": {
+          "resign": 385,
+          "mate_proof": 553,
+          "no_capture": 18,
+          "material": 8,
+          "mate": 17,
+          "repetition": 30,
+          "ply_cap": 37,
+          "stalemate": 2
+        },
+        "red_results": {
+          "1": 498,
+          "-1": 460,
+          "0": 55,
+          "none": 37
+        },
+        "mean_plies": 94.9447619047619,
+        "resign_checked_games": 40,
+        "resign_false_positive_rate": 0.15
+      },
+      "train": {
+        "seconds": 66.36780940000062,
+        "steps": 522,
+        "total_steps": 2087,
+        "replay_positions": 379826,
+        "mean_policy_loss": 1.7768053974228344,
+        "mean_value_loss": 0.7836633233274993,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.5637986672672024,
+          "value_ce": 0.9124180981803368,
+          "positions": 3682
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.574973354684179,
+          "value_ce": 0.9183951009556627,
+          "positions": 3682
+        },
+        "px0_holdout": {
+          "policy_ce": 2.4980117592910562,
+          "value_ce": 0.8363645970457494,
+          "positions": 4095
+        }
+      },
+      "arena": {
+        "games": 128,
+        "wins": 39,
+        "draws": 29,
+        "losses": 58,
+        "cutoffs": 2,
+        "causes": {
+          "mate": 88,
+          "repetition": 34,
+          "stalemate": 3,
+          "material": 1,
+          "ply_cap": 2
+        },
+        "score": 0.42578125,
+        "elo": -51.95633472302097,
+        "elo_95": [
+          -106.34623144029209,
+          0.0
+        ],
+        "finished_score": 0.4246031746031746,
+        "mean_plies": 93.953125,
+        "opponent": "px0_12mb\\rl01\\gen_0002.safetensors",
+        "cumulative_elo": -51.95633472302097,
+        "seconds": 51.44830920000095
+      }
+    },
+    {
+      "generation": 5,
+      "weights_in": "px0_12mb\\rl01\\gen_0004.safetensors",
+      "selfplay": {
+        "seconds": 116.01742869999907,
+        "samples": 100108,
+        "samples_per_s": 862.8703559605851,
+        "moves_per_s": 832.5473257105617,
+        "simulations_per_s": 45526.642498327,
+        "evaluations_per_s": 45014.986614679576,
+        "policy_rows": 24540,
+        "games": 1033,
+        "causes": {
+          "resign": 374,
+          "mate_proof": 520,
+          "mate": 24,
+          "no_capture": 21,
+          "repetition": 31,
+          "material": 15,
+          "ply_cap": 43,
+          "stalemate": 5
+        },
+        "red_results": {
+          "1": 503,
+          "-1": 421,
+          "0": 66,
+          "none": 43
+        },
+        "mean_plies": 96.54791868344627,
+        "resign_checked_games": 49,
+        "resign_false_positive_rate": 0.12244897959183673
+      },
+      "train": {
+        "seconds": 67.14721690000079,
+        "steps": 522,
+        "total_steps": 2609,
+        "replay_positions": 474900,
+        "mean_policy_loss": 1.745855761442148,
+        "mean_value_loss": 0.7596620022108729,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.5859885175417725,
+          "value_ce": 0.8815672567168256,
+          "positions": 5034
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.5982218837576672,
+          "value_ce": 0.884554172253675,
+          "positions": 5034
+        },
+        "px0_holdout": {
+          "policy_ce": 2.5283092233287547,
+          "value_ce": 0.863593013702877,
+          "positions": 4095
+        }
+      }
+    },
+    {
+      "generation": 6,
+      "weights_in": "px0_12mb\\rl01\\gen_0005.safetensors",
+      "selfplay": {
+        "seconds": 119.97725119999996,
+        "samples": 100119,
+        "samples_per_s": 834.4831957610314,
+        "moves_per_s": 824.1729078720554,
+        "simulations_per_s": 45590.8344731272,
+        "evaluations_per_s": 45083.346600292854,
+        "policy_rows": 25369,
+        "games": 1077,
+        "causes": {
+          "resign": 394,
+          "mate_proof": 565,
+          "ply_cap": 36,
+          "repetition": 35,
+          "material": 13,
+          "no_capture": 17,
+          "mate": 15,
+          "stalemate": 2
+        },
+        "red_results": {
+          "-1": 477,
+          "1": 500,
+          "none": 36,
+          "0": 64
+        },
+        "mean_plies": 92.59517177344475,
+        "resign_checked_games": 45,
+        "resign_false_positive_rate": 0.08888888888888889
+      },
+      "train": {
+        "seconds": 67.41192210000008,
+        "steps": 522,
+        "total_steps": 3131,
+        "replay_positions": 571243,
+        "mean_policy_loss": 1.7266053989015777,
+        "mean_value_loss": 0.7431710105517815,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.4961353274273106,
+          "value_ce": 0.8377174765376721,
+          "positions": 3776
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.5077975422670042,
+          "value_ce": 0.8364401348566605,
+          "positions": 3776
+        },
+        "px0_holdout": {
+          "policy_ce": 2.5565221020299145,
+          "value_ce": 0.9153703962053571,
+          "positions": 4095
+        }
+      },
+      "arena": {
+        "games": 128,
+        "wins": 37,
+        "draws": 37,
+        "losses": 52,
+        "cutoffs": 2,
+        "causes": {
+          "mate": 79,
+          "repetition": 40,
+          "stalemate": 6,
+          "ply_cap": 2,
+          "no_capture": 1
+        },
+        "score": 0.44140625,
+        "elo": -40.90303759265684,
+        "elo_95": [
+          -94.5548643771729,
+          10.860898417445911
+        ],
+        "finished_score": 0.44047619047619047,
+        "mean_plies": 88.4609375,
+        "opponent": "px0_12mb\\rl01\\gen_0004.safetensors",
+        "cumulative_elo": -92.8593723156778,
+        "seconds": 48.74453119999998
+      }
+    },
+    {
+      "generation": 7,
+      "weights_in": "px0_12mb\\rl01\\gen_0006.safetensors",
+      "selfplay": {
+        "seconds": 122.73198140000022,
+        "samples": 100265,
+        "samples_per_s": 816.94273046259,
+        "moves_per_s": 829.262257799741,
+        "simulations_per_s": 45553.51373150723,
+        "evaluations_per_s": 45064.16287678372,
+        "policy_rows": 25022,
+        "games": 1117,
+        "causes": {
+          "mate_proof": 572,
+          "resign": 412,
+          "ply_cap": 40,
+          "material": 14,
+          "repetition": 49,
+          "mate": 21,
+          "no_capture": 7,
+          "stalemate": 2
+        },
+        "red_results": {
+          "-1": 483,
+          "1": 526,
+          "none": 40,
+          "0": 68
+        },
+        "mean_plies": 89.39391226499552,
+        "resign_checked_games": 51,
+        "resign_false_positive_rate": 0.13725490196078433
+      },
+      "train": {
+        "seconds": 67.62849529999949,
+        "steps": 523,
+        "total_steps": 3654,
+        "replay_positions": 570536,
+        "mean_policy_loss": 1.7051114406913919,
+        "mean_value_loss": 0.721961777593164,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.5935442581917476,
+          "value_ce": 0.827297834104572,
+          "positions": 6321
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.602200900080906,
+          "value_ce": 0.8320456180291884,
+          "positions": 6321
+        },
+        "px0_holdout": {
+          "policy_ce": 2.577879428514194,
+          "value_ce": 0.949537355006105,
+          "positions": 4095
+        }
+      }
+    },
+    {
+      "generation": 8,
+      "weights_in": "px0_12mb\\rl01\\gen_0007.safetensors",
+      "selfplay": {
+        "seconds": 123.77373099999932,
+        "samples": 100062,
+        "samples_per_s": 808.4267896877129,
+        "moves_per_s": 828.9238691528218,
+        "simulations_per_s": 45553.640133866786,
+        "evaluations_per_s": 45015.91698807262,
+        "policy_rows": 24838,
+        "games": 1083,
+        "causes": {
+          "resign": 373,
+          "mate_proof": 567,
+          "ply_cap": 33,
+          "no_capture": 24,
+          "material": 14,
+          "repetition": 47,
+          "mate": 23,
+          "stalemate": 2
+        },
+        "red_results": {
+          "1": 507,
+          "-1": 461,
+          "none": 33,
+          "0": 82
+        },
+        "mean_plies": 92.04893813481071,
+        "resign_checked_games": 36,
+        "resign_false_positive_rate": 0.1111111111111111
+      },
+      "train": {
+        "seconds": 67.53320890000032,
+        "steps": 522,
+        "total_steps": 4176,
+        "replay_positions": 572613,
+        "mean_policy_loss": 1.688401939768444,
+        "mean_value_loss": 0.7089055376948068,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.5111137838924633,
+          "value_ce": 0.9164420380102369,
+          "positions": 3883
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.5302844648601628,
+          "value_ce": 0.9180136421983647,
+          "positions": 3883
+        },
+        "px0_holdout": {
+          "policy_ce": 2.6053167210393773,
+          "value_ce": 0.9963144900889042,
+          "positions": 4095
+        }
+      },
+      "arena": {
+        "games": 128,
+        "wins": 42,
+        "draws": 37,
+        "losses": 46,
+        "cutoffs": 3,
+        "causes": {
+          "mate": 82,
+          "repetition": 36,
+          "stalemate": 5,
+          "no_capture": 2,
+          "ply_cap": 3
+        },
+        "score": 0.484375,
+        "elo": -10.86089841744591,
+        "elo_95": [
+          -57.520996290825764,
+          35.40850892070729
+        ],
+        "finished_score": 0.484,
+        "mean_plies": 89.578125,
+        "opponent": "px0_12mb\\rl01\\gen_0006.safetensors",
+        "cumulative_elo": -103.72027073312371,
+        "seconds": 49.494350300001315
+      }
+    },
+    {
+      "generation": 9,
+      "weights_in": "px0_12mb\\rl01\\gen_0008.safetensors",
+      "selfplay": {
+        "seconds": 117.5505334999998,
+        "samples": 100003,
+        "samples_per_s": 850.723489060134,
+        "moves_per_s": 826.7848482372066,
+        "simulations_per_s": 45508.8704467684,
+        "evaluations_per_s": 44988.88982073407,
+        "policy_rows": 25099,
+        "games": 1029,
+        "causes": {
+          "mate_proof": 544,
+          "ply_cap": 41,
+          "resign": 334,
+          "repetition": 50,
+          "material": 21,
+          "mate": 21,
+          "no_capture": 13,
+          "stalemate": 5
+        },
+        "red_results": {
+          "1": 485,
+          "none": 41,
+          "-1": 419,
+          "0": 84
+        },
+        "mean_plies": 96.8600583090379,
+        "resign_checked_games": 48,
+        "resign_false_positive_rate": 0.16666666666666666
+      },
+      "train": {
+        "seconds": 66.94186780000018,
+        "steps": 521,
+        "total_steps": 4697,
+        "replay_positions": 572356,
+        "mean_policy_loss": 1.6721452039857743,
+        "mean_value_loss": 0.6950471157533422,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.5347250359523374,
+          "value_ce": 0.8209411774173683,
+          "positions": 5582
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.5489679396457268,
+          "value_ce": 0.8115788961729666,
+          "positions": 5582
+        },
+        "px0_holdout": {
+          "policy_ce": 2.6333736359126982,
+          "value_ce": 0.9965758010435745,
+          "positions": 4095
+        }
+      }
+    },
+    {
+      "generation": 10,
+      "weights_in": "px0_12mb\\rl01\\gen_0009.safetensors",
+      "selfplay": {
+        "seconds": 123.0800722999993,
+        "samples": 100061,
+        "samples_per_s": 812.9748230575306,
+        "moves_per_s": 825.9988648056764,
+        "simulations_per_s": 45533.00867698655,
+        "evaluations_per_s": 44993.368110005824,
+        "policy_rows": 25215,
+        "games": 1045,
+        "causes": {
+          "resign": 351,
+          "ply_cap": 43,
+          "mate_proof": 567,
+          "repetition": 42,
+          "material": 12,
+          "mate": 11,
+          "no_capture": 18,
+          "stalemate": 1
+        },
+        "red_results": {
+          "-1": 437,
+          "none": 43,
+          "1": 493,
+          "0": 72
+        },
+        "mean_plies": 95.41626794258373,
+        "resign_checked_games": 24,
+        "resign_false_positive_rate": 0.125
+      },
+      "train": {
+        "seconds": 67.54399800000101,
+        "steps": 522,
+        "total_steps": 5219,
+        "replay_positions": 571281,
+        "mean_policy_loss": 1.6529130805497882,
+        "mean_value_loss": 0.6817584559606866,
+        "selfplay_holdout_before": {
+          "policy_ce": 1.450091594682936,
+          "value_ce": 0.8325159265582156,
+          "positions": 4741
+        },
+        "selfplay_holdout_after": {
+          "policy_ce": 1.4607137044270833,
+          "value_ce": 0.8452412609912202,
+          "positions": 4741
+        },
+        "px0_holdout": {
+          "policy_ce": 2.640858886122558,
+          "value_ce": 1.0199348868904532,
+          "positions": 4095
+        }
+      },
+      "arena": {
+        "games": 128,
+        "wins": 44,
+        "draws": 28,
+        "losses": 54,
+        "cutoffs": 2,
+        "causes": {
+          "mate": 92,
+          "repetition": 29,
+          "stalemate": 2,
+          "no_capture": 2,
+          "ply_cap": 2,
+          "material": 1
+        },
+        "score": 0.4609375,
+        "elo": -27.198831638044446,
+        "elo_95": [
+          -74.40412975505957,
+          19.019359271422424
+        ],
+        "finished_score": 0.4603174603174603,
+        "mean_plies": 88.1484375,
+        "opponent": "px0_12mb\\rl01\\gen_0008.safetensors",
+        "cumulative_elo": -130.91910237116815,
+        "seconds": 47.92111110000042
+      }
+    }
+  ]
+}
