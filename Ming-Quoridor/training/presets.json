@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "presets": [
+    {"id":"center-race","stage":"opening","moves":["e8","e2","e7","e3"]},
+    {"id":"opposite-flanks","stage":"opening","moves":["d9","f1","d8","f2"]},
+    {"id":"right-to-center","stage":"opening","moves":["f9","e2","f8","d2","e8"]},
+    {"id":"early-horizontal","stage":"opening","moves":["e8","e2","e6h","d2"]},
+    {"id":"early-vertical","stage":"opening","moves":["e8","e2","d5v","e3"]},
+    {"id":"horizontal-flank","stage":"opening","moves":["e8","e2","d5h","f2","f8"]},
+    {"id":"central-crossing","stage":"opening","moves":["e8","d1","e7","d2","d7"]},
+    {"id":"two-wall-opening","stage":"opening","moves":["e8","e2","e5v","d5h","d8","f2"]},
+    {"id":"middle-01","stage":"middle","moves":["e8","e2","e7","e3","d4h","e5h","e6h","e2h","d3h","e7h","f4v","f3","f7","g3"]},
+    {"id":"middle-02","stage":"middle","moves":["d9","f1","d8","f2","d3v","e2h","e3v","e6v","f6h","d6v","e4h","e5h","d7","g2","d6","h2"]},
+    {"id":"middle-03","stage":"middle","moves":["f9","e2","f8","d2","e8","e5h","d4h","e7v","e3v","c5v","d3h","f3v","d5v","d3","d8","c3","c8"]},
+    {"id":"middle-04","stage":"middle","moves":["e8","e2","e6h","d2","e5v","f3v","e3h","d5v","e7h","d4h","c3h","b5v","f8","c2","g8","b2","g7"]},
+    {"id":"middle-05","stage":"middle","moves":["e8","e2","d5v","e3","e5h","e6v","c4v","f5v","e2v","d2v","e4h","c5h","e3h","e2","f8","e1","g8","f1"]},
+    {"id":"middle-06","stage":"middle","moves":["e8","e2","d5h","f2","f8","e4v","c4v","e7h","d3h","d4h","c1v","f5v","d6v","e8v","g8","g2","g7","g3","g6","g4"]},
+    {"id":"middle-07","stage":"middle","moves":["e8","d1","e7","d2","d7","d5v","e4v","e1v","f5h","e7h","e6h","c5h","e3h","f2v","f6v","d3v","d6","c2","c6","c3","b6","b3"]},
+    {"id":"middle-08","stage":"middle","moves":["e8","e2","e5v","d5h","d8","f2","d3h","d7h","f6v","e7v","d1v","g5h","c3v","e1v","d6h","e3v","c8","f3","c7","f4","b7","f5","b6"]},
+    {"id":"endgame-01","stage":"endgame","moves":["e8","e2","e7","e3","d3v","c6v","e5v","d2h","e6h","e3h","f3v","c5h","d6v","e4h","e8h","c3h","c4h","e1v","g6v","a5h","f7","f3","g7","f2","g6","g2","g5","g3"]},
+    {"id":"endgame-02","stage":"endgame","moves":["d9","f1","d8","f2","d5h","e6h","d4h","c5v","d7h","e7v","e2v","d8v","e4v","d3v","c3h","d1h","f8h","b5v","f4v","d6v","f3h","f3","c8","g3","b8","h3","b7","h4","b6","i4"]},
+    {"id":"endgame-03","stage":"endgame","moves":["f9","e2","f8","d2","e8","e6h","e5v","d5h","e3v","d2h","d4h","d6v","c8v","c3h","c4v","f4h","d1h","d3v","c6h","b7v","e7h","g3v","f7v","c2","e9","c3","f9","b3","g9","b4","h9","a4","h8"]},
+    {"id":"endgame-04","stage":"endgame","moves":["e8","e2","e6h","d2","d5v","e7v","c5v","e2h","d3h","e5h","e4h","f5v","d7v","f2v","c2h","g4v","e1h","b4h","f8v","c7v","f3h","c2","e9","b2","d9","a2","d8","a3","d7","a4"]},
+    {"id":"endgame-05","stage":"endgame","moves":["e8","e2","d5v","e3","d6h","f4v","e5v","d4h","e3v","d2v","d8v","d3h","e1h","f6h","f5h","g4h","e8h","e7h","c7h","f1v","c5h","b6h","f8","e2","g8","f2","h8","f3","i8","g3","i7","h3","i6"]},
+    {"id":"endgame-06","stage":"endgame","moves":["e8","e2","d5h","f2","f8","e3v","d4v","e4h","c4h","c7v","f3v","e8h","c3h","e1v","d7v","c2h","g4h","b4v","f6h","f2h","f5h","d6h","e5v","g2","f7","h2","g7","h3","h7","h4","h6","i4","h5"]},
+    {"id":"endgame-07","stage":"endgame","moves":["e8","d1","e7","d2","d7","d4v","e4v","d2h","e5h","d8v","f2h","e6h","c5h","c3h","f3v","f4h","f5v","e1h","e2v","b6v","c6h","e7v","f8h","f7v","b4v","c2","c7","b2","c8","b3","b8","b4","b7","b5","b6","b7","b5","b8"]},
+    {"id":"endgame-08","stage":"endgame","moves":["e8","e2","e5v","d5h","d8","f2","e3h","d2h","d4v","e4h","c4h","c8v","d7h","e2v","d6h","f5h","d8h","c2v","f7v","b5v","b6h","c6v","d1h","f2h","e8","g2","f8","h2","f7","h3","f6","h4","g6","h5","h6","h7"]}
+  ]
+}

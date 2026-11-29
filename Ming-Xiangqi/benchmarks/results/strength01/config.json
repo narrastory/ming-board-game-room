@@ -1,0 +1,53 @@
+{
+  "weight_sha256": "ed57ccfdd24c44b9ccf249c2f32e5e5faa743ae712c7cbb8dc25f6967f71a3d5",
+  "native_sha256": "de6fcad7c4b6127aec08cd26d9d6a3f5051d50644052798f5759da17234c30fd",
+  "torch": "2.7.1+cu128",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "graph_sizes": [
+    1,
+    4,
+    8,
+    16
+  ],
+  "model_search": {
+    "nodes": 128,
+    "batch_size": 8,
+    "avoid_repetition": true,
+    "draw_preference": 0.08,
+    "solver": true
+  },
+  "opening_ids": [
+    31427,
+    40551,
+    37165,
+    13765,
+    21487,
+    9640,
+    22513,
+    28688,
+    17490,
+    30452,
+    20294,
+    11444,
+    6002,
+    33744,
+    28073,
+    41010
+  ],
+  "max_plies": 240,
+  "engine_sha256": "51e9a1732abb3e14a896e8534d68152b46a1357517886ae70f9983bf9767e10b",
+  "profiles": {
+    "classical-3": {
+      "nnue": false,
+      "depth": 3
+    },
+    "classical-6": {
+      "nnue": false,
+      "depth": 6
+    },
+    "nnue-6": {
+      "nnue": true,
+      "depth": 6
+    }
+  }
+}

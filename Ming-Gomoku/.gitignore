@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+ming_gomoku/_native*.pyd
+ming_gomoku/_native*.so
+
+# Training data, runs and downloaded engines are never committed.
+data/
+runs/
+*.npz
+checkpoint.pt
+benchmarks/engines/

@@ -1,0 +1,674 @@
+[
+  {
+    "case": "red_mate_in_one",
+    "mode": "policy",
+    "move": "i8f8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "red_mate_in_one",
+    "mode": "mcts",
+    "move": "i8f8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "red_mate_in_one",
+    "mode": "standard",
+    "move": "i8i9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "black_mate_in_one",
+    "mode": "policy",
+    "move": "i1f1",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "black_mate_in_one",
+    "mode": "mcts",
+    "move": "i1f1",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "black_mate_in_one",
+    "mode": "standard",
+    "move": "i1i0",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_052",
+    "mode": "policy",
+    "move": "e2d2",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_052",
+    "mode": "mcts",
+    "move": "g4d4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_052",
+    "mode": "standard",
+    "move": "g4d4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_067",
+    "mode": "policy",
+    "move": "f6d7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_067",
+    "mode": "mcts",
+    "move": "f6d7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_067",
+    "mode": "standard",
+    "move": "f6d7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_107",
+    "mode": "policy",
+    "move": "d2g2",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_107",
+    "mode": "mcts",
+    "move": "d2g2",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_107",
+    "mode": "standard",
+    "move": "f8e8",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_111",
+    "mode": "policy",
+    "move": "i8i9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_111",
+    "mode": "mcts",
+    "move": "d0d4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_111",
+    "mode": "standard",
+    "move": "d0d4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_161",
+    "mode": "policy",
+    "move": "c6e7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_161",
+    "mode": "mcts",
+    "move": "c6e7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_161",
+    "mode": "standard",
+    "move": "i2i0",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_168",
+    "mode": "policy",
+    "move": "g4e4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_168",
+    "mode": "mcts",
+    "move": "g7f5",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_168",
+    "mode": "standard",
+    "move": "g7f5",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_193",
+    "mode": "policy",
+    "move": "a3d3",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_193",
+    "mode": "mcts",
+    "move": "i3i9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_193",
+    "mode": "standard",
+    "move": "i3i9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_234",
+    "mode": "policy",
+    "move": "g6g9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_234",
+    "mode": "mcts",
+    "move": "g6g9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_234",
+    "mode": "standard",
+    "move": "h4h9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_268",
+    "mode": "policy",
+    "move": "g6h8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_268",
+    "mode": "mcts",
+    "move": "g6h8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_268",
+    "mode": "standard",
+    "move": "g6h8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_258",
+    "mode": "policy",
+    "move": "g7f7",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_258",
+    "mode": "mcts",
+    "move": "g7f7",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_258",
+    "mode": "standard",
+    "move": "g7f7",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_144",
+    "mode": "policy",
+    "move": "f0e0",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_144",
+    "mode": "mcts",
+    "move": "f0e0",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_144",
+    "mode": "standard",
+    "move": "f0e0",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_160",
+    "mode": "policy",
+    "move": "a6d6",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_160",
+    "mode": "mcts",
+    "move": "a6d6",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_160",
+    "mode": "standard",
+    "move": "a6d6",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_169",
+    "mode": "policy",
+    "move": "g8f8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_169",
+    "mode": "mcts",
+    "move": "d7e7",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_169",
+    "mode": "standard",
+    "move": "e8f8",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_125",
+    "mode": "policy",
+    "move": "e6f6",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_125",
+    "mode": "mcts",
+    "move": "e6f6",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_125",
+    "mode": "standard",
+    "move": "e6f6",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_263",
+    "mode": "policy",
+    "move": "e6d6",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_263",
+    "mode": "mcts",
+    "move": "e6e9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_263",
+    "mode": "standard",
+    "move": "e6e9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_270",
+    "mode": "policy",
+    "move": "b4d4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_270",
+    "mode": "mcts",
+    "move": "b7d7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_270",
+    "mode": "standard",
+    "move": "b7d7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_038",
+    "mode": "policy",
+    "move": "i8i9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_038",
+    "mode": "mcts",
+    "move": "i8i9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_038",
+    "mode": "standard",
+    "move": "i8i9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_359",
+    "mode": "policy",
+    "move": "c7d7",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_359",
+    "mode": "mcts",
+    "move": "e4e9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_359",
+    "mode": "standard",
+    "move": "e4e9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_102",
+    "mode": "policy",
+    "move": "f8e8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_102",
+    "mode": "mcts",
+    "move": "f8e8",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_102",
+    "mode": "standard",
+    "move": "f8f9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_083",
+    "mode": "policy",
+    "move": "b8d9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_083",
+    "mode": "mcts",
+    "move": "b8d9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_083",
+    "mode": "standard",
+    "move": "c7d9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_271",
+    "mode": "policy",
+    "move": "c8c9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_271",
+    "mode": "mcts",
+    "move": "c8c9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_271",
+    "mode": "standard",
+    "move": "c8c9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_282",
+    "mode": "policy",
+    "move": "g8f8",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_282",
+    "mode": "mcts",
+    "move": "g8f8",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_282",
+    "mode": "standard",
+    "move": "g8f8",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_232",
+    "mode": "policy",
+    "move": "g4d4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_232",
+    "mode": "mcts",
+    "move": "g4d4",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_232",
+    "mode": "standard",
+    "move": "b0b9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_251",
+    "mode": "policy",
+    "move": "c7h7",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_251",
+    "mode": "mcts",
+    "move": "h4f5",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_251",
+    "mode": "standard",
+    "move": "h4f5",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_081",
+    "mode": "policy",
+    "move": "f4f1",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_081",
+    "mode": "mcts",
+    "move": "f6d7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_081",
+    "mode": "standard",
+    "move": "f6d7",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_065",
+    "mode": "policy",
+    "move": "e0d0",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_065",
+    "mode": "mcts",
+    "move": "e0d0",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_065",
+    "mode": "standard",
+    "move": "d8d9",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_012",
+    "mode": "policy",
+    "move": "g7e7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_012",
+    "mode": "mcts",
+    "move": "g7e7",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_012",
+    "mode": "standard",
+    "move": "g7e7",
+    "hit": true,
+    "proof": "checking_win"
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_189",
+    "mode": "policy",
+    "move": "c8c9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_189",
+    "mode": "mcts",
+    "move": "c8c9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_189",
+    "mode": "standard",
+    "move": "c8c9",
+    "hit": false,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_190",
+    "mode": "policy",
+    "move": "i8g9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_190",
+    "mode": "mcts",
+    "move": "i8g9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_190",
+    "mode": "standard",
+    "move": "i8g9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_331",
+    "mode": "policy",
+    "move": "f8f9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_331",
+    "mode": "mcts",
+    "move": "f8f9",
+    "hit": true,
+    "proof": null
+  },
+  {
+    "case": "xq_shi_qing_ya_qu_331",
+    "mode": "standard",
+    "move": "f8f9",
+    "hit": true,
+    "proof": "checking_win"
+  }
+]

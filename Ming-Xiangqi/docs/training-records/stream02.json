@@ -1,0 +1,4274 @@
+{
+  "device": "NVIDIA GeForce RTX 4090 D",
+  "torch": "2.8.0+cu128",
+  "model": {
+    "relative": true,
+    "history": false,
+    "width": 192,
+    "heads": 6,
+    "layers": 10,
+    "ffn_width": 352,
+    "policy_width": 64
+  },
+  "training_config": {
+    "archive": "datasets/xiangqi/px0data-v727.zip",
+    "initialize_from": "experiments/px0_12mb/stream01/relative.safetensors",
+    "with_game_records": true,
+    "arena_config": "experiments/px0_12mb/arena04/config.json",
+    "limit_records": null,
+    "all_positions": true,
+    "output": "runs/stream02-autodl",
+    "batch_size": 1024,
+    "positions_per_game": 12,
+    "buffer_games": 96,
+    "workers": 8,
+    "stop_games": null,
+    "validation_games": 1536,
+    "validation_skip": 66000,
+    "validation_cache": "datasets/xiangqi/px0-validation.npz",
+    "archive_wait_minutes": 180.0,
+    "max_minutes": 0.0,
+    "epochs": 2,
+    "validate_every": 300.0,
+    "log_every": 30.0,
+    "lr": 0.0001,
+    "warmup_steps": 300,
+    "seed": 20261128
+  },
+  "input_weight_sha256": "5c3481562defc9d8fe42d83e68d97a9eb07da757040ecf290d991057eead5526",
+  "weight_file": "relative.safetensors",
+  "weight_max_bytes": 12000000,
+  "parameter_count": 2937527,
+  "data_pipeline": {
+    "split": "whole game, validation residue 0 modulo 10",
+    "px0_split_key": "archive filename",
+    "pgn_split_key": "canonical start board and replayed mainline",
+    "pgn_holdout_opening_prefixes": 32,
+    "px0_buffer_games": 96,
+    "train_mirror_probability": 0.5,
+    "prefetch_windows": 1,
+    "frames_on_device": 1,
+    "batch_transfer": "CPU batch to CUDA per step"
+  },
+  "preparation_seconds_with_initial_validation": 2.600062957033515,
+  "initial_validation": {
+    "positions": 18351,
+    "policy_ce": 2.6882777214050293,
+    "wdl_ce": 0.8215709924697876,
+    "policy_top1": 0.3041251003742218,
+    "wdl_accuracy": 0.5944089889526367,
+    "uniform_policy_ce": 3.331292152404785
+  },
+  "validation": [
+    {
+      "step": 0,
+      "positions": 18351,
+      "policy_ce": 2.6882777214050293,
+      "wdl_ce": 0.8215709924697876,
+      "policy_top1": 0.3041251003742218,
+      "wdl_accuracy": 0.5944089889526367,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 2071,
+      "positions": 18351,
+      "policy_ce": 2.834307909011841,
+      "wdl_ce": 0.8905465006828308,
+      "policy_top1": 0.3034166991710663,
+      "wdl_accuracy": 0.5527763962745667,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 4162,
+      "positions": 18351,
+      "policy_ce": 2.9036402702331543,
+      "wdl_ce": 0.9055260419845581,
+      "policy_top1": 0.30723121762275696,
+      "wdl_accuracy": 0.5550650954246521,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 6497,
+      "positions": 18351,
+      "policy_ce": 2.8529715538024902,
+      "wdl_ce": 0.9089395403862,
+      "policy_top1": 0.31513267755508423,
+      "wdl_accuracy": 0.5568633675575256,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 8881,
+      "positions": 18351,
+      "policy_ce": 2.8297674655914307,
+      "wdl_ce": 0.9111741781234741,
+      "policy_top1": 0.32145386934280396,
+      "wdl_accuracy": 0.5527763962745667,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 11251,
+      "positions": 18351,
+      "policy_ce": 2.8501222133636475,
+      "wdl_ce": 0.9174196720123291,
+      "policy_top1": 0.3240150511264801,
+      "wdl_accuracy": 0.539044201374054,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 13639,
+      "positions": 18351,
+      "policy_ce": 2.8314273357391357,
+      "wdl_ce": 0.991057276725769,
+      "policy_top1": 0.33088114857673645,
+      "wdl_accuracy": 0.5033513307571411,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 16642,
+      "positions": 18351,
+      "policy_ce": 2.56888747215271,
+      "wdl_ce": 0.8283748626708984,
+      "policy_top1": 0.338728129863739,
+      "wdl_accuracy": 0.5757724046707153,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 20138,
+      "positions": 18351,
+      "policy_ce": 2.5359623432159424,
+      "wdl_ce": 0.8501940965652466,
+      "policy_top1": 0.3490273058414459,
+      "wdl_accuracy": 0.5605689287185669,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 23622,
+      "positions": 18351,
+      "policy_ce": 2.5174038410186768,
+      "wdl_ce": 0.8261458873748779,
+      "policy_top1": 0.3532777428627014,
+      "wdl_accuracy": 0.5819301605224609,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 27163,
+      "positions": 18351,
+      "policy_ce": 2.49416184425354,
+      "wdl_ce": 0.8241958022117615,
+      "policy_top1": 0.361124724149704,
+      "wdl_accuracy": 0.585090696811676,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 30702,
+      "positions": 18351,
+      "policy_ce": 2.48171329498291,
+      "wdl_ce": 0.8378695249557495,
+      "policy_top1": 0.36842676997184753,
+      "wdl_accuracy": 0.567816436290741,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 34238,
+      "positions": 18351,
+      "policy_ce": 2.4663963317871094,
+      "wdl_ce": 0.8324934840202332,
+      "policy_top1": 0.37425753474235535,
+      "wdl_accuracy": 0.5716854333877563,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 37816,
+      "positions": 18351,
+      "policy_ce": 2.4453489780426025,
+      "wdl_ce": 0.8160547018051147,
+      "policy_top1": 0.37839898467063904,
+      "wdl_accuracy": 0.5921748280525208,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 41277,
+      "positions": 18351,
+      "policy_ce": 2.4306702613830566,
+      "wdl_ce": 0.8595396280288696,
+      "policy_top1": 0.3851016163825989,
+      "wdl_accuracy": 0.5671625733375549,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 44845,
+      "positions": 18351,
+      "policy_ce": 2.428011894226074,
+      "wdl_ce": 0.8435581922531128,
+      "policy_top1": 0.3856465518474579,
+      "wdl_accuracy": 0.5724483728408813,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 48781,
+      "positions": 18351,
+      "policy_ce": 2.40116286277771,
+      "wdl_ce": 0.8057618141174316,
+      "policy_top1": 0.3920222222805023,
+      "wdl_accuracy": 0.5907034873962402,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 52699,
+      "positions": 18351,
+      "policy_ce": 2.391387939453125,
+      "wdl_ce": 0.8059359788894653,
+      "policy_top1": 0.39937877655029297,
+      "wdl_accuracy": 0.5990409255027771,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 56519,
+      "positions": 18351,
+      "policy_ce": 2.3807332515716553,
+      "wdl_ce": 0.791967511177063,
+      "policy_top1": 0.3965451419353485,
+      "wdl_accuracy": 0.6001852750778198,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 59534,
+      "positions": 18351,
+      "policy_ce": 2.6559083461761475,
+      "wdl_ce": 0.9175328016281128,
+      "policy_top1": 0.3864639401435852,
+      "wdl_accuracy": 0.5692877769470215,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 61573,
+      "positions": 18351,
+      "policy_ce": 2.7016234397888184,
+      "wdl_ce": 0.8271432518959045,
+      "policy_top1": 0.3877717852592468,
+      "wdl_accuracy": 0.592610776424408,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 63671,
+      "positions": 18351,
+      "policy_ce": 2.7419674396514893,
+      "wdl_ce": 0.9204345345497131,
+      "policy_top1": 0.3949648439884186,
+      "wdl_accuracy": 0.5351207256317139,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 65962,
+      "positions": 18351,
+      "policy_ce": 2.7370545864105225,
+      "wdl_ce": 0.8510762453079224,
+      "policy_top1": 0.3919677436351776,
+      "wdl_accuracy": 0.5772437453269958,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 68255,
+      "positions": 18351,
+      "policy_ce": 2.7441184520721436,
+      "wdl_ce": 0.8947163224220276,
+      "policy_top1": 0.39447441697120667,
+      "wdl_accuracy": 0.5554465651512146,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 70592,
+      "positions": 18351,
+      "policy_ce": 2.7241578102111816,
+      "wdl_ce": 0.8416465520858765,
+      "policy_top1": 0.3961637020111084,
+      "wdl_accuracy": 0.5911394357681274,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 72895,
+      "positions": 18351,
+      "policy_ce": 2.7699947357177734,
+      "wdl_ce": 0.8127954602241516,
+      "policy_top1": 0.3995422422885895,
+      "wdl_accuracy": 0.6008391976356506,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 75978,
+      "positions": 18351,
+      "policy_ce": 2.3512985706329346,
+      "wdl_ce": 0.8074560165405273,
+      "policy_top1": 0.4092964828014374,
+      "wdl_accuracy": 0.5919023156166077,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 79351,
+      "positions": 18351,
+      "policy_ce": 2.346057415008545,
+      "wdl_ce": 0.8086739778518677,
+      "policy_top1": 0.4119666516780853,
+      "wdl_accuracy": 0.5920658111572266,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 82876,
+      "positions": 18351,
+      "policy_ce": 2.3331360816955566,
+      "wdl_ce": 0.792106032371521,
+      "policy_top1": 0.4198681116104126,
+      "wdl_accuracy": 0.60252845287323,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 86433,
+      "positions": 18351,
+      "policy_ce": 2.3364133834838867,
+      "wdl_ce": 0.7971140742301941,
+      "policy_top1": 0.4159991145133972,
+      "wdl_accuracy": 0.5963707566261292,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 90116,
+      "positions": 18351,
+      "policy_ce": 2.3257896900177,
+      "wdl_ce": 0.8290284276008606,
+      "policy_top1": 0.4210124611854553,
+      "wdl_accuracy": 0.5827475190162659,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 93802,
+      "positions": 18351,
+      "policy_ce": 2.3193461894989014,
+      "wdl_ce": 0.8239911794662476,
+      "policy_top1": 0.4249904453754425,
+      "wdl_accuracy": 0.5798593759536743,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 97521,
+      "positions": 18351,
+      "policy_ce": 2.3118839263916016,
+      "wdl_ce": 0.7912386655807495,
+      "policy_top1": 0.42766061425209045,
+      "wdl_accuracy": 0.5997493267059326,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 101396,
+      "positions": 18351,
+      "policy_ce": 2.3014025688171387,
+      "wdl_ce": 0.7875418066978455,
+      "policy_top1": 0.4331643879413605,
+      "wdl_accuracy": 0.5977330803871155,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 105423,
+      "positions": 18351,
+      "policy_ce": 2.3008227348327637,
+      "wdl_ce": 0.7954937219619751,
+      "policy_top1": 0.42826002836227417,
+      "wdl_accuracy": 0.5943000316619873,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 109440,
+      "positions": 18351,
+      "policy_ce": 2.3002445697784424,
+      "wdl_ce": 0.8075575232505798,
+      "policy_top1": 0.42809656262397766,
+      "wdl_accuracy": 0.6005667448043823,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 113467,
+      "positions": 18351,
+      "policy_ce": 2.294607162475586,
+      "wdl_ce": 0.8005446791648865,
+      "policy_top1": 0.43343687057495117,
+      "wdl_accuracy": 0.6061794757843018,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 117495,
+      "positions": 18351,
+      "policy_ce": 2.2880232334136963,
+      "wdl_ce": 0.7882807850837708,
+      "policy_top1": 0.4353441298007965,
+      "wdl_accuracy": 0.6059070229530334,
+      "uniform_policy_ce": 3.331292152404785
+    },
+    {
+      "step": 117508,
+      "positions": 18351,
+      "policy_ce": 2.3135831356048584,
+      "wdl_ce": 0.8516072034835815,
+      "policy_top1": 0.42820554971694946,
+      "wdl_accuracy": 0.5731567740440369,
+      "uniform_policy_ce": 3.331292152404785
+    }
+  ],
+  "progress": [
+    {
+      "elapsed_seconds": 30.07241719402373,
+      "step": 203,
+      "positions": 197254,
+      "window_positions_per_second": 6559.299797131045,
+      "window_train_policy_ce": 2.284064581706835,
+      "window_train_wdl_ce": 0.8636024475885573,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 60.31687947269529,
+      "step": 407,
+      "positions": 395472,
+      "window_positions_per_second": 6553.860940678175,
+      "window_train_policy_ce": 2.1760232105560546,
+      "window_train_wdl_ce": 0.8201707475457428,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 90.35822509881109,
+      "step": 615,
+      "positions": 596763,
+      "window_positions_per_second": 6700.465501951817,
+      "window_train_policy_ce": 2.162028015410525,
+      "window_train_wdl_ce": 0.8456919489980779,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 120.39360095281154,
+      "step": 830,
+      "positions": 805148,
+      "window_positions_per_second": 6937.98542801471,
+      "window_train_policy_ce": 2.1931279542673416,
+      "window_train_wdl_ce": 0.8277372549607885,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 151.60399392340332,
+      "step": 1035,
+      "positions": 1003308,
+      "window_positions_per_second": 6349.167092728299,
+      "window_train_policy_ce": 2.183909467097295,
+      "window_train_wdl_ce": 0.813382673027572,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 181.65404842514545,
+      "step": 1249,
+      "positions": 1210868,
+      "window_positions_per_second": 6907.142214599541,
+      "window_train_policy_ce": 2.102580579109655,
+      "window_train_wdl_ce": 0.8176551398387397,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 211.67232514638454,
+      "step": 1459,
+      "positions": 1413165,
+      "window_positions_per_second": 6739.127694724297,
+      "window_train_policy_ce": 2.0952878070361893,
+      "window_train_wdl_ce": 0.8412701460440495,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 241.88108466286212,
+      "step": 1663,
+      "positions": 1611166,
+      "window_positions_per_second": 6554.423391400727,
+      "window_train_policy_ce": 2.130386336432644,
+      "window_train_wdl_ce": 0.8590733425761852,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 271.9264448573813,
+      "step": 1879,
+      "positions": 1820993,
+      "window_positions_per_second": 6983.673973004204,
+      "window_train_policy_ce": 2.0671028990549356,
+      "window_train_wdl_ce": 0.8306112712286258,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 300.33262237533927,
+      "step": 2071,
+      "positions": 2005953,
+      "window_positions_per_second": 6511.2597385928075,
+      "window_train_policy_ce": 2.113548537521626,
+      "window_train_wdl_ce": 0.8749529776450622,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 330.90888212248683,
+      "step": 2290,
+      "positions": 2218446,
+      "window_positions_per_second": 7064.105759077213,
+      "window_train_policy_ce": 2.0265564630364294,
+      "window_train_wdl_ce": 0.8785389114474643,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 361.6108970195055,
+      "step": 2496,
+      "positions": 2416769,
+      "window_positions_per_second": 6459.608617389415,
+      "window_train_policy_ce": 2.05259601760764,
+      "window_train_wdl_ce": 0.875086287679235,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 391.64120215177536,
+      "step": 2710,
+      "positions": 2624300,
+      "window_positions_per_second": 6910.718991562695,
+      "window_train_policy_ce": 2.0784909844794273,
+      "window_train_wdl_ce": 0.8790715591803184,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 421.71301533002406,
+      "step": 2918,
+      "positions": 2825608,
+      "window_positions_per_second": 6694.242173119393,
+      "window_train_policy_ce": 2.0906966874143103,
+      "window_train_wdl_ce": 0.889123695576869,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 451.7742748800665,
+      "step": 3122,
+      "positions": 3023792,
+      "window_positions_per_second": 6592.671197628515,
+      "window_train_policy_ce": 2.078326517276874,
+      "window_train_wdl_ce": 0.8498577723407288,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 482.006411540322,
+      "step": 3327,
+      "positions": 3221982,
+      "window_positions_per_second": 6555.606777887762,
+      "window_train_policy_ce": 2.05843918714365,
+      "window_train_wdl_ce": 0.8834253977406317,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 512.0678938608617,
+      "step": 3546,
+      "positions": 3434417,
+      "window_positions_per_second": 7066.68412870821,
+      "window_train_policy_ce": 2.0309644714853956,
+      "window_train_wdl_ce": 0.9086218962596289,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 542.1252044532448,
+      "step": 3756,
+      "positions": 3636779,
+      "window_positions_per_second": 6732.538474393007,
+      "window_train_policy_ce": 1.9921537578695605,
+      "window_train_wdl_ce": 0.8577036151700548,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 572.1617055274546,
+      "step": 3972,
+      "positions": 3845391,
+      "window_positions_per_second": 6945.282990338717,
+      "window_train_policy_ce": 1.882069793444289,
+      "window_train_wdl_ce": 0.8871530032994726,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 600.9145265528932,
+      "step": 4162,
+      "positions": 4029263,
+      "window_positions_per_second": 6394.920339723262,
+      "window_train_policy_ce": 1.9614463458275322,
+      "window_train_wdl_ce": 0.8819672085616945,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 631.3994826748967,
+      "step": 4379,
+      "positions": 4238778,
+      "window_positions_per_second": 6968.123554336566,
+      "window_train_policy_ce": 2.028429050425984,
+      "window_train_wdl_ce": 0.8665938372699874,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 661.4820307567716,
+      "step": 4618,
+      "positions": 4470615,
+      "window_positions_per_second": 7706.694239098882,
+      "window_train_policy_ce": 2.0241109594240783,
+      "window_train_wdl_ce": 0.8767628654706601,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 691.5413598865271,
+      "step": 4854,
+      "positions": 4698542,
+      "window_positions_per_second": 7582.571088533604,
+      "window_train_policy_ce": 2.002685618641056,
+      "window_train_wdl_ce": 0.8716608265193317,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 721.6246668631211,
+      "step": 5096,
+      "positions": 4932639,
+      "window_positions_per_second": 7781.6245462022,
+      "window_train_policy_ce": 1.9985410695139194,
+      "window_train_wdl_ce": 0.8910794014018866,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 752.4836573656648,
+      "step": 5339,
+      "positions": 5167507,
+      "window_positions_per_second": 7611.007235659233,
+      "window_train_policy_ce": 1.9681191935470137,
+      "window_train_wdl_ce": 0.8873741114431277,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 782.506247474812,
+      "step": 5563,
+      "positions": 5384110,
+      "window_positions_per_second": 7214.667329252398,
+      "window_train_policy_ce": 2.001907002673093,
+      "window_train_wdl_ce": 0.892154269986263,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 812.5474891820922,
+      "step": 5793,
+      "positions": 5606863,
+      "window_positions_per_second": 7414.906553147483,
+      "window_train_policy_ce": 2.0040988505205317,
+      "window_train_wdl_ce": 0.8819861734300567,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 842.5879596928135,
+      "step": 6032,
+      "positions": 5837882,
+      "window_positions_per_second": 7690.2590429650945,
+      "window_train_policy_ce": 2.003738193611781,
+      "window_train_wdl_ce": 0.8659712161915076,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 872.6339370282367,
+      "step": 6272,
+      "positions": 6069900,
+      "window_positions_per_second": 7722.098616058607,
+      "window_train_policy_ce": 2.0001434425346307,
+      "window_train_wdl_ce": 0.8667782257489979,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 901.4290895620361,
+      "step": 6497,
+      "positions": 6286701,
+      "window_positions_per_second": 7529.079755542935,
+      "window_train_policy_ce": 1.999737518507756,
+      "window_train_wdl_ce": 0.8723299584988543,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 931.890918482095,
+      "step": 6740,
+      "positions": 6521705,
+      "window_positions_per_second": 7821.618443948831,
+      "window_train_policy_ce": 1.950749242566084,
+      "window_train_wdl_ce": 0.8706823270617734,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 961.9244287805632,
+      "step": 6979,
+      "positions": 6753432,
+      "window_positions_per_second": 7715.614914711417,
+      "window_train_policy_ce": 1.9663774614093308,
+      "window_train_wdl_ce": 0.8639426890770315,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 991.9786545569077,
+      "step": 7215,
+      "positions": 6981411,
+      "window_positions_per_second": 7585.588851849267,
+      "window_train_policy_ce": 1.9501927809140316,
+      "window_train_wdl_ce": 0.8696411329650886,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1022.0110961487517,
+      "step": 7453,
+      "positions": 7211473,
+      "window_positions_per_second": 7660.449427544343,
+      "window_train_policy_ce": 1.9691857521016074,
+      "window_train_wdl_ce": 0.876758441687287,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1052.0396286472678,
+      "step": 7693,
+      "positions": 7443637,
+      "window_positions_per_second": 7731.446750235709,
+      "window_train_policy_ce": 1.9410058730035664,
+      "window_train_wdl_ce": 0.8778067094859285,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1082.1028799014166,
+      "step": 7931,
+      "positions": 7673642,
+      "window_positions_per_second": 7650.702781797724,
+      "window_train_policy_ce": 1.924408300906502,
+      "window_train_wdl_ce": 0.8784595949297855,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1112.2238964689896,
+      "step": 8163,
+      "positions": 7897782,
+      "window_positions_per_second": 7441.315916319369,
+      "window_train_policy_ce": 1.952638278531275,
+      "window_train_wdl_ce": 0.8936418567149323,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1142.2755782939494,
+      "step": 8400,
+      "positions": 8127094,
+      "window_positions_per_second": 7630.587909710329,
+      "window_train_policy_ce": 1.9515264683051912,
+      "window_train_wdl_ce": 0.8665833476319164,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1172.327733753249,
+      "step": 8641,
+      "positions": 8361344,
+      "window_positions_per_second": 7794.7819855134885,
+      "window_train_policy_ce": 1.931735992529349,
+      "window_train_wdl_ce": 0.8571899973156084,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1201.8889142358676,
+      "step": 8881,
+      "positions": 8593276,
+      "window_positions_per_second": 7845.830112784982,
+      "window_train_policy_ce": 1.9566722412172532,
+      "window_train_wdl_ce": 0.8733282884371703,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1232.3844148144126,
+      "step": 9123,
+      "positions": 8827244,
+      "window_positions_per_second": 7778.291127962493,
+      "window_train_policy_ce": 1.9135641679631403,
+      "window_train_wdl_ce": 0.891994384779155,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1262.4127554204315,
+      "step": 9356,
+      "positions": 9052281,
+      "window_positions_per_second": 7494.153704746956,
+      "window_train_policy_ce": 1.9244681152432712,
+      "window_train_wdl_ce": 0.8766036907934198,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1292.5005881339312,
+      "step": 9587,
+      "positions": 9276339,
+      "window_positions_per_second": 7446.7975853731305,
+      "window_train_policy_ce": 1.90266359603317,
+      "window_train_wdl_ce": 0.8794239743328378,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1323.3475660504773,
+      "step": 9824,
+      "positions": 9505339,
+      "window_positions_per_second": 7423.741820658728,
+      "window_train_policy_ce": 1.9161737172489084,
+      "window_train_wdl_ce": 0.886352235067622,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1353.401068312116,
+      "step": 10062,
+      "positions": 9735171,
+      "window_positions_per_second": 7647.428176561163,
+      "window_train_policy_ce": 1.9129883458352188,
+      "window_train_wdl_ce": 0.8611071513739157,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1383.4433058407158,
+      "step": 10300,
+      "positions": 9966074,
+      "window_positions_per_second": 7685.945488586977,
+      "window_train_policy_ce": 1.9119197238667318,
+      "window_train_wdl_ce": 0.8838065182759642,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1413.4774415791035,
+      "step": 10540,
+      "positions": 10198567,
+      "window_positions_per_second": 7740.958555462689,
+      "window_train_policy_ce": 1.9188743048177794,
+      "window_train_wdl_ce": 0.878854220989725,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1443.5214684568346,
+      "step": 10780,
+      "positions": 10430626,
+      "window_positions_per_second": 7723.964598500753,
+      "window_train_policy_ce": 1.9097904519971214,
+      "window_train_wdl_ce": 0.8412040919025295,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1473.6164336623624,
+      "step": 11020,
+      "positions": 10662709,
+      "window_positions_per_second": 7711.688596914244,
+      "window_train_policy_ce": 1.9035428596665849,
+      "window_train_wdl_ce": 0.8659418577480731,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1502.9872393701226,
+      "step": 11251,
+      "positions": 10885594,
+      "window_positions_per_second": 7588.658010192442,
+      "window_train_policy_ce": 1.8956109652960047,
+      "window_train_wdl_ce": 0.8778335415531819,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1533.492682594806,
+      "step": 11492,
+      "positions": 11119561,
+      "window_positions_per_second": 7775.875583208087,
+      "window_train_policy_ce": 1.8921859172447397,
+      "window_train_wdl_ce": 0.8703937877975255,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1563.5198315726593,
+      "step": 11729,
+      "positions": 11349321,
+      "window_positions_per_second": 7651.742100772218,
+      "window_train_policy_ce": 1.8911000881354456,
+      "window_train_wdl_ce": 0.8696432478945875,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1593.571059918031,
+      "step": 11967,
+      "positions": 11579509,
+      "window_positions_per_second": 7659.853279689696,
+      "window_train_policy_ce": 1.9076355522442525,
+      "window_train_wdl_ce": 0.8625354966309495,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1623.632157159038,
+      "step": 12210,
+      "positions": 11814780,
+      "window_positions_per_second": 7826.427562300132,
+      "window_train_policy_ce": 1.8737918187961968,
+      "window_train_wdl_ce": 0.8723346801558084,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1654.1816620184109,
+      "step": 12450,
+      "positions": 12046322,
+      "window_positions_per_second": 7579.239043835435,
+      "window_train_policy_ce": 1.9372293957467759,
+      "window_train_wdl_ce": 0.8301024047132518,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1684.2501769373193,
+      "step": 12695,
+      "positions": 12283642,
+      "window_positions_per_second": 7892.641210915348,
+      "window_train_policy_ce": 1.9053125790072476,
+      "window_train_wdl_ce": 0.8375984891976755,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1714.3309455942363,
+      "step": 12937,
+      "positions": 12518013,
+      "window_positions_per_second": 7791.389996482274,
+      "window_train_policy_ce": 1.878970201091432,
+      "window_train_wdl_ce": 0.852176629850523,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1745.2385391425341,
+      "step": 13181,
+      "positions": 12753362,
+      "window_positions_per_second": 7614.601234878765,
+      "window_train_policy_ce": 1.8844993233453298,
+      "window_train_wdl_ce": 0.8499888660911172,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1775.4210592629388,
+      "step": 13417,
+      "positions": 12983229,
+      "window_positions_per_second": 7615.898178250536,
+      "window_train_policy_ce": 1.908547796116885,
+      "window_train_wdl_ce": 0.8543997911941101,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1803.4555150251836,
+      "step": 13639,
+      "positions": 13197836,
+      "window_positions_per_second": 7655.115612731841,
+      "window_train_policy_ce": 1.9059089696515026,
+      "window_train_wdl_ce": 0.8642656065487825,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1833.9216739451513,
+      "step": 13876,
+      "positions": 13426736,
+      "window_positions_per_second": 7617.5836706817845,
+      "window_train_policy_ce": 1.9016612057667104,
+      "window_train_wdl_ce": 0.8611126174981923,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1863.9627267122269,
+      "step": 14114,
+      "positions": 13657028,
+      "window_positions_per_second": 7665.909773055473,
+      "window_train_policy_ce": 1.89406099104615,
+      "window_train_wdl_ce": 0.8523028054871516,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1894.0542548345402,
+      "step": 14356,
+      "positions": 13892076,
+      "window_positions_per_second": 7811.102149568415,
+      "window_train_policy_ce": 1.8645764641690208,
+      "window_train_wdl_ce": 0.8626790676052754,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1924.1079606506974,
+      "step": 14598,
+      "positions": 14126995,
+      "window_positions_per_second": 7816.640032248712,
+      "window_train_policy_ce": 1.874565009641621,
+      "window_train_wdl_ce": 0.8557593078358033,
+      "peak_allocated_bytes": 5310877184,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1954.171247237362,
+      "step": 14896,
+      "positions": 14414941,
+      "window_positions_per_second": 9577.994713582853,
+      "window_train_policy_ce": 2.3271029984788814,
+      "window_train_wdl_ce": 0.7423379536582363,
+      "peak_allocated_bytes": 5311856640,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 1984.2292168727145,
+      "step": 15245,
+      "positions": 14758314,
+      "window_positions_per_second": 11423.692423860326,
+      "window_train_policy_ce": 2.60232167351539,
+      "window_train_wdl_ce": 0.6930564575549039,
+      "peak_allocated_bytes": 5311856640,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2014.3094478817657,
+      "step": 15589,
+      "positions": 15094943,
+      "window_positions_per_second": 11191.037725033017,
+      "window_train_policy_ce": 2.592246211704874,
+      "window_train_wdl_ce": 0.6852070454417177,
+      "peak_allocated_bytes": 5311856640,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2044.3186412472278,
+      "step": 15938,
+      "positions": 15441122,
+      "window_positions_per_second": 11535.764916574559,
+      "window_train_policy_ce": 2.5894571522247163,
+      "window_train_wdl_ce": 0.7031697745241624,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2074.343842836097,
+      "step": 16296,
+      "positions": 15791784,
+      "window_positions_per_second": 11678.922419957938,
+      "window_train_policy_ce": 2.5890340983625255,
+      "window_train_wdl_ce": 0.691143554904723,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2104.109396875836,
+      "step": 16642,
+      "positions": 16130705,
+      "window_positions_per_second": 11386.349454390032,
+      "window_train_policy_ce": 2.583277518949844,
+      "window_train_wdl_ce": 0.6906988925885383,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2134.6557290172204,
+      "step": 16979,
+      "positions": 16462701,
+      "window_positions_per_second": 11047.092082771293,
+      "window_train_policy_ce": 2.5822519322521957,
+      "window_train_wdl_ce": 0.6788523525132832,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2164.7768136933446,
+      "step": 17341,
+      "positions": 16819549,
+      "window_positions_per_second": 11847.116524421177,
+      "window_train_policy_ce": 2.575926234699368,
+      "window_train_wdl_ce": 0.67374887206878,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2194.8304643612355,
+      "step": 17693,
+      "positions": 17163807,
+      "window_positions_per_second": 11454.781444165872,
+      "window_train_policy_ce": 2.576577559562886,
+      "window_train_wdl_ce": 0.6761898053204283,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2224.874764641747,
+      "step": 18052,
+      "positions": 17520176,
+      "window_positions_per_second": 11861.451146231664,
+      "window_train_policy_ce": 2.5728242706296003,
+      "window_train_wdl_ce": 0.6700235131983983,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2255.0117160780355,
+      "step": 18402,
+      "positions": 17862401,
+      "window_positions_per_second": 11355.660864486723,
+      "window_train_policy_ce": 2.562716049382716,
+      "window_train_wdl_ce": 0.6776035959529549,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2285.029002942145,
+      "step": 18751,
+      "positions": 18204711,
+      "window_positions_per_second": 11403.762157108495,
+      "window_train_policy_ce": 2.567473927142064,
+      "window_train_wdl_ce": 0.6892974843708919,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2315.0702835172415,
+      "step": 19101,
+      "positions": 18547942,
+      "window_positions_per_second": 11425.31188515742,
+      "window_train_policy_ce": 2.565940831393435,
+      "window_train_wdl_ce": 0.6951011126617351,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2345.107285292819,
+      "step": 19449,
+      "positions": 18890572,
+      "window_positions_per_second": 11406.930776912091,
+      "window_train_policy_ce": 2.5697465195692146,
+      "window_train_wdl_ce": 0.6808189592271546,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2375.1890288135037,
+      "step": 19793,
+      "positions": 19230963,
+      "window_positions_per_second": 11315.534279651822,
+      "window_train_policy_ce": 2.5650990331706773,
+      "window_train_wdl_ce": 0.6777636324844076,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2404.723618342541,
+      "step": 20138,
+      "positions": 19570255,
+      "window_positions_per_second": 11487.953799609058,
+      "window_train_policy_ce": 2.563250275573842,
+      "window_train_wdl_ce": 0.6795028784203577,
+      "peak_allocated_bytes": 5311863296,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2435.2238488746807,
+      "step": 20480,
+      "positions": 19906042,
+      "window_positions_per_second": 11172.394047258527,
+      "window_train_policy_ce": 2.5490463448555185,
+      "window_train_wdl_ce": 0.6613134312078788,
+      "peak_allocated_bytes": 5312653312,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2465.260091053322,
+      "step": 20834,
+      "positions": 20250422,
+      "window_positions_per_second": 11465.482198198823,
+      "window_train_policy_ce": 2.5608007506243102,
+      "window_train_wdl_ce": 0.6861015175823219,
+      "peak_allocated_bytes": 5312653312,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2495.2925495803356,
+      "step": 21198,
+      "positions": 20608126,
+      "window_positions_per_second": 11910.580003906494,
+      "window_train_policy_ce": 2.557250547939078,
+      "window_train_wdl_ce": 0.6912666006670319,
+      "peak_allocated_bytes": 5312653312,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2525.3479801462963,
+      "step": 21546,
+      "positions": 20948219,
+      "window_positions_per_second": 11315.525800025387,
+      "window_train_policy_ce": 2.565148356478963,
+      "window_train_wdl_ce": 0.6534332612697116,
+      "peak_allocated_bytes": 5312653312,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2555.3619348583743,
+      "step": 21908,
+      "positions": 21302483,
+      "window_positions_per_second": 11803.309607095525,
+      "window_train_policy_ce": 2.5569409395253255,
+      "window_train_wdl_ce": 0.6596712656380552,
+      "peak_allocated_bytes": 5312653312,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2585.398411099799,
+      "step": 22256,
+      "positions": 21646188,
+      "window_positions_per_second": 11442.920176035186,
+      "window_train_policy_ce": 2.5471532636999754,
+      "window_train_wdl_ce": 0.6881775432420244,
+      "peak_allocated_bytes": 5312653312,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2615.4368072571233,
+      "step": 22593,
+      "positions": 21975107,
+      "window_positions_per_second": 10949.952130510108,
+      "window_train_policy_ce": 2.541209423900717,
+      "window_train_wdl_ce": 0.6598260133953953,
+      "peak_allocated_bytes": 5312653312,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2645.4872382357717,
+      "step": 22936,
+      "positions": 22313200,
+      "window_positions_per_second": 11250.85361471934,
+      "window_train_policy_ce": 2.5577468699440686,
+      "window_train_wdl_ce": 0.6748825859304984,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2675.5178681267425,
+      "step": 23280,
+      "positions": 22650478,
+      "window_positions_per_second": 11231.133053969246,
+      "window_train_policy_ce": 2.5406534075747604,
+      "window_train_wdl_ce": 0.6684352837273703,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2705.201298069209,
+      "step": 23622,
+      "positions": 22985871,
+      "window_positions_per_second": 11298.997476035382,
+      "window_train_policy_ce": 2.5433895832650055,
+      "window_train_wdl_ce": 0.6755371683368466,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2735.6746897520497,
+      "step": 23981,
+      "positions": 23338722,
+      "window_positions_per_second": 11752.401032550992,
+      "window_train_policy_ce": 2.5369013762182906,
+      "window_train_wdl_ce": 0.6796476239262464,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2765.757221071981,
+      "step": 24332,
+      "positions": 23681081,
+      "window_positions_per_second": 11380.657975852266,
+      "window_train_policy_ce": 2.5368253792072064,
+      "window_train_wdl_ce": 0.6479333462827033,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2795.836934743449,
+      "step": 24687,
+      "positions": 24029852,
+      "window_positions_per_second": 11594.890955721534,
+      "window_train_policy_ce": 2.535085163330667,
+      "window_train_wdl_ce": 0.6832339038366149,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2825.9116447754204,
+      "step": 25039,
+      "positions": 24376662,
+      "window_positions_per_second": 11531.615753944721,
+      "window_train_policy_ce": 2.52873637582538,
+      "window_train_wdl_ce": 0.6660935112165163,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2856.0744377709925,
+      "step": 25392,
+      "positions": 24725004,
+      "window_positions_per_second": 11548.73157970274,
+      "window_train_policy_ce": 2.542789126777707,
+      "window_train_wdl_ce": 0.6751043604417498,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2886.160878947936,
+      "step": 25749,
+      "positions": 25076183,
+      "window_positions_per_second": 11672.334322782031,
+      "window_train_policy_ce": 2.5352124557561813,
+      "window_train_wdl_ce": 0.6593904034694558,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2916.2065329812467,
+      "step": 26108,
+      "positions": 25427352,
+      "window_positions_per_second": 11687.846755163642,
+      "window_train_policy_ce": 2.528366505870393,
+      "window_train_wdl_ce": 0.6676310942879354,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2946.279728287831,
+      "step": 26453,
+      "positions": 25765532,
+      "window_positions_per_second": 11245.230064593725,
+      "window_train_policy_ce": 2.52992932757703,
+      "window_train_wdl_ce": 0.6896790817759773,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 2976.3422189578414,
+      "step": 26816,
+      "positions": 26123182,
+      "window_positions_per_second": 11896.885189116492,
+      "window_train_policy_ce": 2.5285259681252623,
+      "window_train_wdl_ce": 0.6785916311337901,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3005.7153839087114,
+      "step": 27163,
+      "positions": 26466097,
+      "window_positions_per_second": 11674.431426561117,
+      "window_train_policy_ce": 2.5227725894172024,
+      "window_train_wdl_ce": 0.6763275884694457,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3036.2014396432787,
+      "step": 27513,
+      "positions": 26810154,
+      "window_positions_per_second": 11451.589565552109,
+      "window_train_policy_ce": 2.5217761882478777,
+      "window_train_wdl_ce": 0.6592132172140082,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3066.40975442715,
+      "step": 27883,
+      "positions": 27174703,
+      "window_positions_per_second": 12067.83637578618,
+      "window_train_policy_ce": 2.5202381915736978,
+      "window_train_wdl_ce": 0.6924645246592365,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3096.4301250036806,
+      "step": 28240,
+      "positions": 27526352,
+      "window_positions_per_second": 11713.67951982951,
+      "window_train_policy_ce": 2.514397701969862,
+      "window_train_wdl_ce": 0.6380967331771169,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3126.47392307315,
+      "step": 28581,
+      "positions": 27862360,
+      "window_positions_per_second": 11183.938835664383,
+      "window_train_policy_ce": 2.510972022987548,
+      "window_train_wdl_ce": 0.6492665353205876,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3156.5282198637724,
+      "step": 28925,
+      "positions": 28196402,
+      "window_positions_per_second": 11114.617065478336,
+      "window_train_policy_ce": 2.5037658063956028,
+      "window_train_wdl_ce": 0.6731466402428438,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3186.597045264207,
+      "step": 29281,
+      "positions": 28543485,
+      "window_positions_per_second": 11542.9517241796,
+      "window_train_policy_ce": 2.5138706015564,
+      "window_train_wdl_ce": 0.6694560901138921,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3216.6194060575217,
+      "step": 29661,
+      "positions": 28914642,
+      "window_positions_per_second": 12362.685351601202,
+      "window_train_policy_ce": 2.5074616334866375,
+      "window_train_wdl_ce": 0.6668777885773406,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3246.67426031176,
+      "step": 30014,
+      "positions": 29261978,
+      "window_positions_per_second": 11556.73546315797,
+      "window_train_policy_ce": 2.50531293905613,
+      "window_train_wdl_ce": 0.6522964255072897,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3276.727459403686,
+      "step": 30368,
+      "positions": 29606727,
+      "window_positions_per_second": 11471.291257396178,
+      "window_train_policy_ce": 2.510511089227235,
+      "window_train_wdl_ce": 0.6689848991585182,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3306.2372600799426,
+      "step": 30702,
+      "positions": 29934321,
+      "window_positions_per_second": 11101.193247421088,
+      "window_train_policy_ce": 2.5088957291647587,
+      "window_train_wdl_ce": 0.6492424693370452,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3336.7127115428448,
+      "step": 31058,
+      "positions": 30282493,
+      "window_positions_per_second": 11597.660129573142,
+      "window_train_policy_ce": 2.506358926048045,
+      "window_train_wdl_ce": 0.6658889140999277,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3366.9754086770117,
+      "step": 31411,
+      "positions": 30627212,
+      "window_positions_per_second": 11390.888210383866,
+      "window_train_policy_ce": 2.50496563867962,
+      "window_train_wdl_ce": 0.6929732532149374,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3397.043177615851,
+      "step": 31775,
+      "positions": 30985211,
+      "window_positions_per_second": 11906.403854845445,
+      "window_train_policy_ce": 2.4994795725686383,
+      "window_train_wdl_ce": 0.6586190708633264,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3427.1199554251507,
+      "step": 32126,
+      "positions": 31329715,
+      "window_positions_per_second": 11454.152508766474,
+      "window_train_policy_ce": 2.5026828425794765,
+      "window_train_wdl_ce": 0.6548298423240368,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3457.164326668717,
+      "step": 32485,
+      "positions": 31682812,
+      "window_positions_per_second": 11752.517539391425,
+      "window_train_policy_ce": 2.5071676479834153,
+      "window_train_wdl_ce": 0.6476857368513468,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3487.2976483171806,
+      "step": 32812,
+      "positions": 32003508,
+      "window_positions_per_second": 10642.570498574663,
+      "window_train_policy_ce": 2.4987301057699502,
+      "window_train_wdl_ce": 0.6538177413344726,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3517.385264889337,
+      "step": 33167,
+      "positions": 32353133,
+      "window_positions_per_second": 11620.229178390531,
+      "window_train_policy_ce": 2.4924526278155166,
+      "window_train_wdl_ce": 0.6591788523417947,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3547.4034612188116,
+      "step": 33541,
+      "positions": 32719891,
+      "window_positions_per_second": 12217.855995561113,
+      "window_train_policy_ce": 2.4932912165515133,
+      "window_train_wdl_ce": 0.6436827042627564,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3577.4544300613925,
+      "step": 33911,
+      "positions": 33083776,
+      "window_positions_per_second": 12108.927399518341,
+      "window_train_policy_ce": 2.4886071492367092,
+      "window_train_wdl_ce": 0.6682897756159226,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3606.7386900847778,
+      "step": 34238,
+      "positions": 33403440,
+      "window_positions_per_second": 10915.898156372352,
+      "window_train_policy_ce": 2.493689858726663,
+      "window_train_wdl_ce": 0.6678378997165774,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3637.217110968195,
+      "step": 34593,
+      "positions": 33749486,
+      "window_positions_per_second": 11519.865201765362,
+      "window_train_policy_ce": 2.4809394921484427,
+      "window_train_wdl_ce": 0.6815485242568907,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3667.294360211119,
+      "step": 34955,
+      "positions": 34104074,
+      "window_positions_per_second": 11789.242996794957,
+      "window_train_policy_ce": 2.4854597095784405,
+      "window_train_wdl_ce": 0.6619852212285807,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3697.3398646945134,
+      "step": 35309,
+      "positions": 34453381,
+      "window_positions_per_second": 11625.932265276373,
+      "window_train_policy_ce": 2.483500903216941,
+      "window_train_wdl_ce": 0.6611915700229312,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3727.503232966177,
+      "step": 35668,
+      "positions": 34805116,
+      "window_positions_per_second": 11660.998759559243,
+      "window_train_policy_ce": 2.47521838173625,
+      "window_train_wdl_ce": 0.6603128953615648,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3757.55269456096,
+      "step": 36020,
+      "positions": 35152116,
+      "window_positions_per_second": 11547.627863663509,
+      "window_train_policy_ce": 2.4717006484149855,
+      "window_train_wdl_ce": 0.6536940742074928,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3787.634458507411,
+      "step": 36391,
+      "positions": 35515265,
+      "window_positions_per_second": 12072.064678336152,
+      "window_train_policy_ce": 2.488157925534698,
+      "window_train_wdl_ce": 0.6485858335696918,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3817.6513298731297,
+      "step": 36749,
+      "positions": 35866083,
+      "window_positions_per_second": 11687.360608829465,
+      "window_train_policy_ce": 2.4810451929490505,
+      "window_train_wdl_ce": 0.6594696181495818,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3847.7056209454313,
+      "step": 37110,
+      "positions": 36218707,
+      "window_positions_per_second": 11732.900275427988,
+      "window_train_policy_ce": 2.484021223739734,
+      "window_train_wdl_ce": 0.6677836200882526,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3877.7666385015473,
+      "step": 37472,
+      "positions": 36573151,
+      "window_positions_per_second": 11790.818435814643,
+      "window_train_policy_ce": 2.4858681836905125,
+      "window_train_wdl_ce": 0.6743971720497455,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3907.2438455475494,
+      "step": 37816,
+      "positions": 36909814,
+      "window_positions_per_second": 11421.129534918404,
+      "window_train_policy_ce": 2.4667948735085234,
+      "window_train_wdl_ce": 0.6568938653044736,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3937.7326102741063,
+      "step": 38160,
+      "positions": 37247226,
+      "window_positions_per_second": 11227.574510953556,
+      "window_train_policy_ce": 2.477116996431662,
+      "window_train_wdl_ce": 0.6490623388468697,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3967.873369135894,
+      "step": 38516,
+      "positions": 37597339,
+      "window_positions_per_second": 11615.931821938048,
+      "window_train_policy_ce": 2.4774740583754387,
+      "window_train_wdl_ce": 0.6397417583751531,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 3997.8993204906583,
+      "step": 38873,
+      "positions": 37946502,
+      "window_positions_per_second": 11628.707309705149,
+      "window_train_policy_ce": 2.4734368332268883,
+      "window_train_wdl_ce": 0.6508713337323828,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4027.984730862081,
+      "step": 39230,
+      "positions": 38296670,
+      "window_positions_per_second": 11639.129919684065,
+      "window_train_policy_ce": 2.473981595976788,
+      "window_train_wdl_ce": 0.6517448410477257,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4058.1258274279535,
+      "step": 39585,
+      "positions": 38644016,
+      "window_positions_per_second": 11524.000105334128,
+      "window_train_policy_ce": 2.474478437926448,
+      "window_train_wdl_ce": 0.6644373513729825,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4088.1741023939103,
+      "step": 39946,
+      "positions": 39002662,
+      "window_positions_per_second": 11935.660213650466,
+      "window_train_policy_ce": 2.4710719274716575,
+      "window_train_wdl_ce": 0.6664374916352057,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4118.282529034652,
+      "step": 40279,
+      "positions": 39331121,
+      "window_positions_per_second": 10909.205051437073,
+      "window_train_policy_ce": 2.4647417942574266,
+      "window_train_wdl_ce": 0.6506761022684718,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4148.2978232698515,
+      "step": 40596,
+      "positions": 39642062,
+      "window_positions_per_second": 10359.418687135563,
+      "window_train_policy_ce": 2.4629453417207765,
+      "window_train_wdl_ce": 0.6585411802399812,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4178.329044635408,
+      "step": 40945,
+      "positions": 39987664,
+      "window_positions_per_second": 11508.090057115802,
+      "window_train_policy_ce": 2.4619117510894033,
+      "window_train_wdl_ce": 0.6671563767715465,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4207.852039179765,
+      "step": 41277,
+      "positions": 40312416,
+      "window_positions_per_second": 10999.96816082033,
+      "window_train_policy_ce": 2.471857371163226,
+      "window_train_wdl_ce": 0.6065026639558802,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4238.424038293771,
+      "step": 41625,
+      "positions": 40654318,
+      "window_positions_per_second": 11339.90789189803,
+      "window_train_policy_ce": 2.463479849489035,
+      "window_train_wdl_ce": 0.6768937535463379,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4268.472830777988,
+      "step": 41981,
+      "positions": 41005183,
+      "window_positions_per_second": 11676.509137074225,
+      "window_train_policy_ce": 2.466190165733259,
+      "window_train_wdl_ce": 0.6489879921764782,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4298.514567378908,
+      "step": 42337,
+      "positions": 41354211,
+      "window_positions_per_second": 11618.103328597352,
+      "window_train_policy_ce": 2.461801238009558,
+      "window_train_wdl_ce": 0.6546362773903527,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4328.549789953046,
+      "step": 42686,
+      "positions": 41696059,
+      "window_positions_per_second": 11381.57039310106,
+      "window_train_policy_ce": 2.4515422424586366,
+      "window_train_wdl_ce": 0.6700713383579837,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4358.608367634937,
+      "step": 43038,
+      "positions": 42040865,
+      "window_positions_per_second": 11471.134916930007,
+      "window_train_policy_ce": 2.4506166148500896,
+      "window_train_wdl_ce": 0.6672711883638915,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4388.634951514192,
+      "step": 43418,
+      "positions": 42412634,
+      "window_positions_per_second": 12381.328541900953,
+      "window_train_policy_ce": 2.457298584604956,
+      "window_train_wdl_ce": 0.6492056391199912,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4418.667706645094,
+      "step": 43754,
+      "positions": 42741140,
+      "window_positions_per_second": 10938.257198454188,
+      "window_train_policy_ce": 2.453560399201232,
+      "window_train_wdl_ce": 0.650821160800716,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4448.748985169455,
+      "step": 44107,
+      "positions": 43088335,
+      "window_positions_per_second": 11541.896389770185,
+      "window_train_policy_ce": 2.4589688431573036,
+      "window_train_wdl_ce": 0.6544644850156253,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4478.88129511755,
+      "step": 44465,
+      "positions": 43441135,
+      "window_positions_per_second": 11708.362239991957,
+      "window_train_policy_ce": 2.455171308106576,
+      "window_train_wdl_ce": 0.6536391457624716,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4508.353364860639,
+      "step": 44845,
+      "positions": 43812629,
+      "window_positions_per_second": 12604.951170323151,
+      "window_train_policy_ce": 2.444167335138656,
+      "window_train_wdl_ce": 0.6455734732593259,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4538.818879349157,
+      "step": 45245,
+      "positions": 44204655,
+      "window_positions_per_second": 13054.684176828245,
+      "window_train_policy_ce": 2.454597399152097,
+      "window_train_wdl_ce": 0.6543831356211067,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4568.869686468504,
+      "step": 45641,
+      "positions": 44591637,
+      "window_positions_per_second": 12877.590890091444,
+      "window_train_policy_ce": 2.450900655586048,
+      "window_train_wdl_ce": 0.6541642682993007,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4598.899112632498,
+      "step": 46036,
+      "positions": 44978078,
+      "window_positions_per_second": 12868.74407421594,
+      "window_train_policy_ce": 2.4487965174502704,
+      "window_train_wdl_ce": 0.6436310782241015,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4628.981689211912,
+      "step": 46429,
+      "positions": 45365532,
+      "window_positions_per_second": 12879.681332387505,
+      "window_train_policy_ce": 2.4566982467596152,
+      "window_train_wdl_ce": 0.6539695276729625,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4659.022358381189,
+      "step": 46823,
+      "positions": 45754462,
+      "window_positions_per_second": 12946.782170810116,
+      "window_train_policy_ce": 2.4444295888720333,
+      "window_train_wdl_ce": 0.6588855963798113,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4689.082795720547,
+      "step": 47217,
+      "positions": 46140927,
+      "window_positions_per_second": 12856.266714855896,
+      "window_train_policy_ce": 2.4479050496163945,
+      "window_train_wdl_ce": 0.6725475220912631,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4719.136356989853,
+      "step": 47614,
+      "positions": 46532983,
+      "window_positions_per_second": 13045.24267479792,
+      "window_train_policy_ce": 2.454845895739384,
+      "window_train_wdl_ce": 0.6511451807904993,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4749.179355546832,
+      "step": 48008,
+      "positions": 46919130,
+      "window_positions_per_second": 12853.144444541402,
+      "window_train_policy_ce": 2.4450479674838856,
+      "window_train_wdl_ce": 0.6405702119270641,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4779.243771727197,
+      "step": 48402,
+      "positions": 47304281,
+      "window_positions_per_second": 12810.859112958393,
+      "window_train_policy_ce": 2.4438345285355614,
+      "window_train_wdl_ce": 0.6617487767784583,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4808.8668874250725,
+      "step": 48781,
+      "positions": 47674253,
+      "window_positions_per_second": 12489.300712771817,
+      "window_train_policy_ce": 2.4352302336393024,
+      "window_train_wdl_ce": 0.6545437053344577,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4839.367989844643,
+      "step": 49157,
+      "positions": 48043098,
+      "window_positions_per_second": 12271.863004694942,
+      "window_train_policy_ce": 2.4481023532920334,
+      "window_train_wdl_ce": 0.6468474223589855,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4869.408508595079,
+      "step": 49549,
+      "positions": 48428641,
+      "window_positions_per_second": 12834.09927780946,
+      "window_train_policy_ce": 2.4425393211652136,
+      "window_train_wdl_ce": 0.6392003453570678,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4899.48125984706,
+      "step": 49945,
+      "positions": 48820279,
+      "window_positions_per_second": 13023.018636321338,
+      "window_train_policy_ce": 2.4451668377430176,
+      "window_train_wdl_ce": 0.6552644757403521,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4929.55778007675,
+      "step": 50340,
+      "positions": 49207124,
+      "window_positions_per_second": 12862.026492616966,
+      "window_train_policy_ce": 2.4313880559397174,
+      "window_train_wdl_ce": 0.6524707489433752,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4959.643149281852,
+      "step": 50735,
+      "positions": 49593545,
+      "window_positions_per_second": 12844.150170324816,
+      "window_train_policy_ce": 2.4394536658204395,
+      "window_train_wdl_ce": 0.6550228733686834,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 4989.714955222793,
+      "step": 51128,
+      "positions": 49977457,
+      "window_positions_per_second": 12766.509625460392,
+      "window_train_policy_ce": 2.425233191460543,
+      "window_train_wdl_ce": 0.6638393857186021,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5019.843696789816,
+      "step": 51525,
+      "positions": 50364378,
+      "window_positions_per_second": 12842.25559634717,
+      "window_train_policy_ce": 2.439012582671915,
+      "window_train_wdl_ce": 0.613920622685251,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5049.870092120022,
+      "step": 51920,
+      "positions": 50752372,
+      "window_positions_per_second": 12921.764192243578,
+      "window_train_policy_ce": 2.439740691866369,
+      "window_train_wdl_ce": 0.6493947071346464,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5079.909659150988,
+      "step": 52314,
+      "positions": 51139091,
+      "window_positions_per_second": 12873.654257444883,
+      "window_train_policy_ce": 2.4275415417913266,
+      "window_train_wdl_ce": 0.6275969680181217,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5109.383161490783,
+      "step": 52699,
+      "positions": 51512950,
+      "window_positions_per_second": 12684.580057362718,
+      "window_train_policy_ce": 2.4339792876458772,
+      "window_train_wdl_ce": 0.6539480375622895,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5139.884350821376,
+      "step": 53085,
+      "positions": 51891997,
+      "window_positions_per_second": 12609.139070266529,
+      "window_train_policy_ce": 2.429801581334241,
+      "window_train_wdl_ce": 0.6532761356111512,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5169.957965461537,
+      "step": 53478,
+      "positions": 52276878,
+      "window_positions_per_second": 12797.962752572348,
+      "window_train_policy_ce": 2.424040482642687,
+      "window_train_wdl_ce": 0.6570153745573307,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5200.012027591467,
+      "step": 53872,
+      "positions": 52663021,
+      "window_positions_per_second": 12848.279820898331,
+      "window_train_policy_ce": 2.4362307163408374,
+      "window_train_wdl_ce": 0.6461797750444783,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5230.028103667311,
+      "step": 54272,
+      "positions": 53053075,
+      "window_positions_per_second": 12994.83646744543,
+      "window_train_policy_ce": 2.424036800032816,
+      "window_train_wdl_ce": 0.6461713474288175,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5260.093559649773,
+      "step": 54672,
+      "positions": 53445687,
+      "window_positions_per_second": 13058.574605654638,
+      "window_train_policy_ce": 2.4266199835970372,
+      "window_train_wdl_ce": 0.6623448770669261,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5290.149720130488,
+      "step": 55069,
+      "positions": 53836483,
+      "window_positions_per_second": 13002.19301965542,
+      "window_train_policy_ce": 2.4296276062191016,
+      "window_train_wdl_ce": 0.6413109797055241,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5320.1698888475075,
+      "step": 55467,
+      "positions": 54224277,
+      "window_positions_per_second": 12917.782163567552,
+      "window_train_policy_ce": 2.425438022506795,
+      "window_train_wdl_ce": 0.6505116118351496,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5350.196105335839,
+      "step": 55827,
+      "positions": 54575308,
+      "window_positions_per_second": 11690.816927814187,
+      "window_train_policy_ce": 2.4158639123040415,
+      "window_train_wdl_ce": 0.6487892985234922,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5380.273533769883,
+      "step": 56175,
+      "positions": 54915535,
+      "window_positions_per_second": 11311.705079643807,
+      "window_train_policy_ce": 2.430749543687009,
+      "window_train_wdl_ce": 0.6325472588889183,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5409.8770987978205,
+      "step": 56519,
+      "positions": 55251975,
+      "window_positions_per_second": 11364.847432479733,
+      "window_train_policy_ce": 2.4178092676257283,
+      "window_train_wdl_ce": 0.6403185746344073,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5440.370123581961,
+      "step": 56874,
+      "positions": 55598638,
+      "window_positions_per_second": 11534.105956811416,
+      "window_train_policy_ce": 2.4075115818532695,
+      "window_train_wdl_ce": 0.6365731542593239,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5470.404307285324,
+      "step": 57228,
+      "positions": 55947456,
+      "window_positions_per_second": 11614.032978061017,
+      "window_train_policy_ce": 2.423178240515111,
+      "window_train_wdl_ce": 0.6242308399365858,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5500.430993339978,
+      "step": 57611,
+      "positions": 56321997,
+      "window_positions_per_second": 12473.604290472229,
+      "window_train_policy_ce": 2.4185910220776896,
+      "window_train_wdl_ce": 0.6653573974544843,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5530.473528536968,
+      "step": 57954,
+      "positions": 56658544,
+      "window_positions_per_second": 11202.35019425796,
+      "window_train_policy_ce": 2.4175975049547316,
+      "window_train_wdl_ce": 0.6749069409324701,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5560.505125211552,
+      "step": 58340,
+      "positions": 57035463,
+      "window_positions_per_second": 12550.747936721982,
+      "window_train_policy_ce": 2.4181656071994246,
+      "window_train_wdl_ce": 0.6624460842382581,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5590.538383834064,
+      "step": 58701,
+      "positions": 57391983,
+      "window_positions_per_second": 11870.839740738656,
+      "window_train_policy_ce": 2.4147803769774487,
+      "window_train_wdl_ce": 0.6567173212582744,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5620.555813426152,
+      "step": 58917,
+      "positions": 57603181,
+      "window_positions_per_second": 7035.845602705055,
+      "window_train_policy_ce": 1.9588620630877187,
+      "window_train_wdl_ce": 0.7152929735825881,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5650.586218604818,
+      "step": 59115,
+      "positions": 57795506,
+      "window_positions_per_second": 6404.342494074289,
+      "window_train_policy_ce": 1.6530358767710907,
+      "window_train_wdl_ce": 0.7647321254300994,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5680.624152690172,
+      "step": 59323,
+      "positions": 57996732,
+      "window_positions_per_second": 6699.062572952148,
+      "window_train_policy_ce": 1.6376095782851123,
+      "window_train_wdl_ce": 0.7824984770669068,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5711.618907405995,
+      "step": 59534,
+      "positions": 58201112,
+      "window_positions_per_second": 6594.0189517184735,
+      "window_train_policy_ce": 1.6815152840297485,
+      "window_train_wdl_ce": 0.7738957836404288,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5742.136920320801,
+      "step": 59739,
+      "positions": 58399235,
+      "window_positions_per_second": 6588.484914551282,
+      "window_train_policy_ce": 1.6761489390429178,
+      "window_train_wdl_ce": 0.73872555273288,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5772.220395606011,
+      "step": 59948,
+      "positions": 58601664,
+      "window_positions_per_second": 6728.910077072195,
+      "window_train_policy_ce": 1.602370460754141,
+      "window_train_wdl_ce": 0.7677603908871858,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5802.271413268521,
+      "step": 60150,
+      "positions": 58796739,
+      "window_positions_per_second": 6491.460694968845,
+      "window_train_policy_ce": 1.5874959951300782,
+      "window_train_wdl_ce": 0.7723125076022173,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5832.309422138147,
+      "step": 60350,
+      "positions": 58989771,
+      "window_positions_per_second": 6426.258173030688,
+      "window_train_policy_ce": 1.6669949801069253,
+      "window_train_wdl_ce": 0.8015681073214841,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5862.385162424296,
+      "step": 60562,
+      "positions": 59196355,
+      "window_positions_per_second": 6868.791857972622,
+      "window_train_policy_ce": 1.5455450325291407,
+      "window_train_wdl_ce": 0.7503509445722797,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5892.470248560421,
+      "step": 60765,
+      "positions": 59392580,
+      "window_positions_per_second": 6522.334658180702,
+      "window_train_policy_ce": 1.6646677920754236,
+      "window_train_wdl_ce": 0.820816695951235,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5922.5318416683,
+      "step": 60976,
+      "positions": 59596948,
+      "window_positions_per_second": 6798.30903394255,
+      "window_train_policy_ce": 1.6152359041043607,
+      "window_train_wdl_ce": 0.8085756556932141,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5952.618175449781,
+      "step": 61175,
+      "positions": 59789017,
+      "window_positions_per_second": 6383.928377415839,
+      "window_train_policy_ce": 1.5644224861898588,
+      "window_train_wdl_ce": 0.8203716228346369,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 5982.700019384734,
+      "step": 61374,
+      "positions": 59981034,
+      "window_positions_per_second": 6383.152589156554,
+      "window_train_policy_ce": 1.637612978277965,
+      "window_train_wdl_ce": 0.8340218469482511,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6012.359227243811,
+      "step": 61573,
+      "positions": 60173252,
+      "window_positions_per_second": 6480.887854905263,
+      "window_train_policy_ce": 1.6276950194570747,
+      "window_train_wdl_ce": 0.8498766395510152,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6042.993935074657,
+      "step": 61776,
+      "positions": 60370464,
+      "window_positions_per_second": 6533.0029449955855,
+      "window_train_policy_ce": 1.6521557384946148,
+      "window_train_wdl_ce": 0.823486728832105,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6073.071748685092,
+      "step": 61979,
+      "positions": 60567606,
+      "window_positions_per_second": 6554.39928424877,
+      "window_train_policy_ce": 1.610962688062412,
+      "window_train_wdl_ce": 0.8167887962771063,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6103.148139257915,
+      "step": 62186,
+      "positions": 60767763,
+      "window_positions_per_second": 6654.9541413675415,
+      "window_train_policy_ce": 1.6142307975739045,
+      "window_train_wdl_ce": 0.8627638392534082,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6133.217316615395,
+      "step": 62390,
+      "positions": 60964974,
+      "window_positions_per_second": 6558.576500295985,
+      "window_train_policy_ce": 1.6008692783364011,
+      "window_train_wdl_ce": 0.8319256460861136,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6163.2331328466535,
+      "step": 62592,
+      "positions": 61160256,
+      "window_positions_per_second": 6505.970002462735,
+      "window_train_policy_ce": 1.5414047057588514,
+      "window_train_wdl_ce": 0.806031368383479,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6193.587496311404,
+      "step": 62795,
+      "positions": 61356376,
+      "window_positions_per_second": 6461.015077049747,
+      "window_train_policy_ce": 1.4070003378033857,
+      "window_train_wdl_ce": 0.8506445806644485,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6223.754802369513,
+      "step": 62999,
+      "positions": 61553574,
+      "window_positions_per_second": 6536.811726580878,
+      "window_train_policy_ce": 1.6467771288248358,
+      "window_train_wdl_ce": 0.822017549189655,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6253.791547068395,
+      "step": 63226,
+      "positions": 61773268,
+      "window_positions_per_second": 7314.174761693683,
+      "window_train_policy_ce": 1.5762793931559351,
+      "window_train_wdl_ce": 0.8155438828929114,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6283.862014062703,
+      "step": 63450,
+      "positions": 61989711,
+      "window_positions_per_second": 7197.8596155813175,
+      "window_train_policy_ce": 1.617330977439788,
+      "window_train_wdl_ce": 0.8303473340674382,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6312.867767003365,
+      "step": 63671,
+      "positions": 62203251,
+      "window_positions_per_second": 7361.987824858197,
+      "window_train_policy_ce": 1.5962991418469608,
+      "window_train_wdl_ce": 0.8505352286184541,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6343.387964870781,
+      "step": 63902,
+      "positions": 62427126,
+      "window_positions_per_second": 7444.625053478236,
+      "window_train_policy_ce": 1.5979846454494695,
+      "window_train_wdl_ce": 0.8452606379467974,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6373.958380451426,
+      "step": 64127,
+      "positions": 62644535,
+      "window_positions_per_second": 7111.744994976332,
+      "window_train_policy_ce": 1.5762232704257872,
+      "window_train_wdl_ce": 0.8395141864974573,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6404.0184562774375,
+      "step": 64363,
+      "positions": 62873455,
+      "window_positions_per_second": 7615.416585273908,
+      "window_train_policy_ce": 1.603023709156037,
+      "window_train_wdl_ce": 0.8425354544999093,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6434.06435313914,
+      "step": 64593,
+      "positions": 63095193,
+      "window_positions_per_second": 7379.9760752902275,
+      "window_train_policy_ce": 1.6107300620552183,
+      "window_train_wdl_ce": 0.8443556964532655,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6464.504662898369,
+      "step": 64824,
+      "positions": 63317999,
+      "window_positions_per_second": 7319.439314589951,
+      "window_train_policy_ce": 1.5959785362602443,
+      "window_train_wdl_ce": 0.8132242624803507,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6494.585080088116,
+      "step": 65054,
+      "positions": 63540811,
+      "window_positions_per_second": 7407.2110966581085,
+      "window_train_policy_ce": 1.6150250828052348,
+      "window_train_wdl_ce": 0.8282913368258144,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6525.130582462996,
+      "step": 65283,
+      "positions": 63761611,
+      "window_positions_per_second": 7228.560109771883,
+      "window_train_policy_ce": 1.5978392493206521,
+      "window_train_wdl_ce": 0.8151509396561489,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6555.143732863478,
+      "step": 65520,
+      "positions": 63990504,
+      "window_positions_per_second": 7626.423649158909,
+      "window_train_policy_ce": 1.5756735953043561,
+      "window_train_wdl_ce": 0.8316733794709344,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6585.199520180933,
+      "step": 65743,
+      "positions": 64206846,
+      "window_positions_per_second": 7198.014735563423,
+      "window_train_policy_ce": 1.5834734471346295,
+      "window_train_wdl_ce": 0.8265494952987081,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6613.831642096862,
+      "step": 65962,
+      "positions": 64418422,
+      "window_positions_per_second": 7389.46280758511,
+      "window_train_policy_ce": 1.5765484388588498,
+      "window_train_wdl_ce": 0.8319958279608531,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6645.273283300921,
+      "step": 66200,
+      "positions": 64648484,
+      "window_positions_per_second": 7422.654830560957,
+      "window_train_policy_ce": 1.589532658587685,
+      "window_train_wdl_ce": 0.8408774941800522,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6676.093468188308,
+      "step": 66438,
+      "positions": 64878600,
+      "window_positions_per_second": 7466.4055663785075,
+      "window_train_policy_ce": 1.5680683872481704,
+      "window_train_wdl_ce": 0.8393873012410316,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6706.181665292941,
+      "step": 66669,
+      "positions": 65102459,
+      "window_positions_per_second": 7440.093509807908,
+      "window_train_policy_ce": 1.5632917930483028,
+      "window_train_wdl_ce": 0.8396400577557755,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6736.643626454286,
+      "step": 66897,
+      "positions": 65322186,
+      "window_positions_per_second": 7213.160007531719,
+      "window_train_policy_ce": 1.5778111872915026,
+      "window_train_wdl_ce": 0.8679209457350733,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6767.651436200365,
+      "step": 67135,
+      "positions": 65552767,
+      "window_positions_per_second": 7436.223386566552,
+      "window_train_policy_ce": 1.5907276076519747,
+      "window_train_wdl_ce": 0.8207185459940652,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6798.672231696546,
+      "step": 67372,
+      "positions": 65782877,
+      "window_positions_per_second": 7417.927113710918,
+      "window_train_policy_ce": 1.5771602440137327,
+      "window_train_wdl_ce": 0.8261772259243388,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6828.686414725147,
+      "step": 67609,
+      "positions": 66011837,
+      "window_positions_per_second": 7628.393542540188,
+      "window_train_policy_ce": 1.5824771521226415,
+      "window_train_wdl_ce": 0.8474378159410635,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6859.01173805166,
+      "step": 67831,
+      "positions": 66226315,
+      "window_positions_per_second": 7072.570923340617,
+      "window_train_policy_ce": 1.5605790570594653,
+      "window_train_wdl_ce": 0.8490700167668266,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6889.093132158741,
+      "step": 68060,
+      "positions": 66448247,
+      "window_positions_per_second": 7377.716578227284,
+      "window_train_policy_ce": 1.5655385151758197,
+      "window_train_wdl_ce": 0.8352304635622634,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6915.116132585332,
+      "step": 68255,
+      "positions": 66637238,
+      "window_positions_per_second": 7262.460012369979,
+      "window_train_policy_ce": 1.559765908164939,
+      "window_train_wdl_ce": 0.8471789550709142,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6945.635111830197,
+      "step": 68490,
+      "positions": 66865349,
+      "window_positions_per_second": 7585.466756962557,
+      "window_train_policy_ce": 1.5579401311203755,
+      "window_train_wdl_ce": 0.850395634137766,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 6975.718685935251,
+      "step": 68729,
+      "positions": 67096192,
+      "window_positions_per_second": 7673.39010962855,
+      "window_train_policy_ce": 1.5641518261329128,
+      "window_train_wdl_ce": 0.8419968574013318,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7005.791357401758,
+      "step": 68965,
+      "positions": 67324930,
+      "window_positions_per_second": 7606.17493709375,
+      "window_train_policy_ce": 1.5702072349150558,
+      "window_train_wdl_ce": 0.8317056700020089,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7036.779211276211,
+      "step": 69206,
+      "positions": 67557344,
+      "window_positions_per_second": 7500.164449646224,
+      "window_train_policy_ce": 1.5643977449723339,
+      "window_train_wdl_ce": 0.8593190688299526,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7066.816916491836,
+      "step": 69444,
+      "positions": 67787606,
+      "window_positions_per_second": 7665.765355477916,
+      "window_train_policy_ce": 1.5675513111151644,
+      "window_train_wdl_ce": 0.7940706232476358,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7096.849403372034,
+      "step": 69684,
+      "positions": 68019584,
+      "window_positions_per_second": 7724.235456270336,
+      "window_train_policy_ce": 1.5515161998120512,
+      "window_train_wdl_ce": 0.8231905793930506,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7127.923032418825,
+      "step": 69920,
+      "positions": 68247547,
+      "window_positions_per_second": 7336.220679494372,
+      "window_train_policy_ce": 1.5624930087338735,
+      "window_train_wdl_ce": 0.8445166744947937,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7158.779772683978,
+      "step": 70158,
+      "positions": 68477514,
+      "window_positions_per_second": 7452.731494768511,
+      "window_train_policy_ce": 1.562194793165976,
+      "window_train_wdl_ce": 0.8428524225595372,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7189.371367402375,
+      "step": 70388,
+      "positions": 68701136,
+      "window_positions_per_second": 7309.916402152187,
+      "window_train_policy_ce": 1.5423543971523375,
+      "window_train_wdl_ce": 0.828421100362757,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7216.300591521896,
+      "step": 70592,
+      "positions": 68898411,
+      "window_positions_per_second": 7325.684510048336,
+      "window_train_policy_ce": 1.5630168863261944,
+      "window_train_wdl_ce": 0.8323638564202184,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7247.595374291763,
+      "step": 70830,
+      "positions": 69128560,
+      "window_positions_per_second": 7463.577319148196,
+      "window_train_policy_ce": 1.5491438426845219,
+      "window_train_wdl_ce": 0.8331766850117933,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7277.660633218475,
+      "step": 71063,
+      "positions": 69354447,
+      "window_positions_per_second": 7513.223170657844,
+      "window_train_policy_ce": 1.5471354316538801,
+      "window_train_wdl_ce": 0.8274421940029143,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7307.730441451073,
+      "step": 71289,
+      "positions": 69572712,
+      "window_positions_per_second": 7258.609642990134,
+      "window_train_policy_ce": 1.6108202758115135,
+      "window_train_wdl_ce": 0.7868494550665848,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7338.5498285368085,
+      "step": 71527,
+      "positions": 69802817,
+      "window_positions_per_second": 7466.241926222471,
+      "window_train_policy_ce": 1.5493292464309771,
+      "window_train_wdl_ce": 0.8099396137289734,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7368.594625158235,
+      "step": 71754,
+      "positions": 70022878,
+      "window_positions_per_second": 7324.429676553706,
+      "window_train_policy_ce": 1.547080127782751,
+      "window_train_wdl_ce": 0.8185938064965105,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7398.717075018212,
+      "step": 71986,
+      "positions": 70246754,
+      "window_positions_per_second": 7432.197614758438,
+      "window_train_policy_ce": 1.5650942095177687,
+      "window_train_wdl_ce": 0.8245637002356598,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7429.3440445950255,
+      "step": 72222,
+      "positions": 70476793,
+      "window_positions_per_second": 7510.994498592356,
+      "window_train_policy_ce": 1.5594880107286155,
+      "window_train_wdl_ce": 0.8230245028509329,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7460.436742186546,
+      "step": 72460,
+      "positions": 70706648,
+      "window_positions_per_second": 7392.5718192648155,
+      "window_train_policy_ce": 1.5727519795088207,
+      "window_train_wdl_ce": 0.8186263951907797,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7491.230871899053,
+      "step": 72698,
+      "positions": 70936711,
+      "window_positions_per_second": 7471.001848334724,
+      "window_train_policy_ce": 1.5581404604390972,
+      "window_train_wdl_ce": 0.8341239038214744,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7516.855935721658,
+      "step": 72895,
+      "positions": 71127849,
+      "window_positions_per_second": 7459.0253247053715,
+      "window_train_policy_ce": 1.5623332356726554,
+      "window_train_wdl_ce": 0.8026615345104516,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7547.814592408948,
+      "step": 73122,
+      "positions": 71347531,
+      "window_positions_per_second": 7200.081858937473,
+      "window_train_policy_ce": 1.5446221697726714,
+      "window_train_wdl_ce": 0.8321064760633662,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7577.8734888909385,
+      "step": 73358,
+      "positions": 71576314,
+      "window_positions_per_second": 7611.157653012005,
+      "window_train_policy_ce": 1.5485343917598773,
+      "window_train_wdl_ce": 0.8231368349919247,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7607.950143354014,
+      "step": 73647,
+      "positions": 71856048,
+      "window_positions_per_second": 9300.701989425968,
+      "window_train_policy_ce": 2.1028474818935132,
+      "window_train_wdl_ce": 0.703815652777519,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7637.964567215182,
+      "step": 73992,
+      "positions": 72195325,
+      "window_positions_per_second": 11303.79851931609,
+      "window_train_policy_ce": 2.414034660469174,
+      "window_train_wdl_ce": 0.6527558510450163,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7668.008043942973,
+      "step": 74326,
+      "positions": 72522675,
+      "window_positions_per_second": 10895.876098693707,
+      "window_train_policy_ce": 2.4051409042309455,
+      "window_train_wdl_ce": 0.6444306552619521,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7698.045738292858,
+      "step": 74656,
+      "positions": 72850770,
+      "window_positions_per_second": 10922.775768948333,
+      "window_train_policy_ce": 2.4014134625641965,
+      "window_train_wdl_ce": 0.6621774466998888,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7728.20379229635,
+      "step": 74981,
+      "positions": 73168322,
+      "window_positions_per_second": 10529.591861704032,
+      "window_train_policy_ce": 2.4054316300952285,
+      "window_train_wdl_ce": 0.650549457254245,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7758.235792867839,
+      "step": 75309,
+      "positions": 73489752,
+      "window_positions_per_second": 10702.916684982594,
+      "window_train_policy_ce": 2.3935765563264164,
+      "window_train_wdl_ce": 0.6457106718414585,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7788.300770832226,
+      "step": 75635,
+      "positions": 73810233,
+      "window_positions_per_second": 10659.612003695056,
+      "window_train_policy_ce": 2.4020595214692917,
+      "window_train_wdl_ce": 0.6580126337442781,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7817.439135258086,
+      "step": 75978,
+      "positions": 74147544,
+      "window_positions_per_second": 11576.181664494385,
+      "window_train_policy_ce": 2.3935083276264337,
+      "window_train_wdl_ce": 0.6345253805093816,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7847.973493263125,
+      "step": 76308,
+      "positions": 74471898,
+      "window_positions_per_second": 10784.611092534382,
+      "window_train_policy_ce": 2.3943031764676865,
+      "window_train_wdl_ce": 0.6392140223336231,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7878.020471731201,
+      "step": 76635,
+      "positions": 74794430,
+      "window_positions_per_second": 10734.257367764514,
+      "window_train_policy_ce": 2.392259140178339,
+      "window_train_wdl_ce": 0.6439829516916151,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7908.078586078249,
+      "step": 76963,
+      "positions": 75117124,
+      "window_positions_per_second": 10735.670118032223,
+      "window_train_policy_ce": 2.392886527174351,
+      "window_train_wdl_ce": 0.6408147598808779,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7938.096895219758,
+      "step": 77307,
+      "positions": 75454059,
+      "window_positions_per_second": 11224.316413414745,
+      "window_train_policy_ce": 2.38419261133453,
+      "window_train_wdl_ce": 0.6386910680101503,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7968.161639256403,
+      "step": 77671,
+      "positions": 75811670,
+      "window_positions_per_second": 11894.69631153761,
+      "window_train_policy_ce": 2.3884010838592773,
+      "window_train_wdl_ce": 0.6612062408594814,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 7998.217678897083,
+      "step": 78018,
+      "positions": 76150801,
+      "window_positions_per_second": 11283.28961680621,
+      "window_train_policy_ce": 2.3939583818642354,
+      "window_train_wdl_ce": 0.6497577632242407,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8028.295713990927,
+      "step": 78343,
+      "positions": 76473929,
+      "window_positions_per_second": 10742.988994854073,
+      "window_train_policy_ce": 2.391115904533188,
+      "window_train_wdl_ce": 0.64254326072021,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8058.3443838935345,
+      "step": 78677,
+      "positions": 76804269,
+      "window_positions_per_second": 10993.498250361197,
+      "window_train_policy_ce": 2.389803497911243,
+      "window_train_wdl_ce": 0.6353296981897439,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8088.513456196524,
+      "step": 79008,
+      "positions": 77128971,
+      "window_positions_per_second": 10762.743936538713,
+      "window_train_policy_ce": 2.3953771458137,
+      "window_train_wdl_ce": 0.6562183844725318,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8117.940543071367,
+      "step": 79351,
+      "positions": 77463703,
+      "window_positions_per_second": 11374.962170861838,
+      "window_train_policy_ce": 2.3855067262765437,
+      "window_train_wdl_ce": 0.6352779051599489,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8148.562527998351,
+      "step": 79705,
+      "positions": 77809507,
+      "window_positions_per_second": 11471.046375061656,
+      "window_train_policy_ce": 2.3863903034667038,
+      "window_train_wdl_ce": 0.6583271791968861,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8178.610577688552,
+      "step": 80057,
+      "positions": 78154792,
+      "window_positions_per_second": 11491.09521449544,
+      "window_train_policy_ce": 2.390227638038142,
+      "window_train_wdl_ce": 0.6248715282303025,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8208.68319575768,
+      "step": 80391,
+      "positions": 78481632,
+      "window_positions_per_second": 10868.35869257212,
+      "window_train_policy_ce": 2.398065184799902,
+      "window_train_wdl_ce": 0.6370778228643985,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8238.796167905442,
+      "step": 80744,
+      "positions": 78827869,
+      "window_positions_per_second": 11497.935119158388,
+      "window_train_policy_ce": 2.396284373131699,
+      "window_train_wdl_ce": 0.6287941406464358,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8268.855670372024,
+      "step": 81114,
+      "positions": 79191917,
+      "window_positions_per_second": 12110.912361398043,
+      "window_train_policy_ce": 2.386060526359161,
+      "window_train_wdl_ce": 0.6522555919823759,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8298.929880044423,
+      "step": 81465,
+      "positions": 79535118,
+      "window_positions_per_second": 11411.804457657245,
+      "window_train_policy_ce": 2.376011797751172,
+      "window_train_wdl_ce": 0.6395973132362668,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8329.028109742329,
+      "step": 81849,
+      "positions": 79913639,
+      "window_positions_per_second": 12576.188161204082,
+      "window_train_policy_ce": 2.394236548302472,
+      "window_train_wdl_ce": 0.6350640882540203,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8359.051166353747,
+      "step": 82197,
+      "positions": 80254549,
+      "window_positions_per_second": 11354.93978552274,
+      "window_train_policy_ce": 2.380354602387727,
+      "window_train_wdl_ce": 0.6587885640638291,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8389.076733821072,
+      "step": 82540,
+      "positions": 80590201,
+      "window_positions_per_second": 11178.872817816882,
+      "window_train_policy_ce": 2.386058142063804,
+      "window_train_wdl_ce": 0.6358333929188564,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8418.477048306726,
+      "step": 82876,
+      "positions": 80920194,
+      "window_positions_per_second": 11224.131638490424,
+      "window_train_policy_ce": 2.3800169624810223,
+      "window_train_wdl_ce": 0.6445094100480919,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8448.973962228745,
+      "step": 83207,
+      "positions": 81244026,
+      "window_positions_per_second": 10787.950579637634,
+      "window_train_policy_ce": 2.3806752035005805,
+      "window_train_wdl_ce": 0.6203098269318659,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8478.987467671745,
+      "step": 83548,
+      "positions": 81578201,
+      "window_positions_per_second": 11134.15427713549,
+      "window_train_policy_ce": 2.380446061195481,
+      "window_train_wdl_ce": 0.6485457189346899,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8509.017672137357,
+      "step": 83912,
+      "positions": 81938283,
+      "window_positions_per_second": 11990.660949788924,
+      "window_train_policy_ce": 2.378662186668592,
+      "window_train_wdl_ce": 0.6469941221721719,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8539.142289043404,
+      "step": 84264,
+      "positions": 82284201,
+      "window_positions_per_second": 11482.901212614737,
+      "window_train_policy_ce": 2.3881295567157537,
+      "window_train_wdl_ce": 0.657484532100093,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8569.166637779213,
+      "step": 84622,
+      "positions": 82637043,
+      "window_positions_per_second": 11751.861900643784,
+      "window_train_policy_ce": 2.383157511010594,
+      "window_train_wdl_ce": 0.6245411809676853,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8599.179646175355,
+      "step": 84977,
+      "positions": 82983638,
+      "window_positions_per_second": 11548.159232333459,
+      "window_train_policy_ce": 2.378566843145458,
+      "window_train_wdl_ce": 0.6419543162769227,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8629.318438810296,
+      "step": 85336,
+      "positions": 83335808,
+      "window_positions_per_second": 11684.94054375984,
+      "window_train_policy_ce": 2.378773568163103,
+      "window_train_wdl_ce": 0.6598350051111679,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8659.369285574183,
+      "step": 85695,
+      "positions": 83690677,
+      "window_positions_per_second": 11808.9517672581,
+      "window_train_policy_ce": 2.377099542366338,
+      "window_train_wdl_ce": 0.6590898683739633,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8689.432439311408,
+      "step": 86083,
+      "positions": 84072802,
+      "window_positions_per_second": 12710.742304020061,
+      "window_train_policy_ce": 2.3759986915276414,
+      "window_train_wdl_ce": 0.6392852469741577,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8719.027965580113,
+      "step": 86433,
+      "positions": 84417469,
+      "window_positions_per_second": 11645.91556408478,
+      "window_train_policy_ce": 2.3806690588306973,
+      "window_train_wdl_ce": 0.6558036905912084,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8749.644037529826,
+      "step": 86784,
+      "positions": 84764075,
+      "window_positions_per_second": 11544.76441042591,
+      "window_train_policy_ce": 2.3701194584052208,
+      "window_train_wdl_ce": 0.6365475136033422,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8779.667769200169,
+      "step": 87167,
+      "positions": 85140392,
+      "window_positions_per_second": 12533.984920060024,
+      "window_train_policy_ce": 2.374704537663725,
+      "window_train_wdl_ce": 0.6182804739753984,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8809.720095546916,
+      "step": 87562,
+      "positions": 85527578,
+      "window_positions_per_second": 12883.728052617242,
+      "window_train_policy_ce": 2.364308755998409,
+      "window_train_wdl_ce": 0.6369699414493293,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8839.736343840137,
+      "step": 87952,
+      "positions": 85907117,
+      "window_positions_per_second": 12644.451641403724,
+      "window_train_policy_ce": 2.3731736066649276,
+      "window_train_wdl_ce": 0.6487809470831719,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8869.760502550751,
+      "step": 88337,
+      "positions": 86282910,
+      "window_positions_per_second": 12516.354034164939,
+      "window_train_policy_ce": 2.369861366496981,
+      "window_train_wdl_ce": 0.6327360159050328,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8899.840648491867,
+      "step": 88691,
+      "positions": 86630010,
+      "window_positions_per_second": 11539.172738040355,
+      "window_train_policy_ce": 2.368211970613656,
+      "window_train_wdl_ce": 0.632580038173437,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8929.860836972483,
+      "step": 89035,
+      "positions": 86964920,
+      "window_positions_per_second": 11156.159136584212,
+      "window_train_policy_ce": 2.37413390910991,
+      "window_train_wdl_ce": 0.6373944679167538,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8959.955906182528,
+      "step": 89392,
+      "positions": 87315472,
+      "window_positions_per_second": 11648.153973442062,
+      "window_train_policy_ce": 2.3760966632625116,
+      "window_train_wdl_ce": 0.6207106042755426,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 8990.03474631533,
+      "step": 89761,
+      "positions": 87676162,
+      "window_positions_per_second": 11991.486320865364,
+      "window_train_policy_ce": 2.372328037927306,
+      "window_train_wdl_ce": 0.6376176997560232,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9019.900463100523,
+      "step": 90116,
+      "positions": 88024056,
+      "window_positions_per_second": 11648.607080225407,
+      "window_train_policy_ce": 2.37116603764365,
+      "window_train_wdl_ce": 0.6711593096604138,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9050.366924238391,
+      "step": 90479,
+      "positions": 88379325,
+      "window_positions_per_second": 11829.318677301206,
+      "window_train_policy_ce": 2.369381194249991,
+      "window_train_wdl_ce": 0.6349253136355831,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9080.418430252,
+      "step": 90861,
+      "positions": 88754999,
+      "window_positions_per_second": 12501.004103750007,
+      "window_train_policy_ce": 2.3665062660711147,
+      "window_train_wdl_ce": 0.6292218286333363,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9110.491914229468,
+      "step": 91231,
+      "positions": 89118799,
+      "window_positions_per_second": 12097.035390797577,
+      "window_train_policy_ce": 2.380353216052776,
+      "window_train_wdl_ce": 0.6295064681830677,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9140.54955941625,
+      "step": 91618,
+      "positions": 89498624,
+      "window_positions_per_second": 12636.55211975925,
+      "window_train_policy_ce": 2.3702984927269135,
+      "window_train_wdl_ce": 0.6355273810307378,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9170.622985113412,
+      "step": 91980,
+      "positions": 89855363,
+      "window_positions_per_second": 11862.266826278334,
+      "window_train_policy_ce": 2.364947307415225,
+      "window_train_wdl_ce": 0.6316245910876018,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9200.626394857652,
+      "step": 92362,
+      "positions": 90229141,
+      "window_positions_per_second": 12457.850730507487,
+      "window_train_policy_ce": 2.3699692732049504,
+      "window_train_wdl_ce": 0.6218501941660558,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9230.640313134529,
+      "step": 92723,
+      "positions": 90584836,
+      "window_positions_per_second": 11851.001815848884,
+      "window_train_policy_ce": 2.36452965321413,
+      "window_train_wdl_ce": 0.6335047407188743,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9260.78785330616,
+      "step": 93066,
+      "positions": 90919249,
+      "window_positions_per_second": 11092.546791419089,
+      "window_train_policy_ce": 2.3675210368616053,
+      "window_train_wdl_ce": 0.64751169399814,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9290.835847794078,
+      "step": 93438,
+      "positions": 91283580,
+      "window_positions_per_second": 12124.96894414976,
+      "window_train_policy_ce": 2.3567221496386526,
+      "window_train_wdl_ce": 0.6477701595527144,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9320.396006034687,
+      "step": 93802,
+      "positions": 91639902,
+      "window_positions_per_second": 12054.130329738742,
+      "window_train_policy_ce": 2.3620178869112767,
+      "window_train_wdl_ce": 0.6545060980657944,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9350.872746475972,
+      "step": 94171,
+      "positions": 92002672,
+      "window_positions_per_second": 12072.514897747269,
+      "window_train_policy_ce": 2.360011508669405,
+      "window_train_wdl_ce": 0.6326638176392756,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9380.959752648138,
+      "step": 94547,
+      "positions": 92372451,
+      "window_positions_per_second": 12290.322203679332,
+      "window_train_policy_ce": 2.3538716706465213,
+      "window_train_wdl_ce": 0.6432010741551034,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9410.973014795221,
+      "step": 94891,
+      "positions": 92711635,
+      "window_positions_per_second": 11301.137421776575,
+      "window_train_policy_ce": 2.361528514021888,
+      "window_train_wdl_ce": 0.6217148177685268,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9441.17927093152,
+      "step": 95240,
+      "positions": 93050876,
+      "window_positions_per_second": 11230.819154457931,
+      "window_train_policy_ce": 2.369831660972583,
+      "window_train_wdl_ce": 0.6327017518519282,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9471.249726191163,
+      "step": 95627,
+      "positions": 93431348,
+      "window_positions_per_second": 12652.68505963121,
+      "window_train_policy_ce": 2.361793213429635,
+      "window_train_wdl_ce": 0.637411310819193,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9501.29587562196,
+      "step": 96029,
+      "positions": 93824158,
+      "window_positions_per_second": 13073.555428616093,
+      "window_train_policy_ce": 2.369596942542196,
+      "window_train_wdl_ce": 0.6351337956009266,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9531.305806350894,
+      "step": 96436,
+      "positions": 94222041,
+      "window_positions_per_second": 13258.37782145804,
+      "window_train_policy_ce": 2.3604643199131403,
+      "window_train_wdl_ce": 0.6445781878718115,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9561.364935322665,
+      "step": 96807,
+      "positions": 94587577,
+      "window_positions_per_second": 12160.5652759695,
+      "window_train_policy_ce": 2.3595553857896348,
+      "window_train_wdl_ce": 0.6296346751756325,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9591.444971655495,
+      "step": 97167,
+      "positions": 94939929,
+      "window_positions_per_second": 11713.815638428143,
+      "window_train_policy_ce": 2.3559599136658798,
+      "window_train_wdl_ce": 0.6368950651621106,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9620.885980863124,
+      "step": 97521,
+      "positions": 95286475,
+      "window_positions_per_second": 11770.860080102282,
+      "window_train_policy_ce": 2.3633305535195905,
+      "window_train_wdl_ce": 0.6228248738984147,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9651.333858952858,
+      "step": 97908,
+      "positions": 95666104,
+      "window_positions_per_second": 12646.168799966987,
+      "window_train_policy_ce": 2.361945478348598,
+      "window_train_wdl_ce": 0.6329238957640222,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9681.363408260979,
+      "step": 98306,
+      "positions": 96056017,
+      "window_positions_per_second": 12984.310753360249,
+      "window_train_policy_ce": 2.364996165811348,
+      "window_train_wdl_ce": 0.6434103969988176,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9711.393371204846,
+      "step": 98688,
+      "positions": 96435196,
+      "window_positions_per_second": 12626.688907634547,
+      "window_train_policy_ce": 2.365811232953302,
+      "window_train_wdl_ce": 0.6465191901450239,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9741.48106160853,
+      "step": 99033,
+      "positions": 96775300,
+      "window_positions_per_second": 11303.75896045334,
+      "window_train_policy_ce": 2.355717295297909,
+      "window_train_wdl_ce": 0.6288456527268129,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9771.504271853715,
+      "step": 99383,
+      "positions": 97118820,
+      "window_positions_per_second": 11441.814422729725,
+      "window_train_policy_ce": 2.35602057376572,
+      "window_train_wdl_ce": 0.6420417661271541,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9801.539199517109,
+      "step": 99782,
+      "positions": 97512385,
+      "window_positions_per_second": 13103.577421951926,
+      "window_train_policy_ce": 2.354573736231626,
+      "window_train_wdl_ce": 0.6307051011268786,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9831.61034197919,
+      "step": 100188,
+      "positions": 97911365,
+      "window_positions_per_second": 13267.86970275866,
+      "window_train_policy_ce": 2.365070774224272,
+      "window_train_wdl_ce": 0.6190999548849566,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9861.667255801149,
+      "step": 100592,
+      "positions": 98308854,
+      "window_positions_per_second": 13224.544687273095,
+      "window_train_policy_ce": 2.3612618839766637,
+      "window_train_wdl_ce": 0.6363068773601283,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9891.706792635843,
+      "step": 100998,
+      "positions": 98707557,
+      "window_positions_per_second": 13272.608102915696,
+      "window_train_policy_ce": 2.3573827197186876,
+      "window_train_wdl_ce": 0.6283179067501373,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9921.399385193363,
+      "step": 101396,
+      "positions": 99096695,
+      "window_positions_per_second": 13105.558204328994,
+      "window_train_policy_ce": 2.3509113412208524,
+      "window_train_wdl_ce": 0.6427633400618804,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9951.863896247,
+      "step": 101801,
+      "positions": 99494054,
+      "window_positions_per_second": 13227.010326101023,
+      "window_train_policy_ce": 2.344686417068696,
+      "window_train_wdl_ce": 0.655802789480042,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 9981.910777959041,
+      "step": 102197,
+      "positions": 99881025,
+      "window_positions_per_second": 12878.90715943794,
+      "window_train_policy_ce": 2.3560439606585506,
+      "window_train_wdl_ce": 0.6308336089784505,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10011.95762503706,
+      "step": 102601,
+      "positions": 100276348,
+      "window_positions_per_second": 13156.887941471108,
+      "window_train_policy_ce": 2.3530091216549507,
+      "window_train_wdl_ce": 0.6236592055736702,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10042.018995583057,
+      "step": 103000,
+      "positions": 100668995,
+      "window_positions_per_second": 13061.513592641882,
+      "window_train_policy_ce": 2.35694513774459,
+      "window_train_wdl_ce": 0.6493644020583373,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10072.10274877306,
+      "step": 103404,
+      "positions": 101066258,
+      "window_positions_per_second": 13205.233984302473,
+      "window_train_policy_ce": 2.349584532161314,
+      "window_train_wdl_ce": 0.6277295362266307,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10102.157502143644,
+      "step": 103811,
+      "positions": 101462740,
+      "window_positions_per_second": 13191.989803119397,
+      "window_train_policy_ce": 2.3521556464101776,
+      "window_train_wdl_ce": 0.6317226806639393,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10132.184816936031,
+      "step": 104211,
+      "positions": 101856546,
+      "window_positions_per_second": 13114.92561765268,
+      "window_train_policy_ce": 2.356115066809546,
+      "window_train_wdl_ce": 0.6199741671660666,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10162.194850458764,
+      "step": 104617,
+      "positions": 102254132,
+      "window_positions_per_second": 13248.435717301989,
+      "window_train_policy_ce": 2.3514475484549253,
+      "window_train_wdl_ce": 0.6307864839305207,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10192.227549327537,
+      "step": 105022,
+      "positions": 102652203,
+      "window_positions_per_second": 13254.586334027053,
+      "window_train_policy_ce": 2.3575483393665952,
+      "window_train_wdl_ce": 0.639812841176574,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10221.896401372738,
+      "step": 105423,
+      "positions": 103045816,
+      "window_positions_per_second": 13266.876635480437,
+      "window_train_policy_ce": 2.3540114274680968,
+      "window_train_wdl_ce": 0.6326640951899455,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10252.331896795891,
+      "step": 105827,
+      "positions": 103442970,
+      "window_positions_per_second": 13224.504076601563,
+      "window_train_policy_ce": 2.3431601784194545,
+      "window_train_wdl_ce": 0.6534222634670682,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10282.378082823008,
+      "step": 106231,
+      "positions": 103841080,
+      "window_positions_per_second": 13249.934605367236,
+      "window_train_policy_ce": 2.3610822071789204,
+      "window_train_wdl_ce": 0.6408984796915426,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10312.399152231403,
+      "step": 106635,
+      "positions": 104239470,
+      "window_positions_per_second": 13270.346721512973,
+      "window_train_policy_ce": 2.350716791335124,
+      "window_train_wdl_ce": 0.6287012647782324,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10342.453694622964,
+      "step": 107034,
+      "positions": 104630501,
+      "window_positions_per_second": 13010.712154772244,
+      "window_train_policy_ce": 2.357371921919234,
+      "window_train_wdl_ce": 0.6245462715871631,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10372.476005506702,
+      "step": 107432,
+      "positions": 105017047,
+      "window_positions_per_second": 12875.291362377327,
+      "window_train_policy_ce": 2.33421927791259,
+      "window_train_wdl_ce": 0.6487514180071712,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10402.555298959836,
+      "step": 107837,
+      "positions": 105414891,
+      "window_positions_per_second": 13226.507484953581,
+      "window_train_policy_ce": 2.359180671318406,
+      "window_train_wdl_ce": 0.6306116923341812,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10432.588376841508,
+      "step": 108243,
+      "positions": 105813708,
+      "window_positions_per_second": 13279.258342129131,
+      "window_train_policy_ce": 2.3488266548316648,
+      "window_train_wdl_ce": 0.6123046409756856,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10462.680044624023,
+      "step": 108634,
+      "positions": 106199218,
+      "window_positions_per_second": 12811.187561495011,
+      "window_train_policy_ce": 2.354839206505668,
+      "window_train_wdl_ce": 0.6365577416928225,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10492.73238550499,
+      "step": 109039,
+      "positions": 106597379,
+      "window_positions_per_second": 13248.91799866937,
+      "window_train_policy_ce": 2.3389657387338287,
+      "window_train_wdl_ce": 0.6491637098435055,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10522.374794579111,
+      "step": 109440,
+      "positions": 106989955,
+      "window_positions_per_second": 13243.72789736394,
+      "window_train_policy_ce": 2.352815123695794,
+      "window_train_wdl_ce": 0.6300550323376874,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10552.827213828452,
+      "step": 109847,
+      "positions": 107386473,
+      "window_positions_per_second": 13196.297836561058,
+      "window_train_policy_ce": 2.335781099470894,
+      "window_train_wdl_ce": 0.6447046146076597,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10582.878550379537,
+      "step": 110240,
+      "positions": 107771237,
+      "window_positions_per_second": 12803.556984759358,
+      "window_train_policy_ce": 2.349452683982909,
+      "window_train_wdl_ce": 0.5970229072236488,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10612.986655162647,
+      "step": 110645,
+      "positions": 108167799,
+      "window_positions_per_second": 13171.270754393632,
+      "window_train_policy_ce": 2.354030864026306,
+      "window_train_wdl_ce": 0.6349322032242121,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10643.004806471989,
+      "step": 111053,
+      "positions": 108568194,
+      "window_positions_per_second": 13338.429667899074,
+      "window_train_policy_ce": 2.341429088774835,
+      "window_train_wdl_ce": 0.6104551833189725,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10673.081322944723,
+      "step": 111458,
+      "positions": 108962249,
+      "window_positions_per_second": 13101.750010085963,
+      "window_train_policy_ce": 2.3483108322442297,
+      "window_train_wdl_ce": 0.6338502873964295,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10703.163251210004,
+      "step": 111857,
+      "positions": 109354239,
+      "window_positions_per_second": 13030.747116447792,
+      "window_train_policy_ce": 2.3427176075920304,
+      "window_train_wdl_ce": 0.6367313260542361,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10733.256063075736,
+      "step": 112262,
+      "positions": 109750545,
+      "window_positions_per_second": 13169.457270003073,
+      "window_train_policy_ce": 2.338607666802925,
+      "window_train_wdl_ce": 0.6416866796112095,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10763.336376159452,
+      "step": 112666,
+      "positions": 110145474,
+      "window_positions_per_second": 13129.151910782424,
+      "window_train_policy_ce": 2.3506650879018762,
+      "window_train_wdl_ce": 0.6351588671634648,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10793.36457924731,
+      "step": 113071,
+      "positions": 110542371,
+      "window_positions_per_second": 13217.47421378255,
+      "window_train_policy_ce": 2.336562445672303,
+      "window_train_wdl_ce": 0.6368373359461019,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10822.870762905106,
+      "step": 113467,
+      "positions": 110930292,
+      "window_positions_per_second": 13147.108568800486,
+      "window_train_policy_ce": 2.3438462663789794,
+      "window_train_wdl_ce": 0.6387601712075397,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10853.333525822498,
+      "step": 113874,
+      "positions": 111329278,
+      "window_positions_per_second": 13273.592912810522,
+      "window_train_policy_ce": 2.343607607785737,
+      "window_train_wdl_ce": 0.6302694909721143,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10883.40365996398,
+      "step": 114278,
+      "positions": 111724423,
+      "window_positions_per_second": 13140.779423889857,
+      "window_train_policy_ce": 2.3441682799984815,
+      "window_train_wdl_ce": 0.6289337221146668,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10913.4663705891,
+      "step": 114683,
+      "positions": 112119842,
+      "window_positions_per_second": 13153.138615171967,
+      "window_train_policy_ce": 2.3376249307696395,
+      "window_train_wdl_ce": 0.6378543630301022,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10943.496742867865,
+      "step": 115088,
+      "positions": 112515304,
+      "window_positions_per_second": 13168.734517475168,
+      "window_train_policy_ce": 2.342841884934583,
+      "window_train_wdl_ce": 0.6209768574477447,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 10973.577936927788,
+      "step": 115492,
+      "positions": 112909815,
+      "window_positions_per_second": 13114.87167743786,
+      "window_train_policy_ce": 2.333482304675915,
+      "window_train_wdl_ce": 0.6045212063161737,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 11003.66656506341,
+      "step": 115897,
+      "positions": 113306726,
+      "window_positions_per_second": 13191.395706409827,
+      "window_train_policy_ce": 2.3374459261648077,
+      "window_train_wdl_ce": 0.617307193867139,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 11033.717176156119,
+      "step": 116301,
+      "positions": 113702470,
+      "window_positions_per_second": 13169.249662813578,
+      "window_train_policy_ce": 2.340825761098084,
+      "window_train_wdl_ce": 0.6449714019669281,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 11063.78431784641,
+      "step": 116708,
+      "positions": 114102723,
+      "window_positions_per_second": 13311.973719445363,
+      "window_train_policy_ce": 2.3335740144358694,
+      "window_train_wdl_ce": 0.6552450106557602,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 11093.86663339194,
+      "step": 117114,
+      "positions": 114499439,
+      "window_positions_per_second": 13187.681626421889,
+      "window_train_policy_ce": 2.338483165539076,
+      "window_train_wdl_ce": 0.6430815353426632,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 11123.3814333044,
+      "step": 117495,
+      "positions": 114876543,
+      "window_positions_per_second": 12776.776434821755,
+      "window_train_policy_ce": 2.340015619033476,
+      "window_train_wdl_ce": 0.6359485712164283,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    },
+    {
+      "elapsed_seconds": 11124.70922116004,
+      "step": 117508,
+      "positions": 114888358,
+      "window_positions_per_second": 13029.17587234948,
+      "window_train_policy_ce": 2.35779282823741,
+      "window_train_wdl_ce": 0.6174407532797291,
+      "peak_allocated_bytes": 5312743424,
+      "peak_reserved_bytes": 6020923392
+    }
+  ],
+  "sources": [
+    {
+      "epoch": 1,
+      "name": "ccpd-main.zip",
+      "completed": true,
+      "positions": 4181373,
+      "steps": 4320,
+      "seconds_excluding_validation": 622.4702145326883,
+      "records": {
+        "records": 58468,
+        "truncated": 4697,
+        "train_games": 52396,
+        "train_positions": 4181373,
+        "value_positions": 3687767,
+        "validation_games": 5962,
+        "empty": 84,
+        "arena_holdout": 24,
+        "invalid_start": 2
+      }
+    },
+    {
+      "epoch": 1,
+      "name": "cglemon-dpxq-99813.pgns",
+      "completed": true,
+      "positions": 6976052,
+      "steps": 7211,
+      "seconds_excluding_validation": 913.1201110556722,
+      "records": {
+        "records": 99771,
+        "truncated": 8262,
+        "validation_games": 9780,
+        "train_games": 89960,
+        "train_positions": 6976052,
+        "value_positions": 6376232,
+        "arena_holdout": 31
+      }
+    },
+    {
+      "epoch": 1,
+      "name": "cglemon-wxf-41743.pgns",
+      "completed": true,
+      "positions": 3080682,
+      "steps": 3183,
+      "seconds_excluding_validation": 399.9931633910164,
+      "records": {
+        "records": 41743,
+        "truncated": 3681,
+        "train_games": 37633,
+        "train_positions": 3080682,
+        "value_positions": 2810619,
+        "validation_games": 4088,
+        "arena_holdout": 22
+      }
+    },
+    {
+      "epoch": 1,
+      "name": "px0data-v727.zip",
+      "completed": true,
+      "positions": 43206072,
+      "steps": 44040,
+      "seconds_excluding_validation": 3651.3827138496563,
+      "records": {}
+    },
+    {
+      "epoch": 2,
+      "name": "ccpd-main.zip",
+      "completed": true,
+      "positions": 4181373,
+      "steps": 4320,
+      "seconds_excluding_validation": 637.9622255582362,
+      "records": {
+        "records": 58468,
+        "truncated": 4697,
+        "train_games": 52396,
+        "train_positions": 4181373,
+        "value_positions": 3687767,
+        "validation_games": 5962,
+        "empty": 84,
+        "arena_holdout": 24,
+        "invalid_start": 2
+      }
+    },
+    {
+      "epoch": 2,
+      "name": "cglemon-dpxq-99813.pgns",
+      "completed": true,
+      "positions": 6976052,
+      "steps": 7211,
+      "seconds_excluding_validation": 939.7941477345303,
+      "records": {
+        "records": 99771,
+        "truncated": 8262,
+        "validation_games": 9780,
+        "train_games": 89960,
+        "train_positions": 6976052,
+        "value_positions": 6376232,
+        "arena_holdout": 31
+      }
+    },
+    {
+      "epoch": 2,
+      "name": "cglemon-wxf-41743.pgns",
+      "completed": true,
+      "positions": 3080682,
+      "steps": 3183,
+      "seconds_excluding_validation": 416.22794865164906,
+      "records": {
+        "records": 41743,
+        "truncated": 3681,
+        "train_games": 37633,
+        "train_positions": 3080682,
+        "value_positions": 2810619,
+        "validation_games": 4088,
+        "arena_holdout": 22
+      }
+    },
+    {
+      "epoch": 2,
+      "name": "px0data-v727.zip",
+      "completed": true,
+      "positions": 43206072,
+      "steps": 44040,
+      "seconds_excluding_validation": 3527.3020005170256,
+      "records": {}
+    }
+  ],
+  "status": "archive_pass_complete",
+  "completed_epochs": 2,
+  "steps": 117508,
+  "train_positions": 114888358,
+  "training_wall_seconds": 11125.08754536882,
+  "validation_seconds_during_training": 16.779843631200492,
+  "loader_wait_seconds": 2694.222087599337,
+  "positions_per_second_with_data_without_validation": 10342.561719102232,
+  "peak_allocated_bytes": 5312743424,
+  "peak_reserved_bytes": 6020923392,
+  "weight_bytes": 11762620,
+  "best_step": 117495,
+  "best_validation_after_reload": {
+    "positions": 18351,
+    "policy_ce": 2.2880232334136963,
+    "wdl_ce": 0.7882807850837708,
+    "policy_top1": 0.4353441298007965,
+    "wdl_accuracy": 0.6059070229530334,
+    "uniform_policy_ce": 3.331292152404785
+  },
+  "weight_sha256": "ed57ccfdd24c44b9ccf249c2f32e5e5faa743ae712c7cbb8dc25f6967f71a3d5"
+}

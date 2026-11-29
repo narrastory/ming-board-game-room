@@ -1,0 +1,118 @@
+{
+  "nodes": {
+    "pair_results": {
+      "stream02-autodl_vs_stream01": {
+        "games": 32,
+        "wins": 30,
+        "draws": 2,
+        "losses": 0,
+        "cutoffs": 0,
+        "outcome_reasons": {
+          "mate": 28,
+          "repetition": 2,
+          "stalemate": 2
+        },
+        "score_with_cutoffs_half": 0.96875,
+        "finished_only_score": 0.96875
+      }
+    },
+    "search_stats": {
+      "stream01": {
+        "moves": 921,
+        "median_search_nodes_per_move": 128,
+        "mean_search_nodes_per_move": 128.0,
+        "median_search_ms": null,
+        "p95_search_ms": null,
+        "moves_from_repeated_positions": 25
+      },
+      "stream02-autodl": {
+        "moves": 936,
+        "median_search_nodes_per_move": 128.0,
+        "mean_search_nodes_per_move": 128.0,
+        "median_search_ms": null,
+        "p95_search_ms": null,
+        "moves_from_repeated_positions": 31
+      }
+    },
+    "wall_seconds": 249.47208150000006,
+    "paired_analysis_cutoffs_half": {
+      "opening_pairs_ahead_equal_behind": [
+        16,
+        0,
+        0
+      ],
+      "head_to_head_by_color": {
+        "black": {
+          "wins": 15,
+          "draws": 1
+        },
+        "red": {
+          "wins": 15,
+          "draws": 1
+        }
+      },
+      "paired_permutation_p_two_sided": 3.0517578125e-05,
+      "all_games_score_bounds_over_cutoffs": [
+        0.96875,
+        0.96875
+      ]
+    }
+  },
+  "time": {
+    "pair_results": {
+      "stream02-autodl_vs_stream01": {
+        "games": 32,
+        "wins": 31,
+        "draws": 0,
+        "losses": 1,
+        "cutoffs": 0,
+        "outcome_reasons": {
+          "mate": 31,
+          "repetition": 1
+        },
+        "score_with_cutoffs_half": 0.96875,
+        "finished_only_score": 0.96875
+      }
+    },
+    "search_stats": {
+      "stream01": {
+        "moves": 666,
+        "median_search_nodes_per_move": 12.0,
+        "mean_search_nodes_per_move": 14.076576576576576,
+        "median_search_ms": 83.18559999861463,
+        "p95_search_ms": 87.55379999947763,
+        "moves_from_repeated_positions": 6
+      },
+      "stream02-autodl": {
+        "moves": 682,
+        "median_search_nodes_per_move": 12.0,
+        "mean_search_nodes_per_move": 22.353372434017594,
+        "median_search_ms": 83.28760000040347,
+        "p95_search_ms": 87.35979499815585,
+        "moves_from_repeated_positions": 8
+      }
+    },
+    "wall_seconds": 112.69475659999807,
+    "paired_analysis_cutoffs_half": {
+      "opening_pairs_ahead_equal_behind": [
+        15,
+        1,
+        0
+      ],
+      "head_to_head_by_color": {
+        "red": {
+          "wins": 16
+        },
+        "black": {
+          "wins": 15,
+          "losses": 1
+        }
+      },
+      "paired_permutation_p_two_sided": 6.103515625e-05,
+      "all_games_score_bounds_over_cutoffs": [
+        0.96875,
+        0.96875
+      ]
+    }
+  }
+}

@@ -1,0 +1,2210 @@
+{
+  "version": 1,
+  "seed": 20261129,
+  "unique_excluded_positions": 120,
+  "attempts": {
+    "opening": 24,
+    "middle": 26,
+    "endgame": 61
+  },
+  "presets": [
+    {
+      "id": "endgame-south-01",
+      "stage": "endgame",
+      "moves": [
+        "d5v",
+        "a2h",
+        "d1v",
+        "b5v",
+        "e8h",
+        "h3h",
+        "e2v",
+        "e2",
+        "f4v",
+        "e1",
+        "h2h",
+        "e2",
+        "f2v",
+        "g6h",
+        "e7v",
+        "a6v",
+        "b4h",
+        "a3h",
+        "d9",
+        "e4v",
+        "d8",
+        "d3h",
+        "b3v",
+        "a1h",
+        "d7",
+        "e3",
+        "d6",
+        "g5v",
+        "d5",
+        "d3",
+        "d4",
+        "c3",
+        "d5",
+        "c2",
+        "d4",
+        "d2",
+        "d5",
+        "c2",
+        "d4",
+        "c3",
+        "e4",
+        "c4",
+        "d4",
+        "e4",
+        "c4",
+        "d4",
+        "c3",
+        "d5",
+        "d3",
+        "c5",
+        "d2"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "opening-south-12",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "e2",
+        "e7",
+        "f4h",
+        "e6",
+        "b8v",
+        "e5",
+        "e3",
+        "f1h",
+        "h4h",
+        "f5"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        9,
+        7
+      ],
+      "goal_distances": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "opening-south-05",
+      "stage": "opening",
+      "moves": [
+        "d9",
+        "e2",
+        "e6h",
+        "d2",
+        "e7h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        8,
+        10
+      ],
+      "goal_distances": [
+        8,
+        7
+      ]
+    },
+    {
+      "id": "endgame-north-05",
+      "stage": "endgame",
+      "moves": [
+        "c5v",
+        "f6h",
+        "e8",
+        "e2",
+        "h7v",
+        "e3",
+        "a3h",
+        "h2v",
+        "c6h",
+        "e4",
+        "c2v",
+        "e3",
+        "b4v",
+        "d3",
+        "c3h",
+        "e3",
+        "a5h",
+        "a7h",
+        "d7v",
+        "g5v",
+        "h5v",
+        "f3h",
+        "e7",
+        "e4",
+        "e6",
+        "g1v",
+        "e5",
+        "e6"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        0,
+        4
+      ],
+      "goal_distances": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": "opening-north-12",
+      "stage": "opening",
+      "moves": [
+        "f9",
+        "e2",
+        "h3h",
+        "e3",
+        "f8",
+        "d4h"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        9
+      ],
+      "goal_distances": [
+        7,
+        7
+      ]
+    },
+    {
+      "id": "opening-north-06",
+      "stage": "opening",
+      "moves": [
+        "e6v",
+        "d8h",
+        "f9",
+        "f1",
+        "f8",
+        "f2",
+        "f7",
+        "f3",
+        "f6",
+        "f4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        9
+      ],
+      "goal_distances": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "opening-north-10",
+      "stage": "opening",
+      "moves": [
+        "g7h",
+        "c7v",
+        "e8",
+        "e2"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        9
+      ],
+      "goal_distances": [
+        7,
+        7
+      ]
+    },
+    {
+      "id": "middle-north-12",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "e2",
+        "c7h",
+        "e5h",
+        "e9",
+        "f2",
+        "e8",
+        "b2v",
+        "e7h",
+        "h4v",
+        "f8",
+        "g2",
+        "g8",
+        "f1h",
+        "g7",
+        "g5h",
+        "c2h",
+        "f2v",
+        "g6h",
+        "h2",
+        "b4v",
+        "f5v"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        5,
+        3
+      ],
+      "goal_distances": [
+        8,
+        8
+      ]
+    },
+    {
+      "id": "middle-south-01",
+      "stage": "middle",
+      "moves": [
+        "b5v",
+        "e2",
+        "e8",
+        "f1v",
+        "h5h",
+        "b7h",
+        "g8v",
+        "a8v",
+        "e7",
+        "h2h",
+        "d7",
+        "e3",
+        "d6",
+        "c4h",
+        "h8h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        6,
+        5
+      ],
+      "goal_distances": [
+        6,
+        6
+      ]
+    },
+    {
+      "id": "middle-north-09",
+      "stage": "middle",
+      "moves": [
+        "g7h",
+        "e2",
+        "e8",
+        "e3",
+        "e7",
+        "e4",
+        "e6",
+        "d7h",
+        "b2v",
+        "e5",
+        "d6v",
+        "e5v",
+        "b8v",
+        "e7",
+        "e5",
+        "g2v"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        6,
+        7
+      ],
+      "goal_distances": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": "opening-south-11",
+      "stage": "opening",
+      "moves": [
+        "d2v",
+        "e2",
+        "e5h",
+        "f4v",
+        "d7h",
+        "e3",
+        "a6v"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        6,
+        9
+      ],
+      "goal_distances": [
+        10,
+        8
+      ]
+    },
+    {
+      "id": "opening-north-08",
+      "stage": "opening",
+      "moves": [
+        "g3v",
+        "e2",
+        "e8",
+        "e3",
+        "b1h",
+        "a8h",
+        "d8",
+        "e4",
+        "d7",
+        "e5"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        8,
+        9
+      ],
+      "goal_distances": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "middle-north-04",
+      "stage": "middle",
+      "moves": [
+        "h2v",
+        "e2",
+        "c4h",
+        "f4h",
+        "e8",
+        "e3",
+        "e7",
+        "e6h",
+        "d7",
+        "b5h",
+        "a1h",
+        "e4v",
+        "a6v",
+        "e4",
+        "g5v",
+        "e5",
+        "f3v",
+        "d5"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        4,
+        6
+      ],
+      "goal_distances": [
+        7,
+        4
+      ]
+    },
+    {
+      "id": "opening-north-04",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "e2",
+        "e7",
+        "e1",
+        "d8h",
+        "f1"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        10
+      ],
+      "goal_distances": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "endgame-north-04",
+      "stage": "endgame",
+      "moves": [
+        "e1v",
+        "d4h",
+        "f9",
+        "e2",
+        "b1h",
+        "c6h",
+        "f1h",
+        "e3",
+        "f8",
+        "c7h",
+        "g4h",
+        "e4",
+        "f3h",
+        "f4",
+        "f7",
+        "e8h",
+        "a6h",
+        "f2h",
+        "g2v",
+        "h2h",
+        "f6",
+        "f4v",
+        "b2h",
+        "b5v",
+        "f7h",
+        "f5",
+        "h5h",
+        "e4v",
+        "e6",
+        "a2v",
+        "e5",
+        "f6",
+        "d5",
+        "e6",
+        "c5",
+        "e7"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "middle-south-04",
+      "stage": "middle",
+      "moves": [
+        "f9",
+        "g1h",
+        "f8",
+        "a4v",
+        "a5h",
+        "f1",
+        "h8v",
+        "f2",
+        "f7",
+        "f1",
+        "a1v",
+        "f2",
+        "f6",
+        "f3",
+        "g4h",
+        "f2",
+        "f5",
+        "d8v",
+        "e5",
+        "d4v",
+        "e4",
+        "d6h",
+        "e3",
+        "f7v",
+        "e7h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        5,
+        4
+      ],
+      "goal_distances": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "endgame-north-08",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "h2h",
+        "f1h",
+        "e2",
+        "g3h",
+        "f8h",
+        "e7",
+        "h6v",
+        "e6",
+        "e3",
+        "c8v",
+        "e5h",
+        "f6h",
+        "a7h",
+        "c1h",
+        "g4h",
+        "g6v",
+        "c6h",
+        "f6",
+        "d3",
+        "g6",
+        "d7v",
+        "g2v",
+        "h4v",
+        "b8v",
+        "d1v",
+        "g5",
+        "d4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        2,
+        0
+      ],
+      "goal_distances": [
+        6,
+        6
+      ]
+    },
+    {
+      "id": "middle-north-08",
+      "stage": "middle",
+      "moves": [
+        "a1v",
+        "g8v",
+        "e8",
+        "h4v",
+        "e7",
+        "e2",
+        "e6",
+        "e3",
+        "d1h",
+        "e2h",
+        "e5",
+        "f4v",
+        "e4",
+        "e5",
+        "f4",
+        "g7h",
+        "h1v",
+        "e6"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        7,
+        5
+      ],
+      "goal_distances": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": "endgame-south-02",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "c8v",
+        "f5h",
+        "g1h",
+        "h5h",
+        "a8v",
+        "e7",
+        "h7h",
+        "e7h",
+        "c5h",
+        "e4v",
+        "e2",
+        "d6v",
+        "e3",
+        "e6",
+        "f2v",
+        "e2h",
+        "h1v",
+        "a5v",
+        "f3",
+        "b8v",
+        "a6h",
+        "e3h",
+        "e3",
+        "b2h",
+        "a1v",
+        "e5",
+        "h2h",
+        "e6",
+        "d3",
+        "e5",
+        "d2",
+        "d5",
+        "d3",
+        "d4",
+        "c3",
+        "d3"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "opening-south-03",
+      "stage": "opening",
+      "moves": [
+        "h8h",
+        "e2",
+        "e8",
+        "h6v",
+        "e7",
+        "e3",
+        "d7",
+        "e5v",
+        "d6",
+        "e4",
+        "d5"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        9,
+        8
+      ],
+      "goal_distances": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "middle-north-01",
+      "stage": "middle",
+      "moves": [
+        "d7h",
+        "f1h",
+        "d9",
+        "d2v",
+        "b3v",
+        "e4v",
+        "e2h",
+        "f5v",
+        "d8",
+        "d1",
+        "e8",
+        "c8h",
+        "e7v",
+        "c1",
+        "c5h",
+        "a3v",
+        "d8v",
+        "c2"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        4,
+        4
+      ],
+      "goal_distances": [
+        12,
+        8
+      ]
+    },
+    {
+      "id": "opening-north-02",
+      "stage": "opening",
+      "moves": [
+        "g6h",
+        "e2",
+        "e8",
+        "e3"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        10
+      ],
+      "goal_distances": [
+        7,
+        6
+      ]
+    },
+    {
+      "id": "middle-north-06",
+      "stage": "middle",
+      "moves": [
+        "f3v",
+        "e2",
+        "e8",
+        "h5h",
+        "d2v",
+        "e1",
+        "e7",
+        "g8v",
+        "e6",
+        "e2",
+        "e5",
+        "b2h",
+        "d5h",
+        "f2"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        7,
+        7
+      ],
+      "goal_distances": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "opening-north-11",
+      "stage": "opening",
+      "moves": [
+        "f9",
+        "f1v",
+        "f8",
+        "e2",
+        "f7",
+        "e3",
+        "e1h",
+        "e4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        9
+      ],
+      "goal_distances": [
+        7,
+        5
+      ]
+    },
+    {
+      "id": "middle-south-02",
+      "stage": "middle",
+      "moves": [
+        "b1v",
+        "e2",
+        "e8",
+        "e3",
+        "d8",
+        "e4",
+        "h8v",
+        "f6h",
+        "d7",
+        "e5",
+        "c1v",
+        "e6",
+        "h6v",
+        "e7",
+        "c6v",
+        "c8v",
+        "d6",
+        "e8",
+        "g1v",
+        "f8",
+        "e8v",
+        "d1v",
+        "d5",
+        "g4h",
+        "c5h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        2,
+        6
+      ],
+      "goal_distances": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "middle-north-03",
+      "stage": "middle",
+      "moves": [
+        "d7h",
+        "e2",
+        "d1v",
+        "e6v",
+        "f1h",
+        "f2",
+        "f7h",
+        "f5h",
+        "f6v",
+        "h6h",
+        "d8v",
+        "c1h",
+        "c4h",
+        "g2",
+        "a6v",
+        "b7h",
+        "e3h",
+        "g3",
+        "e1v",
+        "h3",
+        "f9",
+        "h1h",
+        "g9",
+        "b5h",
+        "h9",
+        "h4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        0,
+        3
+      ],
+      "goal_distances": [
+        13,
+        7
+      ]
+    },
+    {
+      "id": "opening-north-09",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "c4v",
+        "e5v",
+        "e2",
+        "e7",
+        "d2h",
+        "f7",
+        "f2"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        8
+      ],
+      "goal_distances": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "opening-south-02",
+      "stage": "opening",
+      "moves": [
+        "f3v",
+        "e2",
+        "e8",
+        "b8v",
+        "e7",
+        "d8v",
+        "f7",
+        "e1",
+        "f6"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        9,
+        8
+      ],
+      "goal_distances": [
+        5,
+        8
+      ]
+    },
+    {
+      "id": "middle-north-05",
+      "stage": "middle",
+      "moves": [
+        "h1h",
+        "e2",
+        "e8",
+        "d2",
+        "c3h",
+        "c2",
+        "h5v",
+        "e1h",
+        "e7",
+        "c3",
+        "e6",
+        "d3",
+        "e5",
+        "d6v",
+        "e4h",
+        "c7h",
+        "e6",
+        "c3",
+        "e5",
+        "d3",
+        "d5",
+        "c6h"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        6,
+        6
+      ],
+      "goal_distances": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "endgame-north-06",
+      "stage": "endgame",
+      "moves": [
+        "e1h",
+        "d1",
+        "d9",
+        "a4v",
+        "e9",
+        "d2",
+        "d9",
+        "d1",
+        "c9",
+        "d2",
+        "f4h",
+        "b6h",
+        "b5h",
+        "h8h",
+        "g2v",
+        "d3",
+        "d9",
+        "g7v",
+        "e8h",
+        "f2v",
+        "a2h",
+        "d4",
+        "g5v",
+        "d2h",
+        "d8",
+        "d1v",
+        "d7",
+        "d5",
+        "b7v",
+        "c6v",
+        "d6",
+        "e3v"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        2,
+        1
+      ],
+      "goal_distances": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "middle-south-06",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "e2",
+        "c4v",
+        "f2h",
+        "e7",
+        "e3",
+        "e8",
+        "h4h",
+        "a8h",
+        "e4",
+        "e7",
+        "e5",
+        "e6",
+        "e7v",
+        "g8v",
+        "e7",
+        "a7h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        6,
+        7
+      ],
+      "goal_distances": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "middle-south-08",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "e2",
+        "f8",
+        "e6v",
+        "g8",
+        "d3v",
+        "d2h",
+        "f2",
+        "e8h",
+        "g8h",
+        "f8",
+        "f3",
+        "e8",
+        "a5v",
+        "a2v",
+        "e3",
+        "f2v"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        6,
+        6
+      ],
+      "goal_distances": [
+        8,
+        7
+      ]
+    },
+    {
+      "id": "middle-south-10",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "e2",
+        "c5v",
+        "e3",
+        "d8",
+        "b4h",
+        "d2h",
+        "g8v",
+        "c8",
+        "b5h",
+        "c7",
+        "e4",
+        "d7",
+        "e5",
+        "d6",
+        "e6",
+        "b3h",
+        "b8v",
+        "d5"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        7,
+        6
+      ],
+      "goal_distances": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "opening-north-01",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "e2",
+        "g8h",
+        "f6h"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        9
+      ],
+      "goal_distances": [
+        7,
+        7
+      ]
+    },
+    {
+      "id": "opening-south-06",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "d1h",
+        "a6h",
+        "f1",
+        "e9",
+        "e5h",
+        "d9",
+        "g1",
+        "c9"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        9,
+        8
+      ],
+      "goal_distances": [
+        8,
+        8
+      ]
+    },
+    {
+      "id": "middle-north-02",
+      "stage": "middle",
+      "moves": [
+        "d1v",
+        "a7v",
+        "f5v",
+        "e2",
+        "d9",
+        "f2",
+        "d8",
+        "f3",
+        "d7",
+        "f4",
+        "d6",
+        "g5h",
+        "d5",
+        "g6h",
+        "e5",
+        "c4v",
+        "f3h",
+        "f5",
+        "f4",
+        "d4h"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        7,
+        5
+      ],
+      "goal_distances": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "endgame-south-04",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "f1",
+        "h4v",
+        "e8v",
+        "f8h",
+        "f1h",
+        "e7",
+        "c2h",
+        "e6",
+        "a3v",
+        "e7",
+        "e1",
+        "e6",
+        "c3v",
+        "e5",
+        "f1",
+        "e3h",
+        "b7v",
+        "g3h",
+        "e1",
+        "f4v",
+        "d8h",
+        "e4",
+        "h7h",
+        "d3v",
+        "e5v",
+        "g5h",
+        "b3v",
+        "d1h",
+        "d1",
+        "a5h",
+        "c1",
+        "e5",
+        "b1",
+        "h6h",
+        "b2",
+        "e4",
+        "b3",
+        "e5",
+        "b4",
+        "d5",
+        "b5",
+        "e5"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        7,
+        5
+      ]
+    },
+    {
+      "id": "opening-south-08",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "e2",
+        "f5h",
+        "e3",
+        "e7"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        9,
+        10
+      ],
+      "goal_distances": [
+        6,
+        6
+      ]
+    },
+    {
+      "id": "middle-south-07",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "g5h",
+        "e7",
+        "c2h",
+        "e6",
+        "e2",
+        "e5",
+        "a4h",
+        "e2v",
+        "b7v",
+        "e6",
+        "e1",
+        "e5",
+        "h1v",
+        "e4"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        9,
+        5
+      ],
+      "goal_distances": [
+        3,
+        8
+      ]
+    },
+    {
+      "id": "opening-south-10",
+      "stage": "opening",
+      "moves": [
+        "d9",
+        "d1",
+        "g1v",
+        "h8h",
+        "a1v",
+        "d2",
+        "d8",
+        "d3",
+        "e8",
+        "a3h",
+        "d1h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        7,
+        8
+      ],
+      "goal_distances": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "middle-south-05",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "f7h",
+        "g2h",
+        "f1",
+        "d8",
+        "h1v",
+        "h7h",
+        "f3h",
+        "d7",
+        "d6h",
+        "f5v",
+        "f2",
+        "e4h",
+        "a1h",
+        "h4v",
+        "f8h",
+        "c7"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        5,
+        4
+      ],
+      "goal_distances": [
+        6,
+        10
+      ]
+    },
+    {
+      "id": "middle-south-09",
+      "stage": "middle",
+      "moves": [
+        "f4v",
+        "e2",
+        "a7h",
+        "e3",
+        "g2h",
+        "e2",
+        "e8",
+        "c2h",
+        "e7",
+        "g7h",
+        "g1v",
+        "g5v",
+        "e6",
+        "f2",
+        "b8v",
+        "c3v",
+        "e4v",
+        "f3",
+        "f6",
+        "f4",
+        "h3v"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        3,
+        6
+      ],
+      "goal_distances": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "middle-north-10",
+      "stage": "middle",
+      "moves": [
+        "b2h",
+        "e2",
+        "d5v",
+        "h3v",
+        "f3h",
+        "e1h",
+        "b6h",
+        "d2",
+        "d9",
+        "c1h",
+        "d8",
+        "d3",
+        "e2v",
+        "d4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        5,
+        7
+      ],
+      "goal_distances": [
+        9,
+        5
+      ]
+    },
+    {
+      "id": "middle-south-11",
+      "stage": "middle",
+      "moves": [
+        "f9",
+        "e2",
+        "b3h",
+        "c8h",
+        "g3h",
+        "e6h",
+        "e9",
+        "f2",
+        "a4v",
+        "f3",
+        "h1v",
+        "f4",
+        "f9",
+        "c3v",
+        "f7v",
+        "e5h",
+        "h3v",
+        "h5v",
+        "f4v",
+        "d4h",
+        "a7v",
+        "f5",
+        "h8h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        1,
+        4
+      ],
+      "goal_distances": [
+        11,
+        7
+      ]
+    },
+    {
+      "id": "opening-north-03",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "d1",
+        "f1v",
+        "d2",
+        "e9",
+        "d3"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        10
+      ],
+      "goal_distances": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "opening-south-01",
+      "stage": "opening",
+      "moves": [
+        "d9",
+        "e2",
+        "d8",
+        "e3",
+        "g5v",
+        "e4",
+        "c8",
+        "e5",
+        "c7",
+        "e6",
+        "b3h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        8,
+        10
+      ],
+      "goal_distances": [
+        7,
+        3
+      ]
+    },
+    {
+      "id": "middle-south-03",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "c4v",
+        "f8h",
+        "e2",
+        "c1h",
+        "f2",
+        "e5v",
+        "f3",
+        "b8v",
+        "e3",
+        "e9",
+        "a5v",
+        "g3h",
+        "f5h",
+        "a4h",
+        "e4",
+        "e8",
+        "e5",
+        "e7",
+        "e6",
+        "e5",
+        "e7",
+        "e4",
+        "d7",
+        "e5"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        4,
+        7
+      ],
+      "goal_distances": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "opening-north-05",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "e2",
+        "f2h",
+        "e3",
+        "e7",
+        "a8h",
+        "e6",
+        "e4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        9
+      ],
+      "goal_distances": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "opening-south-07",
+      "stage": "opening",
+      "moves": [
+        "c3v",
+        "f1",
+        "e2h",
+        "h7v",
+        "f9"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        8,
+        9
+      ],
+      "goal_distances": [
+        9,
+        9
+      ]
+    },
+    {
+      "id": "endgame-south-05",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "e2",
+        "b4h",
+        "b1v",
+        "h7v",
+        "e3",
+        "b8v",
+        "h3h",
+        "e1v",
+        "e4",
+        "e4h",
+        "g4v",
+        "e6h",
+        "h5v",
+        "a1h",
+        "d4",
+        "e7",
+        "e4",
+        "d4v",
+        "f4",
+        "g8v",
+        "h2h",
+        "d7",
+        "g4",
+        "d8",
+        "c1h",
+        "f8v",
+        "e3h",
+        "d7",
+        "b3v",
+        "d6",
+        "g5",
+        "d5",
+        "a6h",
+        "d4",
+        "g6",
+        "d3",
+        "g7",
+        "d2"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        0,
+        1
+      ],
+      "goal_distances": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "endgame-north-01",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "e2",
+        "a5h",
+        "e3",
+        "a6v",
+        "g4h",
+        "f8v",
+        "g6h",
+        "a4h",
+        "d3",
+        "g5v",
+        "e7h",
+        "g8v",
+        "b6v",
+        "h5h",
+        "c3v",
+        "d6h",
+        "d4h",
+        "e6v",
+        "a1h",
+        "d8",
+        "d4",
+        "b7h",
+        "d1v",
+        "e8",
+        "e4",
+        "d8",
+        "g2v",
+        "d7",
+        "f4",
+        "d8",
+        "f5",
+        "d7",
+        "h4v",
+        "c7",
+        "f6",
+        "c6",
+        "g6",
+        "c5",
+        "f6",
+        "c4",
+        "f7",
+        "c3",
+        "g7"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "endgame-south-08",
+      "stage": "endgame",
+      "moves": [
+        "h8h",
+        "d8v",
+        "f2v",
+        "e2",
+        "e8",
+        "f4v",
+        "e7",
+        "e7v",
+        "b7v",
+        "e3",
+        "e6",
+        "h7h",
+        "c2v",
+        "e4",
+        "g3v",
+        "b4h",
+        "d5h",
+        "h3h",
+        "f6",
+        "g7v",
+        "f5",
+        "f7v",
+        "h5h",
+        "c5v",
+        "a6v",
+        "h4h",
+        "d1v",
+        "e3",
+        "f4"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        1,
+        0
+      ],
+      "goal_distances": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "endgame-north-07",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "g5h",
+        "e7",
+        "g8h",
+        "e6",
+        "g7v",
+        "f6",
+        "d2v",
+        "f5",
+        "e2",
+        "f2h",
+        "e3",
+        "f4",
+        "e4",
+        "d4",
+        "g1v",
+        "d3",
+        "b3h",
+        "h4v",
+        "d4h",
+        "b8v",
+        "a2v",
+        "d2",
+        "h7h",
+        "a8v",
+        "g3h",
+        "d3",
+        "f4",
+        "a5v",
+        "f5",
+        "d5v",
+        "f4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        4,
+        0
+      ],
+      "goal_distances": [
+        2,
+        5
+      ]
+    },
+    {
+      "id": "opening-north-07",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "e2",
+        "e7",
+        "e3",
+        "e6",
+        "b4h",
+        "g3h",
+        "e4"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        9,
+        9
+      ],
+      "goal_distances": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "middle-north-11",
+      "stage": "middle",
+      "moves": [
+        "d7h",
+        "f1",
+        "h2v",
+        "f2",
+        "f9",
+        "h8h",
+        "f8",
+        "f3v",
+        "f7",
+        "f3",
+        "f6",
+        "h5v",
+        "f5",
+        "f2",
+        "f4",
+        "f3",
+        "b6h",
+        "e4h",
+        "d2v",
+        "h4h"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        6,
+        5
+      ],
+      "goal_distances": [
+        3,
+        9
+      ]
+    },
+    {
+      "id": "endgame-south-06",
+      "stage": "endgame",
+      "moves": [
+        "f5h",
+        "e2",
+        "c7h",
+        "f7h",
+        "c6h",
+        "e1",
+        "f2v",
+        "c5h",
+        "h3v",
+        "h1h",
+        "a8h",
+        "d1",
+        "e4v",
+        "e1",
+        "f4h",
+        "h7h",
+        "g6v",
+        "h5h",
+        "e8",
+        "e2",
+        "e7",
+        "g2h",
+        "b2v",
+        "d5v",
+        "d7",
+        "b6v",
+        "e7",
+        "d8h",
+        "f7",
+        "e3",
+        "e7"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        0,
+        1
+      ],
+      "goal_distances": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "opening-south-09",
+      "stage": "opening",
+      "moves": [
+        "e8",
+        "e2",
+        "c2v",
+        "e1",
+        "e7"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        9,
+        10
+      ],
+      "goal_distances": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "endgame-south-07",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "g2v",
+        "a8v",
+        "c6v",
+        "e7",
+        "c5h",
+        "a4v",
+        "h7v",
+        "e6",
+        "g5h",
+        "g6v",
+        "c3v",
+        "e2h",
+        "e2",
+        "d6",
+        "h4h",
+        "e6",
+        "f3v",
+        "g1h",
+        "d8v",
+        "a1v",
+        "h2v",
+        "f7h",
+        "e1",
+        "e5",
+        "d1",
+        "d5",
+        "d2",
+        "d4"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        3,
+        0
+      ],
+      "goal_distances": [
+        3,
+        8
+      ]
+    },
+    {
+      "id": "middle-north-07",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "f1",
+        "e7",
+        "f2",
+        "e6",
+        "d7v",
+        "e5",
+        "f1",
+        "a5v",
+        "a1h",
+        "f5v",
+        "g1",
+        "b2h",
+        "c3v",
+        "d5",
+        "g2",
+        "g2h",
+        "f2",
+        "b3v",
+        "e2v",
+        "d4",
+        "g8v"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        5,
+        5
+      ],
+      "goal_distances": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "endgame-south-03",
+      "stage": "endgame",
+      "moves": [
+        "f4h",
+        "c2h",
+        "b4h",
+        "a3h",
+        "h7h",
+        "d3v",
+        "d9",
+        "c7v",
+        "c9",
+        "h1h",
+        "d9",
+        "a2h",
+        "e6h",
+        "g3h",
+        "d1h",
+        "h5v",
+        "b7v",
+        "f1v",
+        "e7v",
+        "d1",
+        "c9",
+        "e3h",
+        "f2h",
+        "e1",
+        "g8v",
+        "f1",
+        "c8",
+        "f2",
+        "c7",
+        "e2",
+        "f5h"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        14,
+        13
+      ]
+    },
+    {
+      "id": "endgame-north-02",
+      "stage": "endgame",
+      "moves": [
+        "d4h",
+        "h4h",
+        "c8h",
+        "a5v",
+        "e3v",
+        "a1h",
+        "d1h",
+        "f3h",
+        "a3v",
+        "d1",
+        "c2h",
+        "f5v",
+        "b5v",
+        "c1",
+        "g7v",
+        "c2",
+        "h7h",
+        "h6h",
+        "f9",
+        "e7v",
+        "d2v",
+        "b2",
+        "g9",
+        "g1h",
+        "f9",
+        "d5h",
+        "f8",
+        "b7v",
+        "g8",
+        "b3",
+        "g7",
+        "b4",
+        "g6",
+        "b5",
+        "h6",
+        "b4",
+        "g6",
+        "b5",
+        "g5",
+        "b6",
+        "g4",
+        "b7",
+        "h4",
+        "b8",
+        "h3",
+        "b7",
+        "h2",
+        "b8",
+        "i2",
+        "a8",
+        "i3",
+        "a7",
+        "i2",
+        "a8"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "opening-south-04",
+      "stage": "opening",
+      "moves": [
+        "b8v",
+        "d1",
+        "e8",
+        "e1",
+        "e7",
+        "f4v",
+        "d6h",
+        "f1",
+        "f7"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        8,
+        9
+      ],
+      "goal_distances": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "endgame-north-03",
+      "stage": "endgame",
+      "moves": [
+        "e8",
+        "e2",
+        "e9",
+        "a3h",
+        "e8",
+        "f2",
+        "d3h",
+        "f3",
+        "e8v",
+        "g8h",
+        "h3h",
+        "h6h",
+        "e7",
+        "f4",
+        "g6v",
+        "h1v",
+        "h8v",
+        "g4v",
+        "h2h",
+        "g2v",
+        "f7",
+        "f5",
+        "f6",
+        "h4v",
+        "f4",
+        "f1h",
+        "d5v",
+        "a4h",
+        "e6v",
+        "e5h",
+        "a1v",
+        "g5",
+        "a8v",
+        "g6",
+        "f5",
+        "f6",
+        "f4",
+        "f7"
+      ],
+      "side_to_move": "north",
+      "wall_stock": [
+        0,
+        0
+      ],
+      "goal_distances": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "middle-south-12",
+      "stage": "middle",
+      "moves": [
+        "e8",
+        "h4v",
+        "e7",
+        "a4v",
+        "e6",
+        "e2",
+        "f1v",
+        "b7h",
+        "f5v",
+        "a5h",
+        "e5",
+        "a7v",
+        "e6v",
+        "b5v",
+        "f5",
+        "g5h",
+        "f4",
+        "d2",
+        "a2v",
+        "g7h",
+        "c8h",
+        "h8v",
+        "f3",
+        "d3",
+        "e2h",
+        "e3",
+        "c1v"
+      ],
+      "side_to_move": "south",
+      "wall_stock": [
+        3,
+        1
+      ],
+      "goal_distances": [
+        3,
+        6
+      ]
+    }
+  ]
+}
