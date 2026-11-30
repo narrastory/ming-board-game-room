@@ -4,7 +4,7 @@
 
 <h1 align="center">Board Game Room</h1>
 
-<p align="center"><strong>Play and analyze board games with small models running in your browser.</strong></p>
+<p align="center"><strong>Small models, big brains. All in a static website!</strong></p>
 
 <p align="center">
   <strong>4</strong> game-specific models &nbsp;·&nbsp;
@@ -14,11 +14,15 @@
 
 <p align="center"><strong>English</strong> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a></p>
 
+**Board Game Room is a fully static website.** Once deployed, visitors can open the URL in a modern browser to play or review a game. The page loads the deep learning model and runtime for the selected game on demand. Inference and tree search both run on the device.
+
 ![Board Game Room lobby with boards and model details for Reversi, Gomoku, Xiangqi, and Quoridor](./docs/screenshots/lobby.en.png)
 
-## Games and engines
+I designed all four model architectures and trained the models using public datasets and the AlphaZero approach. They already play at a level far beyond human players, with room to grow before matching the leading engines in their respective games.
 
-Each game has a compact policy–value network that estimates promising moves and evaluates the position. Tree search then compares how those moves play out.
+**Compact models, strong play.** Try a higher difficulty for a serious challenge. Each game uses a small policy–value network to evaluate positions and shortlist moves, then uses tree search to examine the continuations. An endgame solver can determine the exact result in some positions.
+
+## Four games, four engines
 
 | Game | Engine | Parameters | ONNX model | Engine README |
 | --- | --- | ---: | ---: | --- |
@@ -33,13 +37,31 @@ The engine READMEs cover network architecture, training, and strength benchmarks
 
 - **Play at your pace.** Choose your side, one of five AI strengths, and a time limit per move. Two people can also share a board.
 - **Explore a position.** Compare candidate moves and their continuations, follow the score across moves, and try an alternative line. Import a game record or review a finished game in one click.
-- **Keep games on your device.** Inference and search run locally. ONNX Runtime Web uses WebGPU when available and falls back to WebAssembly. Once the app and a game's engine files are cached, that game can reopen offline.
 
-![A Xiangqi analysis session showing the recommended move on the board, ranked candidates, and the score trend across ten plies](./docs/screenshots/xiangqi-analysis.en.png)
+### Four games in action
 
-## Run locally
+<table>
+  <tr>
+    <td width="50%" valign="top"><strong>Reversi</strong><br>
+      <a href="./docs/screenshots/reversi-analysis.en.png"><img src="./docs/screenshots/reversi-analysis.en.png" alt="Reversi analysis with candidate squares and a score history"></a>
+    </td>
+    <td width="50%" valign="top"><strong>Gomoku</strong><br>
+      <a href="./docs/screenshots/gomoku-analysis.en.png"><img src="./docs/screenshots/gomoku-analysis.en.png" alt="Gomoku analysis showing candidate moves on a 15 by 15 board"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Xiangqi</strong><br>
+      <a href="./docs/screenshots/xiangqi-analysis.en.png"><img src="./docs/screenshots/xiangqi-analysis.en.png" alt="Xiangqi analysis with a move recommendation, candidate scores, and a score chart"></a>
+    </td>
+    <td width="50%" valign="top"><strong>Quoridor</strong><br>
+      <a href="./docs/screenshots/quoridor-analysis.en.png"><img src="./docs/screenshots/quoridor-analysis.en.png" alt="Quoridor analysis with pawn moves, wall placements, and a win-rate chart"></a>
+    </td>
+  </tr>
+</table>
 
-Use Node.js 22.12 or newer.
+## Develop and deploy
+
+Use Node.js 22.12 or newer for local development.
 
 ```bash
 git clone https://github.com/narrastory/ming-board-game-room.git
@@ -48,4 +70,4 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Run `npm run build` in the same directory to produce the static site in `dist/`.
+Open the local URL printed by Vite. To publish the site, run `npm run build` and serve the contents of `dist/` on a static host. Visitors can then play directly from the site URL.
