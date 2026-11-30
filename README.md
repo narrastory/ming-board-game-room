@@ -73,3 +73,9 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. To publish the site, run `npm run build` and serve the contents of `dist/` on a static host. Visitors can then play directly from the site URL.
+
+## License
+
+The original WebUI source and shared project files are distributed under the [MIT License](./LICENSE).
+
+The engines and their model files, including the ONNX copies bundled with the WebUI, follow their respective component licenses. [Ming-Reversi](./Ming-Reversi/LICENSE), [Ming-Gomoku](./Ming-Gomoku/LICENSE), and [Ming-Quoridor](./Ming-Quoridor/LICENSE) use MIT. [Ming-Xiangqi](./Ming-Xiangqi/LICENSE) uses GPL-3.0-or-later.

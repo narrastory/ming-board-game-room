@@ -73,3 +73,9 @@ npm run dev
 ```
 
 打开 Vite 输出的本地地址。发布时运行 `npm run build`，将 `dist/` 的内容部署到静态托管服务，玩家便可通过网址直接使用。
+
+## 许可证
+
+WebUI 原创源码和项目公共文件采用 [MIT 许可证](./LICENSE)。
+
+各棋类引擎及其模型文件（包括 WebUI 随附的 ONNX 模型）遵循各组件的许可证。[黑白棋](./Ming-Reversi/LICENSE)、[五子棋](./Ming-Gomoku/LICENSE)和[步步为营](./Ming-Quoridor/LICENSE)采用 MIT，[中国象棋](./Ming-Xiangqi/LICENSE)采用 GPL-3.0-or-later。
