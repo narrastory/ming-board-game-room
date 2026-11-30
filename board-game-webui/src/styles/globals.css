@@ -95,6 +95,7 @@ a { color: inherit; }
 
 /* ---------- shell ---------- */
 .shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.app-startup { min-height: 100dvh; display: grid; place-items: center; color: var(--mist); }
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   height: 64px; padding: 0 var(--gutter);

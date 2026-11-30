@@ -369,7 +369,7 @@ export function GomokuPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
                   </span>
                   <CandidateStats visits={candidate.visits} maxVisits={maxVisits} exact={candidate.exact} />
                 </button>
-              </li>)}</ul> : <p className="muted">{t(!info && board.winner === null ? 'analysis.empty' : 'analysis.noMoves')}</p>}
+              </li>)}</ul> : <p className="muted">{t(!info && board.winner === null ? 'analysis.empty' : 'analysis.noCandidates')}</p>}
           </CandidatePanel>
           <TrendPanel title="gomoku.trendTitle" points={points} cursor={cursor} navigate={browse} review={review} />
         </>}

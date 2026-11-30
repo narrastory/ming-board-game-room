@@ -342,7 +342,7 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
                     <CandidateStats visits={candidate.visits} maxVisits={candidates[0].visits} exact={candidate.exact} />
                   </button>
                 </li>)}
-              </ul> : <p className="muted">{t(!info && !board.winner ? 'analysis.empty' : 'analysis.noMoves')}</p>}
+              </ul> : <p className="muted">{t(!info && !board.winner ? 'analysis.empty' : 'analysis.noCandidates')}</p>}
           </CandidatePanel>
           <TrendPanel title="quoridor.trendTitle" cursor={cursor} navigate={navigate} review={review}
             points={frames.map((frame, ply) => {

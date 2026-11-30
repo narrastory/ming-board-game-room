@@ -450,7 +450,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
               </>}
             </div>
           </ScorePanel>
-          <CandidatePanel perspective={candidates.length ? t('xiangqi.candidateScore', { side: t(sideName(displayBoard.turn)) }) : undefined}
+          <CandidatePanel perspective={t('xiangqi.candidateScore', { side: t(sideName(displayBoard.turn)) })}
             sorted={candidates.some(candidate => !candidate.exact)}
             previousPly={candidates.length ? earlier?.ply : undefined}
             controls={allCandidates.length > compactCandidates.length &&
@@ -472,7 +472,7 @@ export function XiangqiPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
                     <CandidateStats visits={candidate.visits} maxVisits={maxCandidateVisits} exact={candidate.exact} />
                   </button>
                 </li>;
-              })}</ul> : <p className="muted">{t(!info && terminal === undefined ? 'analysis.empty' : 'analysis.noMoves')}</p>}
+              })}</ul> : <p className="muted">{t(!info && terminal === undefined ? 'analysis.empty' : 'analysis.noCandidates')}</p>}
           </CandidatePanel>
           <TrendPanel title="xiangqi.trendTitle" points={frames.map((frame, ply) => {
             const exact = resultValue(frame), estimate = results[positionKey(frame)];

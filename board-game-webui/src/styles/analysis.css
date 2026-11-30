@@ -6,9 +6,13 @@
 .odds span:last-child .disc { margin: 0 0 0 8px; }
 .odds-bar { margin-top: 12px; height: 8px; border-radius: 1px; background: var(--ivory); overflow: hidden; }
 .odds-bar span { display: block; height: 100%; background: var(--ink); border-right: 2px solid var(--navy); transition: width .4s ease; }
-.analysis-score :is(.odds, .xiangqi-odds) { min-block-size: calc(var(--step-3) + 10px); align-items: center; }
+.analysis-score { --score-odds-height: calc(var(--step-3) + 10px); --score-note-height: calc(var(--step--1) * 3.2); }
+.analysis-score :is(.odds, .xiangqi-odds) { min-block-size: var(--score-odds-height); align-items: center; }
 .analysis-score [data-pending] { background: var(--rule); }
-.analysis-score-note { min-block-size: 3.2em; }
+.analysis-score-note { min-block-size: var(--score-note-height); }
+/* Reserve the score row, bar, note and their spacing while the opening hint is shown. */
+.analysis-score-opening { min-block-size: calc(var(--score-odds-height) + 28px + var(--score-note-height)); }
+.analysis-score-opening .hint-text { margin-top: 0; }
 .analysis-score :is(.odds, .xiangqi-odds) strong { animation: analysis-value-in .25s ease-out; }
 @keyframes analysis-value-in { from { opacity: .65; } to { opacity: 1; } }
 .verdict { display: block; }

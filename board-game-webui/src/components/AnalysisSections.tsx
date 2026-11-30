@@ -11,7 +11,7 @@ export function ScorePanel({ children, note, previousPly, currentPly, title = 'a
   const { t } = useTranslation();
   return <section className="section analysis-score" data-previous-ply={previousPly}>
     <h2>{t(title)}</h2>
-    {empty !== undefined ? <p className="hint-text">{empty}</p> : <>
+    {empty !== undefined ? <div className="analysis-score-opening"><p className="hint-text">{empty}</p></div> : <>
       {children}
       <div className="analysis-score-note hint-text" role="status">
         {previousPly === undefined ? note : t('analysis.previousScore', { current: currentPly, n: previousPly })}
@@ -39,7 +39,7 @@ export function CandidatePanel({ children, perspective, controls, previousPly, s
       inert={stale} tabIndex={0} role="region" aria-label={t('analysis.candidates')}>
       {children}
     </div>
-    {controls && <div className="candidate-controls" inert={stale}>{controls}</div>}
+    <div className="candidate-controls" inert={stale}>{controls}</div>
   </section>;
 }
 

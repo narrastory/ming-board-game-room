@@ -12,6 +12,24 @@ export function ensureServiceWorker(): Promise<void> {
   });
 }
 
+export async function prepareAppStartup(): Promise<'mount' | 'reload'> {
+  const ready = ensureServiceWorker();
+  if (import.meta.env.DEV || window.crossOriginIsolated || !('serviceWorker' in navigator)) return 'mount';
+  await ready;
+
+  // Isolation applies to a new document. Decide once, before mounting any route.
+  try {
+    if (navigator.serviceWorker.controller && !sessionStorage.getItem(refreshed)) {
+      sessionStorage.setItem(refreshed, '1');
+      location.reload();
+      return 'reload';
+    }
+  } catch {
+    // A restricted profile can still mount and run the single-threaded engine.
+  }
+  return 'mount';
+}
+
 async function register() {
   if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
   try {
@@ -27,12 +45,6 @@ async function register() {
     }
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) await waitForController();
-    if (window.crossOriginIsolated) return;
-    if (!navigator.serviceWorker.controller || sessionStorage.getItem(refreshed)) return;
-    sessionStorage.setItem(refreshed, '1');
-    location.reload();
-    // Leave initialization to the refreshed, isolated document.
-    await new Promise<void>(() => {});
   } catch {
     // Restricted browser profiles can still run on single-threaded WASM.
   }

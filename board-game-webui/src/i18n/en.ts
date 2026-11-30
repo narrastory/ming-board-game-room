@@ -53,7 +53,7 @@ export default {
     trendRaw: 'Original estimate or result: {{n}}%',
     previousScore: 'Analysing move {{current}} · showing move {{n}} for now',
     previousCandidates: 'From move {{n}}',
-    noMoves: 'No moves yet', recordHelp: 'Write the moves in order, e.g. f5d6c3d3c4.',
+    noMoves: 'No moves yet', noCandidates: 'No candidate moves', recordHelp: 'Write the moves in order, e.g. f5d6c3d3c4.',
     start: 'Start', startOf: 'Start · {{total}} moves', trendEmpty: 'The trend appears after a couple of moves',
     sortedByVisits: 'Sorted by search count', visits: '{{n}} searches', proven: 'Proven',
     showAll: 'Show all {{n}} moves', showTop: 'Show top moves only', turningPoint: 'Turning point',
@@ -62,6 +62,7 @@ export default {
     previous: 'Previous move', next: 'Next move', last: 'Latest position',
   },
   loader: {
+    preparingSite: 'Preparing the board game room…',
     title: 'Loading the Ming-Reversi engine',
     note: 'The model is about {{size}} MB. The engine downloads the first time you open the page and loads from the local cache afterwards.',
     readyOn: 'Engine ready, running on {{backend}}',

@@ -51,7 +51,6 @@
 .gomoku-point:has(.gomoku-mark)::after { content: none; }
 .gomoku-opening-guide { display: flex; align-items: center; gap: 12px; color: var(--mist); }
 .gomoku-opening-guide .btn { color: var(--brass); }
-.gomoku-page .candidate-window:has(.gomoku-opening-guide) { block-size: auto; }
 .gomoku-candidates .candidate-move { grid-template-columns: 2.4em 4.2em minmax(0, 1fr); }
 .gomoku-candidates .cand-line small { font-size: var(--step--1); }
 .home-text .mode { text-decoration: none; }

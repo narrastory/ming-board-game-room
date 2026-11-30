@@ -1,11 +1,12 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, Navigate, RouterProvider } from 'react-router';
+import i18next from 'i18next';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource/noto-serif-sc/500.css';
 import './styles/globals.css';
 import './styles/play.css';
-import { ensureServiceWorker } from './engine/serviceWorker';
+import { prepareAppStartup } from './engine/serviceWorker';
 import { unlockAudio } from './audio/sound';
 import './i18n';
 import { AppShell } from './components/layout/AppShell';
@@ -65,11 +66,15 @@ const router = createHashRouter([{
   ],
 }]);
 
-void ensureServiceWorker();
 window.addEventListener('pointerdown', unlockAudio, { capture: true });
 window.addEventListener('click', unlockAudio, { capture: true });
 window.addEventListener('keydown', unlockAudio, { capture: true });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode><RouterProvider router={router} /></StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+const notice = window.setTimeout(() => {
+  root.render(<p className="app-startup" role="status">{i18next.t('loader.preparingSite')}</p>);
+}, 200);
+void prepareAppStartup().then(action => {
+  window.clearTimeout(notice);
+  if (action === 'mount') root.render(<StrictMode><RouterProvider router={router} /></StrictMode>);
+});

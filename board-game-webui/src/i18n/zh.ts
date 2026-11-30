@@ -53,7 +53,7 @@ export default {
     trendRaw: '原始值 {{n}}%',
     previousScore: '正在分析第 {{current}} 手 · 先显示第 {{n}} 手的结果',
     previousCandidates: '第 {{n}} 手的候选',
-    noMoves: '还没有落子', recordHelp: '按顺序连写落点，例如 f5d6c3d3c4。',
+    noMoves: '还没有落子', noCandidates: '暂无候选着法', recordHelp: '按顺序连写落点，例如 f5d6c3d3c4。',
     start: '开局', startOf: '开局 · 共 {{total}} 手', trendEmpty: '走两步之后显示走势',
     sortedByVisits: '按搜索次数排序', visits: '搜索 {{n}} 次', proven: '已证实',
     showAll: '展开全部 {{n}} 个着法', showTop: '只看前几手', turningPoint: '转折',
@@ -62,6 +62,7 @@ export default {
     previous: '后退一步', next: '前进一步', last: '最新局面',
   },
   loader: {
+    preparingSite: '正在准备棋室…',
     title: '正在加载 Ming-Reversi 引擎',
     note: '模型约 {{size}} MB。首次打开页面时需要下载引擎文件，此后从本地缓存加载。',
     readyOn: '引擎已就绪，运行在 {{backend}}',

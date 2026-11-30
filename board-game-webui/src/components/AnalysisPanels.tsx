@@ -70,7 +70,7 @@ export function CandidateList({ moves, best, onHover, onMove, pending, previousP
             </li>
           ))}
         </ol>
-      ) : <p className="muted">{t(pending ? 'analysis.empty' : 'analysis.noMoves')}</p>}
+      ) : <p className="muted">{t(pending ? 'analysis.empty' : 'analysis.noCandidates')}</p>}
     </CandidatePanel>
   );
 }
