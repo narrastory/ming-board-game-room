@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "gen:hub-marks": "tsx scripts/gen-hub-marks.ts",
     "test:engine": "tsx scripts/test-engine.ts",
     "test:game": "node --import tsx --test scripts/test-game.ts scripts/test-levels.ts scripts/test-gomoku.ts scripts/test-xiangqi.ts scripts/test-xiangqi-search.ts scripts/test-quoridor.ts scripts/test-quoridor-search.ts",
     "predev": "node scripts/render-math.mjs",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { EngineOverview } from '../components/EngineOverview';
 import { PageHeader } from '../components/layout/AppShell';
+import { GAME_ENGINES } from '../config';
 import { gomokuLearnCopy } from '../i18n/gomoku-learn';
 import { parseRecord, position } from './board';
 import { GomokuArchitecture } from './GomokuArchitecture';
@@ -56,8 +57,10 @@ function Rules({ copy }: { copy: Copy }) {
 
 function About({ copy, language }: { copy: Copy; language: keyof typeof gomokuLearnCopy }) {
   return <article className="prose engine-about">
+    <p className="about-intro">{copy.aboutIntro}</p>
     <EngineOverview title={copy.paperTitle} summary={copy.abstract} facts={[
-      [copy.parameters, '1,490,700'], [copy.modelSize, '6.69 MB'],
+      [copy.parameters, GAME_ENGINES.gomoku.parameters.toLocaleString(language)],
+      [copy.modelSize, (GAME_ENGINES.gomoku.bytes / 1e6).toFixed(2) + ' MB'],
     ]} />
 
     <h2>{copy.architecture}</h2>
@@ -105,7 +108,7 @@ export default function GomokuLearn() {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage === 'zh' ? 'zh' : 'en';
   const copy = gomokuLearnCopy[language];
-  return <div className="page gomoku-learn">
+  return <div className="page learn">
     <PageHeader>{t('home.learn')}</PageHeader>
     <Tabs.Root defaultValue="rules">
       <Tabs.List className="tabs" aria-label={t('home.learn')}>

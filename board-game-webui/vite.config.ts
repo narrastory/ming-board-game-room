@@ -6,9 +6,13 @@ import { defineConfig, type Plugin } from 'vite';
 import { engineManifest, makeServiceWorker } from './scripts/gen-manifest.mjs';
 
 function engineAssets(): Plugin {
+  const modelBytesModule = 'virtual:engine-model-bytes';
+  const resolvedModelBytes = '\0' + modelBytesModule;
   let publicDir: string;
   let outDir: string;
   let building: boolean;
+  let manifest: ReturnType<typeof engineManifest> | undefined;
+  const getManifest = () => manifest ??= engineManifest(publicDir);
   return {
     name: 'reversi-engine-assets',
     configResolved(config) {
@@ -17,15 +21,25 @@ function engineAssets(): Plugin {
       outDir = resolve(config.root, config.build.outDir);
     },
     configureServer(server) {
-      const manifest = JSON.stringify(engineManifest(publicDir));
+      const manifestJson = JSON.stringify(getManifest());
       server.middlewares.use('/engine-manifest.json', (_request, response) => {
         response.setHeader('Content-Type', 'application/json');
-        response.end(manifest);
+        response.end(manifestJson);
       });
+    },
+    resolveId(id) {
+      if (id === modelBytesModule) return resolvedModelBytes;
+    },
+    load(id) {
+      if (id !== resolvedModelBytes) return;
+      const modelFiles = Object.entries(getManifest().files)
+        .filter(([file]) => file.startsWith('models/'))
+        .map(([file, asset]) => [file, asset.bytes]);
+      return 'export default ' + JSON.stringify(Object.fromEntries(modelFiles));
     },
     closeBundle() {
       if (!building) return;
-      const manifest = engineManifest(publicDir);
+      const manifest = getManifest();
       const assets = readdirSync(join(outDir, 'assets')).sort().map(name => 'assets/' + name);
       const appFiles = ['index.html', 'favicon.svg', ...assets];
       writeFileSync(join(outDir, 'engine-manifest.json'), JSON.stringify(manifest));

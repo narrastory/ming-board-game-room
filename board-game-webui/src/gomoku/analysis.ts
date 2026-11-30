@@ -1,5 +1,10 @@
 import { AREA, SIZE, type Position } from './board';
-import type { Candidate, SearchInfo } from './search';
+import type { Candidate, SearchInfo, SearchOptions } from './search';
+
+export const ANALYSIS_VISITS = 512;
+export const analysisOptions = (limit: number): SearchOptions => ({
+  sims: limit + 1, rootVisitLimit: limit, timeMs: Infinity, allCandidates: true,
+});
 
 const symmetries = Array.from({ length: 8 }, (_, transform) =>
   Array.from({ length: AREA }, (_, square) => {

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { actionName, isHorizontal, isWall, type Action } from './actions';
+import { actionName, isHorizontal, isWall, localizedActionName, type Action } from './actions';
 
 export function ActionLabel({ action }: { action: Action }) {
   const { t, i18n } = useTranslation();
@@ -9,7 +9,8 @@ export function ActionLabel({ action }: { action: Action }) {
   const a = name.slice(0, 2), horizontal = isHorizontal(action);
   const b = horizontal ? String.fromCharCode(a.charCodeAt(0) + 1) + a[1] : a[0] + (Number(a[1]) + 1);
   return <span className="quoridor-wall-name" title={t(horizontal ? 'quoridor.wallTitleH' : 'quoridor.wallTitleV', { a, b })}>
-    {i18n.resolvedLanguage?.startsWith('zh') ? a + ' ' + t(horizontal ? 'quoridor.horizontal' : 'quoridor.vertical') : name}
+    {localizedActionName(action, i18n.resolvedLanguage?.startsWith('zh') ? horizontal =>
+      t(horizontal ? 'quoridor.horizontal' : 'quoridor.vertical') : undefined)}
   </span>;
 }
 

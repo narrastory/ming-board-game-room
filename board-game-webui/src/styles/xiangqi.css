@@ -95,7 +95,7 @@
 .xiangqi-mark.on-piece.best { background: var(--brass); color: var(--brass-ink); box-shadow: 0 0 0 1px #6e450d, 0 1px 2px #3a221d80; }
 
 /* 吃子展示 */
-.xiangqi-captured { display: flex; flex-wrap: wrap; gap: 2px; min-height: 22px; margin-top: 6px; }
+.xiangqi-captured { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 6px; }
 .xiangqi-captured .xiangqi-piece { width: 22px; font-size: 13px; box-shadow: 0 1px 2px #0008; }
 .xiangqi-captured .xiangqi-piece::before { border-width: 1px; }
 
@@ -125,20 +125,27 @@
 /* 悬停或首页入口指向的棋子：黄铜色在木纹上看不清，改用深铜色细环 */
 .xiangqi-point.focus > .xiangqi-piece:not(.ghost) { box-shadow: 0 0 0 2.5px #7a4f12, 0 2px 3px #3a221d80; }
 .xiangqi-home .mode-sq { white-space: nowrap; }
-.xiangqi-board-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.xiangqi-board-actions .navigator { flex: 1; padding-inline: 0; }
+.xiangqi-page .navigator { padding-inline: 0; }
+.xiangqi-page .ply { min-width: 0; }
+.xiangqi-page .branch-toast { --coord: 0px; }
 .xiangqi-tally > .xiangqi-piece { width: 28px; font-size: 16px; grid-row: span 2; }
 .xiangqi-tally strong { font-size: var(--step-2); }
 .xiangqi-ai-page .xiangqi-tally strong { font-size: var(--step-1); font-weight: 500; }
 .xiangqi-tally .xiangqi-captured { grid-column: 1 / -1; }
 .xiangqi-repetition { color: var(--mist); }
-.xiangqi-play-preferences { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font-size: var(--step--1); color: var(--mist); }
-.xiangqi-play-preferences label { display: flex; align-items: center; gap: 5px; }
-.xiangqi-play-preferences input { accent-color: var(--brass); }
-.xiangqi-play-preferences select {
-  border: 1px solid var(--rule); border-radius: 3px; padding: 3px 4px;
-  background: var(--navy); color: var(--ivory); font: inherit;
+.xiangqi-advanced .btn.quiet {
+  justify-content: space-between; width: 100%; min-height: 28px; padding: 0;
+  font-size: var(--step--1);
 }
+.xiangqi-advanced [aria-expanded='true'] svg { transform: rotate(180deg); }
+.xiangqi-preference-title { margin-bottom: 6px; color: var(--mist); font-size: var(--step--1); }
+.xiangqi-advanced .choice .btn { padding-inline: 10px; }
+.xiangqi-repetition-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.xiangqi-switch { flex: none; width: 36px; height: 22px; padding: 4px; border: 0; border-radius: 20px; background: var(--rule); }
+.xiangqi-switch[data-state='checked'] { background: var(--brass); }
+.xiangqi-switch:disabled { opacity: .55; cursor: default; }
+.xiangqi-switch > span { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--ivory); }
+.xiangqi-switch[data-state='checked'] > span { transform: translateX(14px); }
 
 .xiangqi-record table { table-layout: fixed; }
 .xiangqi-record.moves-table :is(th, td) { text-align: left; }
@@ -152,18 +159,10 @@
 .xiangqi-record .move-link:disabled { opacity: 1; cursor: default; text-decoration: none; }
 .xiangqi-record:focus-visible { outline-offset: -2px; }
 
-.xiangqi-candidate-perspective { margin-block: 0 4px; color: var(--mist); font-size: var(--step--1); }
-.xiangqi-candidates { max-block-size: 19rem; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--rule) transparent; }
-.xiangqi-candidates.candidates li { display: block; padding: 0; }
-.xiangqi-candidates button {
-  display: grid; grid-template-columns: 5.4em 5.2em minmax(0, 1fr); align-items: baseline; gap: 8px; width: 100%;
-  border: 0; background: transparent; padding: 8px 7px; text-align: left;
-}
+.xiangqi-candidates .candidate-move { grid-template-columns: 5.4em 5.2em minmax(0, 1fr); }
 .xiangqi-candidates .previewing > button { background: rgb(200 164 90 / .12); box-shadow: inset 2px 0 var(--brass); }
 .xiangqi-candidates .previewing :is(.cand-sq, .cand-value) { color: var(--brass); }
-.xiangqi-candidates button:focus-visible { outline-offset: -2px; }
-.xiangqi-candidates .cand-sq, .xiangqi-candidates .cand-value small { white-space: nowrap; }
-.xiangqi-candidate-toggle { margin-top: 10px; }
+.xiangqi-candidates .cand-sq { white-space: nowrap; }
 .xiangqi-retry, .xiangqi-search-status, .xiangqi-analysis-engine .time-head { margin-top: 14px; }
 
 @media (width > 768px), (width > 760px) and (hover: hover) {
@@ -176,9 +175,14 @@
   .xiangqi-ai-page > .play { flex: 1; min-block-size: 0; grid-template-rows: auto minmax(0, 1fr); }
   .xiangqi-ai-page .play > .scoreboard { margin-bottom: 10px; }
   .xiangqi-ai-page .play > .side { display: flex; flex-direction: column; align-self: stretch; min-block-size: 0; }
-  .xiangqi-ai-page .side > .section { flex: none; padding-block: clamp(6px, calc((100dvh - 600px) / 20), 15px); }
-  .xiangqi-ai-page .side > .section > h2 { margin-bottom: 6px; }
+  .xiangqi-ai-page .side .section { flex: none; padding-block: clamp(6px, calc((100dvh - 600px) / 20), 15px); }
+  .xiangqi-ai-page .side .section > h2 { margin-bottom: 6px; }
+  .xiangqi-ai-page .side .xiangqi-advanced > h2:has([aria-expanded='false']) { margin-bottom: 0; }
   .xiangqi-ai-page .side > .xiangqi-history { display: flex; flex: 1; flex-direction: column; min-block-size: 0; }
+  .xiangqi-ai-page .side > .xiangqi-history:has(> .muted) { min-block-size: min-content; }
+  .xiangqi-ai-page .side:has(:is(.play-settings, .xiangqi-advanced) button[aria-expanded='true']) {
+    overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+  }
   .xiangqi-ai-page .xiangqi-record {
     flex: 1; min-block-size: 0; max-block-size: none; overflow: hidden auto;
     overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
@@ -189,12 +193,12 @@
   .xiangqi-ai-page .xiangqi-tally { padding-bottom: 4px; }
   .xiangqi-ai-page .turn { margin-top: 6px; }
   .xiangqi-ai-page .play > .scoreboard { margin-bottom: 6px; }
-  .xiangqi-ai-page .side > .section { padding-block: 4px; }
-  .xiangqi-ai-page .side > .section > h2 { margin-bottom: 4px; }
-  .xiangqi-ai-page .xiangqi-play-preferences { margin-top: 4px; }
+  .xiangqi-ai-page .side .section { padding-block: 4px; }
+  .xiangqi-ai-page .side .section > h2 { margin-bottom: 4px; }
   .xiangqi-ai-page .slider { height: 26px; }
-  /* Fit the sticky header and a complete round in the short desktop frame. */
-  .xiangqi-ai-page .xiangqi-record { flex: 0 1 auto; max-block-size: 60px; }
+  /* Keep the sticky header and a complete round available while editing settings. */
+  .xiangqi-ai-page .side:has(.play-settings button[aria-expanded='true']) .xiangqi-history { flex: 1 0 auto; }
+  .xiangqi-ai-page .side:has(.play-settings button[aria-expanded='true']) .xiangqi-record { flex: 0 0 60px; }
   .xiangqi-ai-page .xiangqi-record th { height: 27px; padding-block: 0; }
   .xiangqi-ai-page .xiangqi-record tbody tr { height: 32px; }
   .xiangqi-ai-page .xiangqi-record td:first-child { line-height: 1.4; }
@@ -204,9 +208,6 @@
 
 @media (max-width: 760px), (hover: none) and (max-width: 768px) {
   .home.xiangqi-home { grid-template-columns: minmax(0, 1fr); }
-  .xiangqi-page > .play { grid-template: 'score' auto 'board' auto 'side' auto / minmax(0, 1fr); gap: 16px; }
-  .xiangqi-page .play > .scoreboard { margin-bottom: 0; }
-  .xiangqi-page .play-board { position: static; }
-  .xiangqi-board-actions .navigator { min-width: 0; gap: 4px; }
-  .xiangqi-board-actions .ply { flex: 1; min-width: 0; font-size: var(--step--1); white-space: nowrap; }
+  .xiangqi-page .navigator { min-width: 0; gap: 4px; }
+  .xiangqi-page .ply { flex: 1; font-size: var(--step--1); white-space: nowrap; }
 }

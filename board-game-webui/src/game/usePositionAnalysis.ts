@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import type { Engine } from '../engine/client';
 import type { SearchInfo } from '../engine/mcts';
+import { ANALYSIS_VISITS, analysisOptions } from './analysis';
 import type { Frame } from './state';
 
-const BLOCK = 30_000;
 let nextTreeKey = 1;
 interface AnalysisResult {
   info?: SearchInfo;
@@ -12,7 +12,7 @@ interface AnalysisResult {
   done?: boolean;
   failed?: boolean;
 }
-const EMPTY: AnalysisResult = { sims: 0, limit: BLOCK };
+const EMPTY: AnalysisResult = { sims: 0, limit: ANALYSIS_VISITS };
 
 function subscribeVisibility(change: () => void) {
   document.addEventListener('visibilitychange', change);
@@ -62,15 +62,12 @@ export function usePositionAnalysis(engine: Engine | undefined, frame: Frame, fr
         latest.current.set(frame, next);
         publish(frame, next);
       }
-      const job = engine.search(frame.game, {
-        sims: previous.limit, rootVisitLimit: previous.limit, treeKey,
-        timeMs: Infinity, batch: engine.gpu ? 64 : 8,
-        exactRoot: 16, exactRootMs: 6000, exactLeaf: 8, exactAll: true,
-      }, info => { if (!cancelled) update(info); });
+      const job = engine.search(frame.game, analysisOptions(previous.limit, engine.gpu, treeKey),
+        info => { if (!cancelled) update(info); });
       id = job.id;
       try {
         const info = await job.promise;
-        update(info);
+        if (!cancelled) update(info);
       } catch {
         if (cancelled) return;
         const next = { ...(latest.current.get(frame) ?? previous), failed: true };
@@ -89,7 +86,7 @@ export function usePositionAnalysis(engine: Engine | undefined, frame: Frame, fr
   function toggle() {
     if (frame.terminal || result.info?.exact) return;
     if (result.done || result.failed) {
-      const next = { ...result, failed: false, done: false, limit: result.done ? result.limit + BLOCK : result.limit };
+      const next = { ...result, failed: false, done: false, limit: result.done ? result.limit + ANALYSIS_VISITS : result.limit };
       latest.current.set(frame, next);
       setResults(previous => new Map(previous).set(frame, next));
       requestRun(revision + 1);

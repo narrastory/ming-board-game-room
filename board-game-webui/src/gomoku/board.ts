@@ -4,6 +4,7 @@ export const CENTER = Math.floor(AREA / 2);
 export type Side = 1 | 2;
 export const other = (side: Side): Side => side === 1 ? 2 : 1;
 export const squareName = (square: number) => String.fromCharCode(65 + square % SIZE) + (Math.floor(square / SIZE) + 1);
+export const formatRecord = (moves: readonly number[]) => moves.map(squareName).join(' ');
 
 export interface Position {
   cells: Uint8Array;

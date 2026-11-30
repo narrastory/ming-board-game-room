@@ -8,56 +8,70 @@ import { blackWinRate, candidateLabel, signedScore, variationText } from '../gam
 import { exportRecord, importRecord, type Frame, type GameState } from '../game/state';
 import type { usePositionAnalysis } from '../game/usePositionAnalysis';
 import { useBackendLabel } from '../engine/loader';
+import { CandidatePanel, CandidateStats, ScoreNumber, ScorePanel } from './AnalysisSections';
 import { MoveTable } from './board/GameBoard';
 import { Modal } from './ui/Modal';
 
 /** Black's chance as two numerals over a split bar (ink for black, ivory for white). */
-export function WinBar({ frame, info }: { frame: Frame; info?: SearchInfo }) {
+export function WinBar({ frame, info, previousPly, currentPly }: {
+  frame: Frame; info?: SearchInfo; previousPly?: number; currentPly: number;
+}) {
   const { t } = useTranslation();
   const { game, terminal } = frame;
   const [black, white] = terminal ? counts(game) : [0, 0];
   const difference = terminal ? black - white : info?.exact ? info.score * game.toPlay : undefined;
-  const rate = info ? blackWinRate(info.value, game.toPlay) : 50;
+  const rate = difference !== undefined ? difference > 0 ? 100 : difference < 0 ? 0 : 50
+    : info ? blackWinRate(info.value, game.toPlay) : undefined;
+  const verdict = difference === undefined ? rate === undefined ? t('analysis.empty') : undefined : (
+    <span className="verdict">
+      <strong>{difference === 0 ? t('analysis.exactDraw') : t(difference > 0 ? 'analysis.exactBlack' : 'analysis.exactWhite', { score: signedScore(Math.abs(difference)) })}</strong>
+      {' · '}{t(terminal ? 'common.gameOver' : 'analysis.exactNote')}
+    </span>
+  );
+  const label = rate === undefined ? undefined : t('common.black') + ' ' + rate + '%, ' + t('common.white') + ' ' + (100 - rate) + '%';
   return (
-    <section className="section">
-      <h2>{t('analysis.winrate')}</h2>
-      {difference !== undefined ? (
-        <p className="verdict">
-          <strong>{difference === 0 ? t('analysis.exactDraw') : t(difference > 0 ? 'analysis.exactBlack' : 'analysis.exactWhite', { score: signedScore(Math.abs(difference)) })}</strong>
-          <span className="muted">{t(terminal ? 'common.gameOver' : 'analysis.exactNote')}</span>
-        </p>
-      ) : info ? (
-        <>
-          <div className="odds num">
-            <span><i className="disc black" aria-hidden="true" /><strong>{rate}</strong>%</span>
-            <span><strong>{100 - rate}</strong>%<i className="disc white" aria-hidden="true" /></span>
-          </div>
-          <div className="odds-bar" role="img" aria-label={t('common.black') + ' ' + rate + '%, ' + t('common.white') + ' ' + (100 - rate) + '%'}>
-            <span style={{ width: rate + '%' }} />
-          </div>
-        </>
-      ) : <p className="muted">{t('analysis.empty')}</p>}
-    </section>
+    <ScorePanel note={verdict ?? t('analysis.drawHalf')} previousPly={previousPly} currentPly={currentPly}>
+      <div className="odds num">
+        <span><i className="disc black" aria-hidden="true" /><ScoreNumber value={rate ?? '—'} />{rate !== undefined && '%'}</span>
+        <span><ScoreNumber value={rate === undefined ? '—' : 100 - rate} />{rate !== undefined && '%'}<i className="disc white" aria-hidden="true" /></span>
+      </div>
+      <div className="odds-bar" data-pending={!label || undefined} role={label ? 'img' : undefined} aria-label={label}>
+        {rate !== undefined && <span style={{ width: rate + '%' }} />}
+      </div>
+    </ScorePanel>
   );
 }
 
-export function CandidateList({ moves, best, onHover }: { moves: MoveStat[]; best?: number; onHover: (square: number | null) => void }) {
+export function CandidateList({ moves, best, onHover, onMove, pending, previousPly }: {
+  moves: MoveStat[]; best?: number; onHover: (square: number | null) => void;
+  onMove: (square: number) => void; pending: boolean; previousPly?: number;
+}) {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const ordered = [...moves].sort((a, b) => a.exact !== undefined || b.exact !== undefined
+    ? Number(b.exact !== undefined) - Number(a.exact !== undefined) : b.visits - a.visits);
+  const maxVisits = Math.max(0, ...ordered.filter(move => move.exact === undefined).map(move => move.visits));
   return (
-    <section className="section">
-      <h2>{t('analysis.candidates')}</h2>
+    <CandidatePanel previousPly={moves.length ? previousPly : undefined} sorted={ordered.some(move => move.exact === undefined)}
+      controls={ordered.length > 4 ? <button className="btn" type="button" onClick={() => setExpanded(!expanded)}>
+        {t(expanded ? 'analysis.showTop' : 'analysis.showAll', { n: ordered.length })}
+      </button> : null}>
       {moves.length ? (
         <ol className="candidates">
-          {moves.slice(0, 3).map(move => (
+          {ordered.slice(0, expanded ? undefined : 4).map(move => (
             <li className={move.sq === best ? 'top' : undefined} key={move.sq} onMouseEnter={() => onHover(move.sq)} onMouseLeave={() => onHover(null)}>
-              <strong className="cand-sq">{squareName(move.sq)}</strong>
-              <span className="cand-value num">{candidateLabel(move)}{move.exact !== undefined && <small>{t('analysis.exact')}</small>}</span>
-              <span className="cand-line">{variationText(move)}</span>
+              <button className="candidate-move" type="button" onClick={() => onMove(move.sq)}
+                onFocus={() => onHover(move.sq)} onBlur={() => onHover(null)}>
+                <strong className="cand-sq">{squareName(move.sq)}</strong>
+                <span className="cand-value num">{candidateLabel(move)}</span>
+                <span className="cand-line" title={variationText(move, Infinity)}>{variationText(move)}</span>
+                <CandidateStats visits={move.visits} maxVisits={maxVisits} exact={move.exact !== undefined} />
+              </button>
             </li>
           ))}
         </ol>
-      ) : <p className="muted">{t('analysis.empty')}</p>}
-    </section>
+      ) : <p className="muted">{t(pending ? 'analysis.empty' : 'analysis.noMoves')}</p>}
+    </CandidatePanel>
   );
 }
 
@@ -132,8 +146,9 @@ export function MoveRecord({ state, navigate, replace, reset }: {
       <Modal open={open} onOpenChange={setOpen} title={t('analysis.import')}>
         <form className="import" onSubmit={submit}>
           <label htmlFor="move-record" className="muted">{t('analysis.importLabel')}</label>
+          <p id="record-help" className="hint-text">{t('analysis.recordHelp')}</p>
           <textarea id="move-record" value={text} placeholder="f5d6c3d3c4" rows={3} spellCheck={false} autoCapitalize="off"
-            aria-invalid={error !== undefined} aria-describedby={error !== undefined ? 'import-error' : undefined}
+            aria-invalid={error !== undefined} aria-describedby={error !== undefined ? 'record-help import-error' : 'record-help'}
             onChange={event => { setError(undefined); setText(event.target.value); }} />
           {error !== undefined && <p id="import-error" className="error" role="alert">{t('analysis.importError', { n: error })}</p>}
           <div className="btn-row">

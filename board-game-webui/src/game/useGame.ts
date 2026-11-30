@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { playEndSound, playMoveSound } from '../audio/sound';
+import { counts } from '../engine/board';
 import { beginGame, move, type Frame, type GameState } from './state';
 
-export function useGame() {
+export function useGame(humanSide?: number) {
   const [state, setState] = useState(beginGame);
   const [animated, setAnimated] = useState<Frame | null>(null);
   const [passedSide, setPassedSide] = useState<number>();
@@ -30,12 +31,13 @@ export function useGame() {
     setState(next);
     setAnimated(played);
     setPassedSide(played.passed ? -played.side : undefined);
-    playMoveSound();
     if (played.terminal) {
       setShowResult(true);
-      playEndSound();
-    }
-  }, [state]);
+      const [black, white] = counts(played.game);
+      const difference = black - white;
+      playEndSound(humanSide === undefined || difference === 0 ? 'neutral' : difference * humanSide > 0 ? 'win' : 'loss');
+    } else playMoveSound();
+  }, [state, humanSide]);
 
   return { state, frame, animated, passedSide, showResult, setShowResult, place, replace };
 }

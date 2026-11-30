@@ -18,6 +18,11 @@ export function canonicalAction(a: Action, turn: Player): Action {
   return a - anchor + (7 - (anchor >> 3)) * 8 + (anchor & 7);
 }
 
+export function localizedActionName(action: Action, wallDirection?: (horizontal: boolean) => string) {
+  const name = actionName(action);
+  return wallDirection && isWall(action) ? name.slice(0, 2) + ' ' + wallDirection(isHorizontal(action)) : name;
+}
+
 export function actionName(a: Action): string {
   if (!isValidAction(a)) throw new RangeError(`Invalid action ${a}`);
   if (!isWall(a)) return `${'abcdefghi'[a % 9]}${9 - Math.floor(a / 9)}`;

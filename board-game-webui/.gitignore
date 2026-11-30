@@ -24,4 +24,5 @@ dist-ssr
 *.sw?
 shots/
 public/bench/
-src/generated/
+src/generated/*
+!src/generated/hub-marks.json

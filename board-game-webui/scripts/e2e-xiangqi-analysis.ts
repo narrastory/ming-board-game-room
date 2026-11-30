@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { parseIccs } from '../src/xiangqi/actions';
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
@@ -37,17 +38,29 @@ try {
   const importMoves = async (text: string) => {
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox').fill(text);
+    const textbox = dialog.getByRole('textbox', { name: 'Paste a game record' });
+    assert.equal(await textbox.getAttribute('placeholder'), 'h2e2 h9g7');
+    assert.equal(await dialog.getByRole('button', { name: 'Cancel' }).isVisible(), true);
+    await textbox.fill(text);
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   };
   await importMoves('h2e2 h9g7 h0g2');
   await page.getByText('256 / 256 visits', { exact: true }).waitFor({ timeout: 120000 });
+  await page.getByRole('heading', { name: 'Expected score', exact: true }).waitFor();
+  await page.getByText('A win scores 1, a draw 0.5.', { exact: true }).waitFor();
   const percentages = (await page.locator('.xiangqi-odds strong').allTextContents()).map(text => Number.parseInt(text));
   assert.equal(percentages.length, 3);
   assert.equal(percentages.reduce((sum, value) => sum + value, 0), 100);
   const top = page.locator('.xiangqi-candidates li.top');
   assert.equal(await top.locator('.cand-value > span').innerText(), Math.round(percentages[2] + percentages[1] / 2) + '%');
   const rows = page.locator('.xiangqi-candidates li');
+  await page.getByText('Sorted by search count', { exact: true }).waitFor();
+  await page.getByRole('button', { name: /^Show all \d+ moves$/ }).click();
+  const searches = (await rows.locator('.cand-visits').allTextContents()).map(label => Number.parseInt(label));
+  assert.ok(searches.length > 4 && searches.every((count, index) => index === 0 || count <= searches[index - 1]));
+  const pv = await top.locator('.cand-line').getAttribute('title');
+  assert.ok(pv && pv.split(' ').length <= 12);
+  await page.getByRole('button', { name: 'Show top moves only' }).click();
   const second = rows.nth(1);
   const third = rows.nth(2);
   const arrow = board.locator('.xiangqi-arrow');
@@ -118,6 +131,29 @@ try {
   await assertLastMoveGeometry('h0', 'g2', 'b2');
   await page.keyboard.press('ArrowRight');
   await page.getByText('Move 4 / 4', { exact: true }).waitFor();
+  assert.equal(await page.locator('.navigator .btn').last().getAttribute('title'), 'Flip board');
+  await page.keyboard.press('Home');
+  await page.getByText('Start · 4 moves', { exact: true }).waitFor();
+  await page.keyboard.press('End');
+  await page.getByText('Move 4 / 4', { exact: true }).waitFor();
+
+  await importMoves('b0c2 c6c5 g3g4 b9c7 h0g2 a9a8 a0a1 a8g8 b2b6 g6g5');
+  await page.locator('.xiangqi-record .move-link').nth(4).click();
+  await page.getByText('Move 5 / 10', { exact: true }).waitFor();
+  const [recorded] = parseIccs('a9a8');
+  const alternative = page.locator(`.analysis-candidates:not([data-previous-ply]) li:not([data-move="${recorded}"]) button`).first();
+  await alternative.waitFor({ timeout: 120000 });
+  await alternative.press('Enter');
+  await page.getByText('Move 6 / 6', { exact: true }).waitFor();
+  const toast = page.locator('.branch-toast');
+  await toast.getByText('New line from move 5; the 5 later moves were removed.', { exact: true }).waitFor();
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await page.getByText('Move 5 / 10', { exact: true }).waitFor();
+  await toast.waitFor({ state: 'hidden' });
+  await point('a9').click();
+  await point('a8').click();
+  await page.getByText('Move 6 / 10', { exact: true }).waitFor();
+  assert.equal(await toast.count(), 0);
 
   await importMoves('4k3r/4a3R/9/9/9/9/9/9/4K4/9 w - - 0 1');
   const adjacentCapture = rows.filter({ hasText: 'R1+1' });
@@ -137,7 +173,7 @@ try {
 
   const fen = '4k4/9/9/9/9/P8/9/9/9/3K5 b - - 3 15';
   await importMoves(fen);
-  await page.getByText('Move 0 / 0', { exact: true }).waitFor();
+  await page.locator('.navigator .ply').getByText('Start', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Copy FEN', exact: true }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), fen);
   await importMoves(fen + ' moves e9e8');

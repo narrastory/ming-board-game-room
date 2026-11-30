@@ -1,9 +1,15 @@
 import { formatRecord, parseRecord, type Action, type Player } from './actions';
 import { initial, play, type Position } from './board';
-import type { SearchInfo } from './search';
+import type { SearchInfo, SearchOptions } from './search';
+
+export const ANALYSIS_VISITS = 512;
+export const analysisOptions = (limit: number): SearchOptions => ({
+  sims: limit, rootVisitLimit: limit, timeMs: Infinity,
+});
 
 export const positionKey = (p: Position) => p.moves.join(',');
 export const winRate = (value: number) => Math.round(50 * (1 + Math.max(-1, Math.min(1, value))));
+export const candidateLabel = (value: number) => winRate(value) + '%';
 export const exportRecord = formatRecord;
 
 export function importRecord(text: string): Position[] {

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { moveFrom, moveTo, squareName, type Move, type Square } from './actions';
 import { inCheck, legalMoves, PIECES, type Position } from './board';
@@ -21,6 +21,7 @@ export interface XiangqiMark {
   move: Move;
   label: string;
   best: boolean;
+  rank?: number;
   /** Faded while the moves of another piece are being inspected. */
   dim?: boolean;
 }
@@ -95,7 +96,7 @@ function screenPoint(square: Square, flipped: boolean) {
   return [index % 9 + .5, Math.floor(index / 9) + .5];
 }
 
-function Arrow({ move, flipped, end }: { move: Move; flipped: boolean; end: 'piece' | 'mark' | 'empty' }) {
+function Arrow({ move, flipped, end, rank }: { move: Move; flipped: boolean; end: 'piece' | 'mark' | 'empty'; rank?: number }) {
   const [x1, y1] = screenPoint(moveFrom(move), flipped);
   const [x2, y2] = screenPoint(moveTo(move), flipped);
   const length = Math.hypot(x2 - x1, y2 - y1);
@@ -114,7 +115,8 @@ function Arrow({ move, flipped, end }: { move: Move; flipped: boolean; end: 'pie
     point(tipX, tipY, 0),
     point(headX, headY, -.15), point(headX, headY, -.047), point(startX, startY, -.047),
   ];
-  return <polygon className="xiangqi-arrow" data-move={move} points={points.join(' ')} />;
+  return <polygon className="xiangqi-arrow" data-move={move} data-hub-rank={rank}
+    style={rank === undefined ? undefined : { '--hub-rank': rank } as CSSProperties} points={points.join(' ')} />;
 }
 
 export function XiangqiBoard({ position, flipped = false, compact = false, disabled = false, onMove, allow,
@@ -197,6 +199,7 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
         {/* Drawn before the points so pieces and score marks stay on top of the arrows. */}
         {shownArrows.length > 0 && <svg className="xiangqi-arrows" viewBox="0 0 9 10" aria-hidden="true">
           {shownArrows.map(move => <Arrow key={move} move={move} flipped={flipped}
+            rank={compact ? marks?.find(mark => mark.move === move)?.rank : undefined}
             end={occupied(moveTo(move)) ? 'piece' : markAt.has(moveTo(move)) ? 'mark' : 'empty'} />)}
         </svg>}
         {squares.map(index => {
@@ -209,6 +212,7 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
           const own = piece > 0 && (piece <= 7) === (position.turn === 'red');
           const homeMove = homeMoves.get(square);
           const mark = markAt.get(square);
+          const markStyle = mark?.rank === undefined ? undefined : { '--hub-rank': mark.rank } as CSSProperties;
           const active = allow && preview ? homeMove !== undefined : interactive && (own || selected !== null);
           const highlighted = focus === square || (homeMove !== undefined && moveFrom(homeMove) === focus);
           const className = 'xiangqi-point' + (selected === square ? ' selected' : '') + (target && piece ? ' capture' : '') +
@@ -217,9 +221,11 @@ export function XiangqiBoard({ position, flipped = false, compact = false, disab
             {piece > 0 && <XiangqiPiece piece={piece} checked={piece === checked} />}
             {!piece && target && <i className="xiangqi-target" aria-hidden="true" />}
             {ghosts.map(ghost => <XiangqiPiece key={ghost.step ?? 0} piece={ghost.piece} ghost step={ghost.step} />)}
-            {mark && mark.best && !mark.dim && !piece && !ghosts.length && <i className="xiangqi-mark-ring" aria-hidden="true" />}
+            {mark && mark.best && !mark.dim && !piece && !ghosts.length && <i className="xiangqi-mark-ring"
+              data-hub-rank={mark.rank} style={markStyle} aria-hidden="true" />}
             {mark && <span className={'xiangqi-mark' + (mark.best ? ' best' : '') + (mark.dim ? ' dim' : '') +
-              (piece || ghosts.length ? ' on-piece' : '')} data-move={mark.move} aria-hidden="true">{mark.label}</span>}
+              (piece || ghosts.length ? ' on-piece' : '')} data-move={mark.move} data-hub-rank={mark.rank}
+              style={markStyle} aria-hidden="true">{mark.label}</span>}
           </>;
           const ariaLabel = piece ? t('xiangqi.at', { point: name, piece: t('xiangqi.pieceNames.' + PIECES[piece]) }) : name;
           const hover = () => onHover?.(square);

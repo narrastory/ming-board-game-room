@@ -1,5 +1,5 @@
 import { RotateCw } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ACTIONS, HORIZONTAL, actionName, anchorOf, isHorizontal, isWall, other, type Action, type Player } from './actions';
 import { goalDistance, pawnMoves, playLegal, wallStatus, type Position, type WallStatus } from './board';
@@ -10,7 +10,7 @@ type Distances = [number, number];
 export type Intent =
   | { kind: 'wall'; action: Action; status: WallStatus; before: Distances; after: Distances | null }
   | { kind: 'move'; action: Action };
-export interface Mark { action: Action; label?: string; kind: 'best' | 'other' }
+export interface Mark { action: Action; label?: string; kind: 'best' | 'other'; rank?: number }
 export interface PreviewStep { action: Action; step: number; side?: Player }
 
 interface Props {
@@ -27,6 +27,7 @@ interface Props {
   targets?: Action[];
   demoWall?: { action: Action; legal: boolean } | null;
   onIntent?: (intent: Intent | null) => void;
+  overlay?: ReactNode;
 }
 
 const squares = Array.from({ length: 81 }, (_, i) => i);
@@ -60,7 +61,7 @@ interface Preview { board: Position; action: Action; type: 'mouse' | 'touch' | '
 
 export function QuoridorBoard({
   position, bottom, compact, onAction, allow, disabled, last = position.moves.at(-1) ?? null,
-  marks, preview, focusAction, targets, demoWall, onIntent,
+  marks, preview, focusAction, targets, demoWall, onIntent, overlay,
 }: Props) {
   const { t } = useTranslation();
   const [pending, setPending] = useState<Preview | null>(null);
@@ -261,9 +262,10 @@ export function QuoridorBoard({
             {marks?.slice(0, 3).map(mark => {
               const a = mark.action, rect = isWall(a) ? wallRect(a, bottom) : null;
               const [y, x] = rect ? [rect.y + rect.height / 2, rect.x + rect.width / 2] : screenOf(a, bottom).map(n => 5 * n + 2);
-              return <g key={a} data-mark={actionName(a)}>
+              return <g key={a} data-mark={actionName(a)} data-hub-rank={mark.rank}
+                style={mark.rank === undefined ? undefined : { '--hub-rank': mark.rank } as CSSProperties}>
                 {rect && <rect {...rect} className="quoridor-wall ghost" />}
-                <rect x={x - 1.7} y={y - 0.95} width="3.4" height="1.9" rx=".95" className={'quoridor-pill ' + mark.kind} />
+                <rect x={x - 2.1} y={y - 0.95} width="4.2" height="1.9" rx=".95" className={'quoridor-pill ' + mark.kind} />
                 <text x={x} y={y} className="quoridor-pill-text">{mark.label}</text>
               </g>;
             })}
@@ -271,6 +273,7 @@ export function QuoridorBoard({
               className={'quoridor-wall ' + (fixedPreview.legal ? 'preview' : 'invalid')} data-preview-wall={actionName(fixedPreview.action)} />}
           </svg>
         </div>
+        {overlay}
       </div>
     </div>
     {!compact && <div className="quoridor-files" aria-hidden="true">{Array.from({ length: 17 }, (_, i) =>

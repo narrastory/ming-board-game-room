@@ -5,6 +5,7 @@ import { Architecture } from '../components/Architecture';
 import { EngineOverview } from '../components/EngineOverview';
 import { Board } from '../components/board/Board';
 import { PageHeader, SourceLink } from '../components/layout/AppShell';
+import { GAME_ENGINES } from '../config';
 import { beginGame, move } from '../game/state';
 import { equations } from '../generated/math';
 import { learnCopy } from '../i18n/learn-content';
@@ -76,8 +77,10 @@ function About({ language }: { language: keyof typeof learnCopy }) {
   const copy = learnCopy[language];
   return (
     <article className="prose engine-about">
+      <p className="about-intro">{copy.aboutIntro}</p>
       <EngineOverview title={copy.overviewTitle} summary={<RichText text={copy.overview} />} facts={[
-        [copy.modelParams, '838,998'], [copy.modelFile, '1.95 MB'],
+        [copy.modelParams, GAME_ENGINES.reversi.parameters.toLocaleString(language)],
+        [copy.modelFile, (GAME_ENGINES.reversi.bytes / 1e6).toFixed(2) + ' MB'],
       ]} />
       <h2>{copy.architectureTitle}</h2>
       <Architecture language={language} />

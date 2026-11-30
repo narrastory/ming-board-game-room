@@ -6,22 +6,59 @@
 .odds span:last-child .disc { margin: 0 0 0 8px; }
 .odds-bar { margin-top: 12px; height: 8px; border-radius: 1px; background: var(--ivory); overflow: hidden; }
 .odds-bar span { display: block; height: 100%; background: var(--ink); border-right: 2px solid var(--navy); transition: width .4s ease; }
-.verdict { display: grid; gap: 2px; }
-.verdict strong { font-size: var(--step-2); font-weight: 500; color: var(--brass); }
+.analysis-score :is(.odds, .xiangqi-odds) { min-block-size: calc(var(--step-3) + 10px); align-items: center; }
+.analysis-score [data-pending] { background: var(--rule); }
+.analysis-score-note { min-block-size: 3.2em; }
+.analysis-score :is(.odds, .xiangqi-odds) strong { animation: analysis-value-in .25s ease-out; }
+@keyframes analysis-value-in { from { opacity: .65; } to { opacity: 1; } }
+.verdict { display: block; }
+.verdict strong { font-weight: 600; color: var(--brass); }
 
 /* Trend */
 .trend { height: 140px; cursor: pointer; }
-.trend-placeholder { height: 190px; }
+.trend-tooltip { padding: 4px 8px; background: var(--navy-2); border: 1px solid var(--rule); font-size: var(--step--1); }
+.trend-turning-label { fill: var(--alarm); font-size: var(--step--1); }
 
 /* Candidates: coordinate, win rate, the line that follows */
+.analysis-candidates > h2 { display: flex; justify-content: space-between; gap: 8px; }
+.candidate-source, .candidate-sort { font-weight: 400; text-align: right; }
+.candidate-sort { color: var(--mist-2); font-size: var(--step--1); }
+.candidate-perspective { margin-block: 0 4px; color: var(--mist); font-size: var(--step--1); }
+.candidate-window {
+  block-size: 16rem; overflow: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--rule) transparent; scrollbar-gutter: stable;
+  transition: opacity .2s ease-out;
+}
+.candidate-window[inert], .candidate-controls[inert] { opacity: .72; }
+.candidate-window.compact { block-size: 14.5rem; }
+.candidate-controls { display: flex; align-items: flex-end; min-block-size: 48px; }
 .candidates { list-style: none; display: grid; }
-.candidates li { display: grid; grid-template-columns: 3em 4.2em 1fr; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.candidates li { border-bottom: 1px solid var(--rule); }
+.candidate-move {
+  display: grid; grid-template-columns: 3em 4.2em minmax(0, 1fr); align-items: baseline;
+  gap: 4px 8px; width: 100%; padding: 6px 4px; border: 0; background: transparent; text-align: left;
+}
+.candidate-move:hover { background: color-mix(in srgb, var(--ivory) 4%, transparent); }
+.candidate-move:focus-visible { outline-offset: -2px; }
 .candidates li:last-child { border-bottom: 0; }
 .cand-sq { font-size: var(--step-1); font-weight: 500; }
 .cand-value { font-size: var(--step-1); }
 .cand-value small { display: block; font-size: 11px; color: var(--mist); }
 .cand-line { color: var(--mist); font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .candidates li.top .cand-sq, .candidates li.top .cand-value { color: var(--brass); font-weight: 600; }
+.cand-stats {
+  display: flex; grid-column: 1 / -1; align-items: center; gap: 8px; line-height: 1;
+  color: var(--mist-2); font-size: var(--step--1);
+}
+.cand-stat-track { flex: 1; min-width: 0; }
+.cand-stat-track > span { display: block; height: 3px; border-radius: 2px; background: var(--mist-2); opacity: .45; }
+.candidates li:first-child .cand-stat-track > span { background: var(--brass); opacity: .7; }
+.cand-proven { color: var(--mist); }
+.cand-visits { white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .candidate-window:not(.compact) { block-size: 13rem; }
+}
 
 /* Engine */
 .engine-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

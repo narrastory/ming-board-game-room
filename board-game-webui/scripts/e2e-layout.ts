@@ -11,7 +11,7 @@ try {
   await page.waitForFunction(() => crossOriginIsolated);
   const sizes = [[1280, 720], [1440, 900], [1920, 1080]];
   const routes = [
-    ['', 'Board Game Room'], ['reversi', 'Reversi Online'], ['reversi/ai', 'Play vs AI'], ['reversi/analysis', 'Analysis'],
+    ['', 'Board Game Room'], ['reversi', 'Reversi'], ['reversi/ai', 'Play vs AI'], ['reversi/analysis', 'Analysis'],
     ['reversi/pvp', 'Two Players'], ['reversi/learn', 'Rules & About'],
     ['gomoku', 'Gomoku'], ['gomoku/ai', 'Play vs AI'], ['gomoku/analysis', 'Analysis'],
     ['gomoku/pvp', 'Two Players'], ['gomoku/learn', 'Rules & About'],
@@ -22,6 +22,7 @@ try {
   ];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
+    let sidebarX: number | undefined;
     for (const [route, name] of routes) {
       const xiangqi = route.startsWith('xiangqi');
       const quoridor = route.startsWith('quoridor');
@@ -31,6 +32,12 @@ try {
         const gomoku = route.startsWith('gomoku/');
         const board = page.locator('.play-board ' + (quoridor ? '.quoridor-grid' : xiangqi ? '.xiangqi-grid' : gomoku ? '.gomoku-grid' : '.grid'));
         await board.waitFor();
+        const sidebar = page.locator('.play > .side');
+        await sidebar.waitFor();
+        const sideBox = await sidebar.boundingBox();
+        assert.ok(sideBox);
+        sidebarX ??= sideBox.x;
+        assert.ok(Math.abs(sideBox.x - sidebarX) <= 1, route + ' sidebar aligns at ' + width + '×' + height);
         const box = await board.boundingBox();
         assert.ok(box && (xiangqi ? Math.abs(box.width / box.height - .9) < .01 : Math.abs(box.width - box.height) < 1),
           route + ' board has the correct aspect ratio');
@@ -65,7 +72,8 @@ try {
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' overflows at ' + width + '×' + height);
       if (!route) {
-        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'The hub fits vertically');
+        const first = await page.locator('.game-entry .entry-board').first().boundingBox();
+        assert.ok(first && first.y + first.height <= height + 1, 'The first board fits on the initial screen at ' + width + '×' + height);
         const heights = await page.locator('.entry-board > *').evaluateAll(thumbnails => thumbnails.map(board => board.getBoundingClientRect().height));
         assert.ok(Math.max(...heights) - Math.min(...heights) <= 4, 'The hub board previews have equal height');
       }
@@ -77,16 +85,44 @@ try {
       await page.screenshot({ path, fullPage: true });
     }
   }
+  const chinese = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  chinese.on('pageerror', error => failures.push(error.message));
+  const recordExamples = { reversi: 'f5d6c3d3c4', gomoku: 'H8 I9 G7', xiangqi: 'h2e2 h9g7', quoridor: 'e8 e2 e6h d2' };
+  for (const [game, example] of Object.entries(recordExamples)) {
+    await chinese.goto(url + '#/' + game + '/analysis');
+    const score = chinese.locator('.analysis-score');
+    await score.getByRole('heading', { name: game === 'quoridor' ? '胜率' : '预期得分', exact: true }).waitFor();
+    await chinese.locator('.ply').getByText('开局', { exact: true }).waitFor();
+    await chinese.getByText('走两步之后显示走势', { exact: true }).waitFor();
+    if (game === 'gomoku') {
+      await score.getByText('开局阶段先参考下面的开局建议', { exact: true }).waitFor();
+      assert.equal(await score.locator('.odds-bar').count(), 0);
+    } else {
+      await chinese.locator('.candidate-move').first().waitFor();
+    }
+    await chinese.screenshot({ path: 'shots/ui-polish/' + game + '-analysis.png', fullPage: true });
+    await chinese.getByRole('button', { name: '导入棋谱', exact: true }).click();
+    const dialog = chinese.getByRole('dialog');
+    assert.equal(await dialog.getByLabel('粘贴棋谱').getAttribute('placeholder'), example);
+    await dialog.getByRole('button', { name: '导入棋谱', exact: true }).waitFor();
+    await chinese.screenshot({ path: 'shots/ui-polish/' + game + '-import.png' });
+    await dialog.getByRole('button', { name: '取消', exact: true }).click();
+    await chinese.goto(url + '#/' + game + '/learn');
+    await chinese.getByRole('tab', { name: '关于', exact: true }).click();
+    await chinese.locator('.engine-about > .about-intro').waitFor();
+    await chinese.screenshot({ path: 'shots/ui-polish/' + game + '-about.png' });
+  }
+  await chinese.close();
   const mobile = await browser.newPage({ locale: 'en-US', hasTouch: true, reducedMotion: 'reduce' });
   mobile.on('pageerror', error => failures.push(error.message));
   await mobile.goto(url);
   await mobile.waitForFunction(() => crossOriginIsolated);
   for (const [width, height] of [[360, 740], [390, 844], [768, 1024]]) {
     await mobile.setViewportSize({ width, height });
-    for (const [route, name] of routes.filter(([route]) => route.startsWith('xiangqi') && !route.endsWith('/learn'))) {
+    for (const [route, name] of routes.filter(([route]) => /\/(ai|analysis|pvp)$/.test(route))) {
       await mobile.goto(url + '#/' + route);
       await mobile.getByRole('heading', { name, exact: true, level: 1 }).waitFor();
-      const board = mobile.locator('.xiangqi-board');
+      const board = mobile.locator('.play-board');
       await board.waitFor();
       const box = await board.boundingBox();
       const gutter = await mobile.locator('.main').evaluate(main => Number.parseFloat(getComputedStyle(main).paddingLeft));
@@ -95,7 +131,7 @@ try {
     }
   }
   assert.deepEqual(failures, []);
-  console.log('All four games fit the desktop sizes and Xiangqi fits the mobile sizes');
+  console.log('All four games fit the desktop and mobile sizes');
 } finally {
   await browser.close();
 }

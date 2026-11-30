@@ -2,23 +2,26 @@ import { RotateCcw, Undo2 } from 'lucide-react';
 import { Slider } from 'radix-ui';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GameBoard, Scoreboard } from '../components/board/GameBoard';
+import { useNavigate } from 'react-router';
+import { GameBoard, MoveTable, Scoreboard } from '../components/board/GameBoard';
 import { BoardLoader } from '../components/EngineLoader';
 import { GameOverDialog } from '../components/GameOverDialog';
 import { PageHeader } from '../components/layout/AppShell';
 import { Modal } from '../components/ui/Modal';
+import { PlaySettings, SettingsSummary } from '../components/PlaySettings';
 import { BLACK, WHITE, gameLegal } from '../engine/board';
 import { chooseMove, levelOptions, levels, type Level } from '../engine/levels';
 import { useEngine } from '../engine/loader';
 import type { SearchInfo } from '../engine/mcts';
-import { beginGame, previousTurn, undoToSide } from '../game/state';
+import { beginGame, exportRecord, previousTurn, undoToSide } from '../game/state';
 import { useGame } from '../game/useGame';
 
 export default function PlayAI() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const load = useEngine();
-  const { state, frame, animated, passedSide, showResult, setShowResult, place, replace } = useGame();
   const [side, setSide] = useState(BLACK);
+  const { state, frame, animated, passedSide, showResult, setShowResult, place, replace } = useGame(side);
   const [level, setLevel] = useState<Level>('medium');
   const [preview, setPreview] = useState<number>();
   const [seconds, setSeconds] = useState(5);
@@ -85,7 +88,8 @@ export default function PlayAI() {
 
   const you = t('ai.you');
   const names: [string, string] = side === BLACK ? [you, 'AI'] : ['AI', you];
-  const status = thinking ? <span className="thinking">{t('ai.thinking')}</span> : undefined;
+  const status = thinking ? <span className="thinking">{t('ai.thinking')}</span>
+    : !frame.terminal && !aiTurn ? t('ai.yourTurn') : undefined;
   const shown = levels.indexOf(preview !== undefined ? levels[preview] : level);
   const scoreboard = <Scoreboard frame={frame} names={names} status={status} />;
 
@@ -96,7 +100,7 @@ export default function PlayAI() {
         {scoreboard}
         <div className="play-board">
           {engine ? (
-            <GameBoard frame={frame} animated={animated} passedSide={passedSide} onMove={place} locked={aiTurn}
+            <GameBoard frame={frame} animated={animated} passedSide={passedSide} humanSide={side} onMove={place} locked={aiTurn}
               overlay={failed && (
                 <div className="board-toast action" role="alert">
                   <p>{t('ai.error')}</p>
@@ -106,6 +110,11 @@ export default function PlayAI() {
           ) : <BoardLoader load={load} />}
         </div>
         <aside className="side">
+          <PlaySettings collapsed={state.cursor > 0} summary={<SettingsSummary items={[
+            t(side === BLACK ? 'ai.sideBlack' : 'ai.sideWhite'),
+            t('ai.levels.' + level),
+            t('ai.perMove', { n: seconds }),
+          ]} />}>
           <section className="section">
             <h2 id="ai-side">{t('ai.youPlay')}</h2>
             <div className="choice" role="radiogroup" aria-labelledby="ai-side">
@@ -138,13 +147,22 @@ export default function PlayAI() {
             <div className="slider-ticks num" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>30</span></div>
             <p className="hint-text">{t('ai.maxTimeDesc')}</p>
           </section>
+          </PlaySettings>
+          <section className="section">
+            <h2>{t('common.history')}</h2>
+            {state.cursor ? <MoveTable frames={state.frames} cursor={state.cursor} /> : <p className="muted">{t('common.noMoves')}</p>}
+          </section>
           <section className="section btn-row">
             <button type="button" className="btn" disabled={previousTurn(state, side) < 0} onClick={() => replace(undoToSide(state, side))}><Undo2 size={16} aria-hidden="true" />{t('common.undo')}</button>
-            <button type="button" className="btn primary" onClick={() => restart()}><RotateCcw size={16} aria-hidden="true" />{t('common.newGame')}</button>
+            <button type="button" className={frame.terminal && !showResult ? 'btn primary' : 'btn'} onClick={() => restart()}>
+              <RotateCcw size={16} aria-hidden="true" />{t(frame.terminal ? 'over.again' : 'common.newGame')}
+            </button>
           </section>
         </aside>
       </div>
-      <GameOverDialog open={showResult && confirmSide === undefined} game={frame.game} side={side} onClose={() => setShowResult(false)} onAgain={() => restart()} />
+      <GameOverDialog open={showResult && confirmSide === undefined} game={frame.game} side={side}
+        onClose={() => setShowResult(false)} onAgain={() => restart()}
+        onReview={() => void navigate('/reversi/analysis', { state: { review: { record: exportRecord(state) } } })} />
       <Modal open={confirmSide !== undefined} onOpenChange={open => !open && setConfirmSide(undefined)} title={t('ai.restartConfirm')}>
         <p className="muted dialog-text">{t('ai.restartNote')}</p>
         <div className="btn-row">

@@ -1,32 +1,45 @@
-import { ArrowLeft } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation } from 'react-router';
 import logo from '../../assets/logo.svg';
-import { GITHUB_URL } from '../../config';
+import { isSoundOn, setSoundOn, subscribeSound } from '../../audio/sound';
+import { GAME_ENGINES, GITHUB_URL } from '../../config';
 
-const games = ['reversi', 'gomoku', 'xiangqi', 'quoridor'];
+function isGame(game: string): game is keyof typeof GAME_ENGINES {
+  return Object.hasOwn(GAME_ENGINES, game);
+}
 
 export function AppShell() {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const nextLanguage = i18n.resolvedLanguage === 'zh' ? 'en' : 'zh';
   const game = pathname.split('/')[1];
+  const engine = isGame(game) ? GAME_ENGINES[game] : undefined;
+  const soundOn = useSyncExternalStore(subscribeSound, isSoundOn);
+  const soundLabel = t(soundOn ? 'sound.mute' : 'sound.unmute');
 
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => {
     document.documentElement.lang = i18n.resolvedLanguage === 'zh' ? 'zh-CN' : 'en';
-    document.title = games.includes(game) ? t('hub.' + game) + ' · ' + t('hub.name') : t('hub.name');
-  }, [game, i18n.resolvedLanguage, t]);
+    document.title = engine ? t('hub.' + game) + ' · ' + t('hub.name') : t('hub.name');
+  }, [engine, game, i18n.resolvedLanguage, t]);
 
   return (
     <div className="shell">
       <header className="topbar">
-        <Link to="/" className="brand" aria-label={t('hub.name')}>
-          <img src={logo} alt="" width="30" height="30" />
-          <span className="full">{t('hub.name')}</span>
-        </Link>
+        <nav className="top-nav" aria-label={t('hub.name')}>
+          <Link to="/" className="brand" aria-label={t('hub.name')}>
+            <img src={logo} alt="" width="30" height="30" />
+            <span className="full">{t('hub.name')}</span>
+          </Link>
+          {engine && <BackLink />}
+        </nav>
         <div className="top-actions">
+          <button className="btn icon quiet" type="button" aria-label={soundLabel} title={soundLabel}
+            aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}>
+            {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
+          </button>
           <button className="btn lang-switch" type="button" lang={nextLanguage} onClick={() => void i18n.changeLanguage(nextLanguage)}>
             {t('site.language')}
           </button>
@@ -36,7 +49,15 @@ export function AppShell() {
       <main className="main"><Outlet /></main>
       <footer className="footer">
         <p><span>{t('footer')}</span><span>{t('footerNote.license')}</span></p>
-        {game === 'reversi' && <p><span>{t('footerNote.engine')}</span><span className="num">{t('footerNote.params')}</span><SourceLink /></p>}
+        {engine ? <p>
+          <span>{t('footerNote.engine', { name: engine.name })}</span>
+          <span className="num">{t('footerNote.params', { params: engine.parameters.toLocaleString(i18n.resolvedLanguage) })}</span>
+          <SourceLink />
+        </p> : <p>
+          <span>{t('hub.openSource')}</span>
+          <span aria-hidden="true">·</span>
+          <SourceLink />
+        </p>}
       </footer>
     </div>
   );
@@ -60,12 +81,19 @@ export function SourceLink({ icon = false }: { icon?: boolean }) {
     : <a className="link" href={GITHUB_URL} target="_blank" rel="noopener">{GITHUB_URL.replace(/^https?:\/\//, '')}</a>;
 }
 
-export function PageHeader({ children }: { children: ReactNode }) {
+function BackLink({ game }: { game?: string }) {
   const { t } = useTranslation();
+  const destination = game && isGame(game) ? game : undefined;
+  return <Link to={destination ? '/' + destination : '/'} className="back">
+    <ArrowLeft size={15} aria-hidden="true" />{t(destination ? 'hub.' + destination : 'hub.back')}
+  </Link>;
+}
+
+export function PageHeader({ children }: { children: ReactNode }) {
   const game = useLocation().pathname.split('/')[1];
   return (
     <div className="page-head">
-      <Link to={games.includes(game) ? '/' + game : '/'} className="back"><ArrowLeft size={15} aria-hidden="true" />{t('common.back')}</Link>
+      <BackLink game={game} />
       <h1>{children}</h1>
     </div>
   );

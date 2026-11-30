@@ -1,6 +1,6 @@
 import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
-import { XIANGQI_MODEL_SIZE_MB } from '../config';
+import { GAME_ENGINES, XIANGQI_MODEL_SIZE_MB } from '../config';
 import { Link } from 'react-router';
 import { EngineOverview } from '../components/EngineOverview';
 import { PageHeader } from '../components/layout/AppShell';
@@ -106,10 +106,11 @@ function ResultsTable({ caption, columns, rows }: { caption: string; columns: st
   </div>;
 }
 
-function About({ copy }: { copy: Copy }) {
+function About({ copy, language }: { copy: Copy; language: keyof typeof xiangqiLearnCopy }) {
   return <article className="prose engine-about xiangqi-paper">
+    <p className="about-intro">{copy.aboutIntro}</p>
     <EngineOverview title={copy.paperTitle} summary={copy.abstract} facts={[
-      [copy.parameters, '2,937,527'], [copy.modelSize, `${XIANGQI_MODEL_SIZE_MB} MB`],
+      [copy.parameters, GAME_ENGINES.xiangqi.parameters.toLocaleString(language)], [copy.modelSize, `${XIANGQI_MODEL_SIZE_MB} MB`],
     ]} />
 
     <h2>{copy.architectureTitle}</h2>
@@ -143,8 +144,9 @@ function About({ copy }: { copy: Copy }) {
 
 export default function XiangqiLearn() {
   const { t, i18n } = useTranslation();
-  const copy = xiangqiLearnCopy[i18n.resolvedLanguage === 'zh' ? 'zh' : 'en'];
-  return <div className="page xiangqi-learn">
+  const language = i18n.resolvedLanguage === 'zh' ? 'zh' : 'en';
+  const copy = xiangqiLearnCopy[language];
+  return <div className="page learn">
     <PageHeader>{t('home.learn')}</PageHeader>
     <Tabs.Root defaultValue="rules">
       <Tabs.List className="tabs" aria-label={t('home.learn')}>
@@ -152,7 +154,7 @@ export default function XiangqiLearn() {
         <Tabs.Trigger value="about">{t('learn.about')}</Tabs.Trigger>
       </Tabs.List>
       <Tabs.Content value="rules"><Rules copy={copy} /></Tabs.Content>
-      <Tabs.Content value="about"><About copy={copy} /></Tabs.Content>
+      <Tabs.Content value="about"><About copy={copy} language={language} /></Tabs.Content>
     </Tabs.Root>
   </div>;
 }

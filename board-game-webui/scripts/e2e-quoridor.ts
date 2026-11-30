@@ -36,6 +36,11 @@ try {
   await page.locator('.quoridor-cell[data-square="13"] .home-choice.active').waitFor();
   await move(page, 'd9');
   await page.waitForURL('**/#/quoridor/pvp');
+  await page.getByText('Moves will be recorded here.').waitFor();
+  assert.match(await page.locator('.scoreboard .turn').textContent() ?? '', /First to reach the far edge in their own colour wins\./);
+  const flip = page.getByRole('button', { name: 'Flip board' });
+  assert.equal(await flip.getAttribute('title'), 'Flip board');
+  assert.equal(await flip.innerText(), 'Flip board');
   const grid = page.locator('.quoridor-grid');
   const pawnTarget = grid.locator(`[data-square="${parseAction('e8')}"]`);
   await pawnTarget.hover();
@@ -98,11 +103,22 @@ try {
     'd5', 'f5', 'd4', 'f6', 'd3', 'f7', 'd2', 'f8', 'd1']) await move(page, square);
   const dialog = page.getByRole('dialog', { name: /黑方获胜|Black wins/ });
   await dialog.waitFor();
+  assert.deepEqual(await dialog.locator('.btn-row button').allTextContents(), ['View board', 'Review this game', 'Play again']);
+  assert.equal(await dialog.locator('.btn.primary').count(), 1);
   await dialog.locator('button').filter({ hasText: /查看|View/ }).click();
+  await page.locator('.side .btn.primary').filter({ hasText: 'Play again' }).waitFor();
   await page.getByRole('button', { name: /悔棋|Undo/ }).click();
   assert.equal(await page.getByRole('dialog').count(), 0);
+  assert.equal(await page.locator('.side .btn.primary').count(), 0);
+  assert.equal(models.size, 0, 'local two-player play must not request model files');
+  await move(page, 'd1');
+  await dialog.getByRole('button', { name: 'Review this game' }).click();
+  await page.waitForURL('**/#/quoridor/analysis');
+  await page.locator('.navigator .ply').getByText(/17\s*\/\s*17/).waitFor();
+  assert.equal(await page.locator('.quoridor-record .move-link').count(), 17);
+  assert.equal(await page.locator('.quoridor-record .move-link[aria-current="step"]').innerText(), 'd1');
 
-  await page.reload();
+  await page.goto(base + '#/quoridor/pvp');
   for (const name of 'e8 e2 e6h d2 e5v f3v e3h d5v e7h d4h c3h b5v f8 c2 g8 b2 g7'.split(' ')) {
     if (isWall(parseAction(name))) {
       const point = await wallPoint(page, name);
@@ -119,11 +135,11 @@ try {
   await page.locator('.quoridor-rule-example').first().waitFor();
   assert.equal(await page.locator('.quoridor-rule-example').count(), 4);
   await page.getByRole('tab', { name: /关于|About/ }).click();
+  assert.match(await page.locator('.engine-about > :first-child').innerText(), /uses a neural network to choose between moving and placing a wall/);
   await page.locator('.quoridor-architecture').waitFor();
-  assert.match(await page.locator('.facts').innerText(), /631,010|631，010/);
+  assert.match(await page.locator('.engine-facts').innerText(), /631,010|631，010/);
   await page.screenshot({ path: 'shots/quoridor/desk-about.png', fullPage: true });
-  assert.equal(models.size, 0, 'local two-player play must not request model files');
-  console.log('Quoridor hub, mouse walls, touch confirmation, PvP finish/undo, and rules/about verified');
+  console.log('Quoridor hub, mouse walls, touch confirmation, PvP finish/undo/review, and rules/about verified');
 } finally {
   await browser.close();
 }

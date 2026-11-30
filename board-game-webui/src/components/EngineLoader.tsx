@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { QUORIDOR_MODEL_SIZE_MB, XIANGQI_MODEL_SIZE_MB } from '../config';
+import type { ReactNode } from 'react';
+import { GAME_ENGINES } from '../config';
 import { beginGame } from '../game/state';
 import { useBackendLabel, type EngineLoadView } from '../engine/loader';
 import { Board } from './board/Board';
 
 const opening = beginGame().frames[0];
-type Game = 'reversi' | 'gomoku' | 'xiangqi' | 'quoridor';
-const modelSize: Partial<Record<Game, string>> = { xiangqi: XIANGQI_MODEL_SIZE_MB, quoridor: QUORIDOR_MODEL_SIZE_MB };
+type Game = keyof typeof GAME_ENGINES;
 
 function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: Game }) {
   const { t, i18n } = useTranslation();
@@ -33,7 +33,7 @@ function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: Gam
       </div>
       <p className="muted num">
         {downloading && <span>{t('loader.download', { loaded: format.format(state.loaded / 1e6), total: format.format(state.total / 1e6) })}</span>}
-        {' '}{t(copy + '.note', { size: modelSize[game] })}
+        {' '}{t(copy + '.note', { size: (GAME_ENGINES[game].bytes / 1e6).toFixed(game === 'reversi' ? 0 : 2) })}
       </p>
     </div>
   );
@@ -41,13 +41,24 @@ function Progress({ load, game = 'reversi' }: { load: EngineLoadView; game?: Gam
 
 /** In place of the board while the engine loads: the opening position, dimmed, with the progress on top. */
 export function BoardLoader({ load }: { load: EngineLoadView }) {
-  return <Board frame={opening} dim overlay={<div className="board-toast action loader-toast"><Progress load={load} /></div>} />;
+  return <Board frame={opening} dim overlay={<BoardProgress load={load} />} />;
 }
 
-/** One line on the home page: progress while loading, then where the engine runs. */
-export function EngineLine({ load, game }: { load: EngineLoadView; game?: Game }) {
-  if (load.state.phase !== 'ready') return <Progress load={load} game={game} />;
-  return <Ready engine={load.state.engine} />;
+function BoardProgress({ load, game }: { load: EngineLoadView; game?: Game }) {
+  return <div className="board-toast action loader-toast"><Progress load={load} game={game} /></div>;
+}
+
+export function EngineBoard({ load, game, children }: { load?: EngineLoadView; game: Game; children: ReactNode }) {
+  if (!load) return children;
+  const pending = load.state.phase !== 'ready';
+  return <div className="engine-board">
+    <div inert={pending}>{children}</div>
+    {pending && <BoardProgress load={load} game={game} />}
+  </div>;
+}
+
+export function EngineReady({ load }: { load: EngineLoadView }) {
+  return load.state.phase === 'ready' ? <Ready engine={load.state.engine} /> : null;
 }
 
 function Ready({ engine }: { engine: Parameters<typeof useBackendLabel>[0] }) {

@@ -12,7 +12,7 @@ try {
   const base = process.argv[2] ?? 'http://localhost:4173/';
   await page.goto(base);
   await page.waitForFunction(() => crossOriginIsolated);
-  const entry = page.getByRole('link', { name: /^中国象棋 / });
+  const entry = page.getByRole('link', { name: '中国象棋', exact: true });
   await entry.waitFor({ timeout: 5000 });
   assert.equal(await page.locator('.game-entry').count(), 4);
   assert.ok(await entry.locator('.xiangqi-piece').count() <= 32);
@@ -46,15 +46,29 @@ try {
   const over = page.getByRole('dialog');
   await over.getByRole('heading', { name: '红方获胜' }).waitFor();
   await over.getByText('将死', { exact: true }).waitFor();
+  assert.deepEqual(await over.locator('.btn-row .btn').allTextContents(), ['查看棋盘', '复盘本局', '再来一局']);
   await over.getByRole('button', { name: '查看棋盘' }).click();
+  await page.locator('.side .btn.primary').getByText('再来一局', { exact: true }).waitFor();
   await page.getByRole('button', { name: '悔棋', exact: true }).click();
   assert.equal(await over.count(), 0);
-  await page.getByRole('button', { name: '翻转棋盘' }).click();
+  const flip = page.getByRole('button', { name: '翻转棋盘' });
+  assert.equal(await flip.getAttribute('title'), '翻转棋盘');
+  assert.equal(await flip.innerText(), '翻转棋盘');
+  await flip.click();
   assert.equal(await page.locator('.xiangqi-board.flipped').count(), 1);
+  const lastMove = game.moves.at(-1) as string;
+  await point(lastMove.slice(0, 2)).click();
+  await point(lastMove.slice(2)).click();
+  assert.deepEqual(models, []);
+  await over.getByRole('button', { name: '复盘本局' }).click();
+  await page.waitForURL('**/#/xiangqi/analysis');
+  await page.getByText(`第 ${game.moves.length} / ${game.moves.length} 手`, { exact: true }).waitFor();
+  assert.equal(await page.locator('.xiangqi-record tbody button').count(), game.moves.length);
   await page.goto(base + '#/xiangqi/learn');
   await page.locator('.xiangqi-board').first().waitFor();
   assert.equal(await page.locator('figure .xiangqi-board.compact').count(), 3);
   await page.getByRole('tab', { name: '关于' }).click();
+  await page.locator('.about-intro').getByText(/发现连将杀时，它会先把杀法算到底/).waitFor();
   await page.getByText('11.98 MB', { exact: true }).waitFor({ timeout: 3000 });
   const diagram = page.locator('.xiangqi-architecture');
   assert.equal(await diagram.getByRole('heading', { level: 3 }).count(), 3);
@@ -63,7 +77,7 @@ try {
   await page.getByRole('button', { name: 'English' }).click();
   await page.getByText('11.98 MB', { exact: true }).waitFor();
   await diagram.getByRole('heading', { name: /Policy and value heads/ }).waitFor();
-  assert.deepEqual(models, []);
+  assert.ok(models.length <= 1 && models.every(model => model.endsWith('/models/ming-xiangqi-v1.onnx')));
   assert.deepEqual(errors, []);
   console.log('Xiangqi hub, openings, keyboard, two-player mate and model-free rules passed');
 } finally {

@@ -72,6 +72,8 @@ try {
   await page.getByRole('radio', { name: 'Master', exact: true }).click();
   await cell('H8').click();
   await page.waitForFunction(() => (window as TestWindow).gomokuTrace.requests.length === 1);
+  await page.locator('.turn[aria-live="polite"]').getByText('The AI is thinking…').waitFor();
+  await page.getByRole('button', { name: 'Adjust', exact: true }).click();
   await page.getByRole('slider').press('Home');
   await page.getByRole('radio', { name: 'Beginner', exact: true }).click();
   await whiteStones(1);

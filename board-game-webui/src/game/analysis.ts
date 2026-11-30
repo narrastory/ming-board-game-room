@@ -1,6 +1,14 @@
 import { BLACK, counts, gameLegal, play, squareName, type Game } from '../engine/board';
+import type { SearchParams } from '../engine/client';
 import type { MoveStat, SearchInfo } from '../engine/mcts';
 import type { Frame } from './state';
+
+export const ANALYSIS_VISITS = 30_000;
+export const analysisOptions = (limit: number, gpu: boolean, treeKey: number): SearchParams => ({
+  sims: limit, rootVisitLimit: limit, treeKey,
+  timeMs: Infinity, batch: gpu ? 64 : 8,
+  exactRoot: 16, exactRootMs: 6000, exactLeaf: 8, exactAll: true,
+});
 
 export const winRate = (value: number) => Math.round((Math.max(-1, Math.min(1, value)) + 1) * 50);
 export const blackWinRate = (value: number, side: number) => side === BLACK ? winRate(value) : 100 - winRate(value);
@@ -12,6 +20,13 @@ export function toBlackTrend(frame: Frame, info?: SearchInfo) {
     return black === white ? 50 : black > white ? 100 : 0;
   }
   return info ? blackWinRate(info.value, frame.game.toPlay) : null;
+}
+
+export function precedingAnalysis<T>(ply: number, read: (ply: number) => T | undefined) {
+  for (let previous = ply - 1; previous >= 0; previous--) {
+    const info = read(previous);
+    if (info !== undefined) return { ply: previous, info };
+  }
 }
 
 export function rankedMoves(info: SearchInfo | undefined): MoveStat[] {
@@ -34,8 +49,8 @@ export function candidateLabel(move: MoveStat) {
   return move.exact === undefined ? winRate(move.q) + '%' : signedScore(move.exact);
 }
 
-export function variationText(move: MoveStat) {
-  return (move.pv ?? [move.sq]).filter(square => square < 64).slice(0, 5).map(squareName).join(' ');
+export function variationText(move: MoveStat, limit = 5) {
+  return (move.pv ?? [move.sq]).filter(square => square < 64).slice(0, limit).map(squareName).join(' ');
 }
 
 export function previewLine(game: Game, move: MoveStat | undefined) {

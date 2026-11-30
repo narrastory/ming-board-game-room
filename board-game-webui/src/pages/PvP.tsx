@@ -1,13 +1,15 @@
 import { RotateCcw, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { GameBoard, MoveTable, Scoreboard } from '../components/board/GameBoard';
 import { GameOverDialog } from '../components/GameOverDialog';
 import { PageHeader } from '../components/layout/AppShell';
-import { beginGame, undo } from '../game/state';
+import { beginGame, exportRecord, undo } from '../game/state';
 import { useGame } from '../game/useGame';
 
 export default function PvP() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { state, frame, animated, passedSide, showResult, setShowResult, place, replace } = useGame();
   const restart = () => replace(beginGame());
 
@@ -24,11 +26,14 @@ export default function PvP() {
           </section>
           <section className="section btn-row">
             <button type="button" className="btn" onClick={() => replace(undo(state))} disabled={!state.cursor}><Undo2 size={16} aria-hidden="true" />{t('common.undo')}</button>
-            <button type="button" className="btn primary" onClick={restart}><RotateCcw size={16} aria-hidden="true" />{t('common.newGame')}</button>
+            <button type="button" className={frame.terminal && !showResult ? 'btn primary' : 'btn'} onClick={restart}>
+              <RotateCcw size={16} aria-hidden="true" />{t(frame.terminal ? 'over.again' : 'common.newGame')}
+            </button>
           </section>
         </aside>
       </div>
-      <GameOverDialog open={showResult} game={frame.game} onClose={() => setShowResult(false)} onAgain={restart} />
+      <GameOverDialog open={showResult} game={frame.game} onClose={() => setShowResult(false)} onAgain={restart}
+        onReview={() => void navigate('/reversi/analysis', { state: { review: { record: exportRecord(state) } } })} />
     </div>
   );
 }

@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-11-30",
+  "reversi": {
+    "record": "d3c3f5d2d1e3b2g6f4d6c5f3g3c2f6e2c7g5h4h3",
+    "toMove": "black",
+    "best": 4,
+    "marks": [
+      {
+        "move": 4,
+        "label": "0%",
+        "rank": 0
+      },
+      {
+        "move": 30,
+        "label": "0%",
+        "rank": 1
+      },
+      {
+        "move": 15,
+        "label": "0%",
+        "rank": 2
+      },
+      {
+        "move": 17,
+        "label": "0%",
+        "rank": 3
+      }
+    ]
+  },
+  "gomoku": {
+    "record": "H8 I9 I8 J8 G7 I7 H7 G9 H9 K8 G8 F8 F7 I6 H6 H5",
+    "toMove": "black",
+    "best": 142,
+    "marks": [
+      {
+        "move": 142,
+        "label": "100%",
+        "rank": 0
+      }
+    ]
+  },
+  "xiangqi": {
+    "record": "h2e2 h9g7 h0g2 i9h9 i0h0 g6g5 h0h6 b9c7",
+    "toMove": "red",
+    "best": 2648,
+    "marks": [
+      {
+        "move": 2648,
+        "label": "55%",
+        "rank": 0
+      },
+      {
+        "move": 110,
+        "label": "51%",
+        "rank": 1
+      },
+      {
+        "move": 2830,
+        "label": "54%",
+        "rank": 2
+      }
+    ]
+  },
+  "quoridor": {
+    "record": "e8 e2 e6h d2 e5v f3v e3h d5v e7h d4h c3h b5v f8 c2 g8 b2 g7",
+    "toMove": "white",
+    "best": 206,
+    "marks": [
+      {
+        "move": 206,
+        "label": "83%",
+        "rank": 0
+      },
+      {
+        "move": 103,
+        "label": "58%",
+        "rank": 1
+      },
+      {
+        "move": 110,
+        "label": "66%",
+        "rank": 2
+      }
+    ]
+  }
+}

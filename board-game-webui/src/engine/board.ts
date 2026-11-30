@@ -158,4 +158,4 @@ export function cell(g: Game, sq: number): number {
   return 0;
 }
 
-export const squareName = (sq: number) => (sq === 64 ? "弃权" : "abcdefgh"[sq & 7] + String((sq >> 3) + 1));
+export const squareName = (sq: number) => (sq === 64 ? "跳过" : "abcdefgh"[sq & 7] + String((sq >> 3) + 1));

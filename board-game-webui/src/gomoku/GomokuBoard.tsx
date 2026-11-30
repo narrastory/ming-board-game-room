@@ -13,6 +13,7 @@ export interface BoardMark {
   value: string;
   description: string;
   kind: 'opening' | 'estimate' | 'proof';
+  rank?: number;
 }
 
 interface Props {
@@ -62,7 +63,9 @@ export function GomokuBoard({ board, onMove, allow, focus, onHover, marks, previ
             const piece = side ? <span className={'gomoku-stone ' + (side === 1 ? 'black' : 'white') + (last === square ? ' last' : '')} />
               : ghost ? <span className={'gomoku-stone ghost ' + (ghost.side === 1 ? 'black' : 'white')}>{ghost.number}</span>
               : typeof mark === 'string' ? <span className="gomoku-mark-plain">{mark}</span>
-              : mark ? <span className="gomoku-mark" data-kind={mark.kind} aria-hidden="true">{mark.value}</span>
+              : mark ? <span className="gomoku-mark" data-kind={mark.kind} data-hub-rank={mark.rank}
+                style={mark.rank === undefined ? undefined : { '--hub-rank': mark.rank } as CSSProperties}
+                aria-hidden="true">{mark.value}</span>
               : stars.has(square) ? <i className="gomoku-star" /> : null;
             return onMove
               ? <button type="button" key={square} className={className} data-point={square} data-stone={side || undefined}

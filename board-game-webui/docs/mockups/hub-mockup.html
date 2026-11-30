@@ -1,0 +1,283 @@
+<title>棋室大厅视觉稿</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Noto+Serif+SC:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,500&display=swap">
+<style>
+/* Layout: the project's own room — navy ground, ruled sections, brass only for what the AI picks.
+   Hero states the thesis with real model figures; cards carry each model's ID; hover lets the AI "think" on the board. */
+:root {
+  --navy: #0f1622; --navy-2: #162031; --rule: #26324a;
+  --ivory: #ece6d6; --ink: #090c11; --mist: #9aa6b8; --mist-2: #66738a;
+  --brass: #c8a45a; --brass-ink: #1b1508;
+  --felt: #21704f; --felt-dark: #1b6145; --felt-edge: #0e3326;
+  --wood-1: #e2b97a; --wood-2: #cc9a5c; --wood-line: #6b4a24; --cell: #f0dcae;
+  --red-piece: #b3261e;
+  --serif: 'Source Serif 4', 'Noto Serif SC', 'Songti SC', serif;
+  --font: 'Jost', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --step--1: 13px; --step-0: 15px; --step-1: 18px; --step-2: 24px; --step-3: 34px; --step-4: 52px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--navy); color: var(--ivory); font-family: var(--font); font-size: var(--step-0); line-height: 1.6; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.mock-note { border-bottom: 1px dashed var(--rule); color: var(--mist-2); font-size: var(--step--1); }
+.mock-note .wrap { padding-block: 8px; display: flex; gap: 8px 20px; flex-wrap: wrap; }
+.mock-note b { color: var(--brass); font-weight: 500; }
+
+header .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: 'Noto Serif SC', serif; font-size: var(--step-1); }
+.brand i { width: 28px; height: 28px; border: 1px solid var(--brass); border-radius: 4px; display: grid; place-items: center; }
+.brand i::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--ivory) 0 30%, transparent 32%), radial-gradient(circle at 72% 70%, var(--ivory) 0 30%, transparent 32%), var(--ink); }
+.tools { display: flex; gap: 12px; align-items: center; color: var(--mist); }
+.tools .lang { border: 1px solid var(--rule); border-radius: 4px; padding: 5px 12px; font-size: var(--step--1); color: var(--ivory); }
+
+/* ---------- hero ---------- */
+.hero { padding-block: 40px 8px; }
+.hero h1 { font-family: 'Noto Serif SC', var(--serif); font-weight: 500; font-size: var(--step-4); line-height: 1.1; margin: 0; letter-spacing: .02em; }
+.thesis { margin: 22px 0 0; font-family: 'Noto Serif SC', var(--serif); font-size: clamp(22px, 2.6vw, 30px); line-height: 1.4; text-wrap: balance; max-width: 22em; }
+.thesis em { font-style: normal; color: var(--brass); }
+.sub { margin: 12px 0 0; color: var(--mist); font-size: var(--step-1); max-width: 40em; text-wrap: pretty; }
+
+.figures { margin: 36px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.figures > div { padding: 18px 0 16px; display: grid; gap: 2px; }
+.figures > div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+.figures strong { font-weight: 300; font-size: clamp(34px, 4vw, var(--step-4)); line-height: 1; letter-spacing: -.01em; }
+.figures strong small { font-size: .42em; font-weight: 400; color: var(--mist); margin-left: 4px; letter-spacing: 0; }
+.figures span { color: var(--mist-2); font-size: var(--step--1); letter-spacing: .04em; }
+.scale-note { margin: 12px 0 0; color: var(--mist-2); font-size: var(--step--1); }
+.scale-note b { color: var(--mist); font-weight: 500; }
+
+/* ---------- cards ---------- */
+.entries { margin: 40px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+.entry { display: grid; grid-template-columns: 226px minmax(0, 1fr); gap: 28px; align-items: center; padding: 18px 0 20px; border-top: 1px solid var(--rule); color: inherit; text-decoration: none; outline: none; transition: border-color .2s; }
+.entry:hover, .entry:focus-visible { border-top-color: var(--brass); }
+.entry:focus-visible .thumb { outline: 2px solid var(--brass); outline-offset: 4px; }
+.thumb { width: 226px; height: 226px; display: grid; place-items: center; transition: transform .25s; }
+.entry:hover .thumb { transform: translateY(-3px); }
+.cap { display: grid; gap: 4px; min-width: 0; }
+.cap-head { display: flex; justify-content: space-between; align-items: baseline; }
+.cap h2 { margin: 0; font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: var(--step-2); }
+.cap .arrow { color: var(--brass); font-size: 20px; }
+.cap p { margin: 0; color: var(--mist); }
+.modes { color: var(--mist-2); font-size: var(--step--1); }
+.model { margin-top: 14px; display: grid; gap: 6px; }
+.model-id { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--step--1); color: var(--mist); }
+.model-id code { font-family: 'Jost', monospace; color: var(--ivory); letter-spacing: .03em; }
+.model-id .dot { color: var(--mist-2); }
+.bar { height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--mist-2); border-radius: 2px; transition: background .25s; }
+.entry:hover .bar i, .entry:focus-visible .bar i { background: var(--brass); }
+.thinking-line { font-size: var(--step--1); color: var(--mist-2); min-height: 1.6em; transition: color .2s; }
+.entry:hover .thinking-line, .entry:focus-visible .thinking-line { color: var(--brass); }
+
+/* AI marks: hidden at rest, appear one by one when the card is hovered or focused */
+.mk { opacity: 0; transition: opacity .25s; }
+.entry:hover .mk, .entry:focus-visible .mk, .entry.demo .mk { opacity: 1; }
+.entry .mk { transition-delay: calc(var(--i, 0) * 90ms); }
+@media (prefers-reduced-motion: reduce) { .entry .mk, .thumb, .bar i { transition: none; } }
+
+/* reversi thumb */
+.rv { width: 226px; height: 226px; padding: 4px; background: var(--felt-edge); border-radius: 3px; display: grid; grid-template-columns: repeat(8, 1fr); }
+.rv span { background: var(--felt); display: grid; place-items: center; position: relative; }
+.rv span.d { background: var(--felt-dark); }
+.rv .disc { width: 78%; height: 78%; border-radius: 50%; }
+.rv .disc.b { background: var(--ink); box-shadow: inset 0 -2px 3px rgb(255 255 255 / .06); }
+.rv .disc.w { background: var(--ivory); box-shadow: inset 0 -2px 3px rgb(0 0 0 / .15); }
+.rv .mk { position: absolute; font-size: 10px; font-weight: 600; color: var(--ivory); }
+.rv .mk.best { color: var(--brass); outline: 1.5px solid var(--brass); inset: 1px; display: grid; place-items: center; }
+
+/* svg text */
+svg text { font-family: var(--font); font-weight: 600; }
+
+footer { margin-top: 56px; border-top: 1px solid var(--rule); }
+footer .wrap { padding-block: 18px 28px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; color: var(--mist-2); font-size: var(--step--1); }
+footer a { color: var(--mist); text-decoration: none; border-bottom: 1px solid var(--rule); }
+footer a:hover { color: var(--ivory); border-color: var(--brass); }
+
+@media (max-width: 980px) {
+  .entries { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures > div:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .figures > div:nth-child(4) { border-top: 1px solid var(--rule); }
+  .entry { grid-template-columns: minmax(0, 1fr); }
+  .thumb { justify-self: start; }
+  .hero h1 { font-size: 40px; }
+}
+</style>
+
+<div class="mock-note"><div class="wrap">
+  <span><b>视觉稿</b> · 仅用于确定方向，不是最终实现</span>
+  <span>把鼠标移到任意一张卡片上（或按 Tab 聚焦），看 AI 的候选标注</span>
+  <span>棋盘上的百分比为示意数据，正式版用引擎对这四个局面预先算出</span>
+</div></div>
+
+<header><div class="wrap">
+  <div class="brand"><i aria-hidden="true"></i>棋室</div>
+  <div class="tools" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><span class="lang">English</span><span>GitHub</span></div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>棋室</h1>
+    <p class="thesis">四个<em>小模型</em>，在你的浏览器里下棋。</p>
+    <p class="sub">每个模型都从零训练，只学一种棋。没有服务器，每一步都在你的设备上算出来。</p>
+
+    <div class="figures num">
+      <div><strong>4</strong><span>个模型，各学一种棋</span></div>
+      <div><strong>590<small>万</small></strong><span>参数，四个加起来</span></div>
+      <div><strong>24<small>MB</small></strong><span>全部下载量，之后离线可用</span></div>
+      <div><strong>0</strong><span>次上传，棋局只留在本机</span></div>
+    </div>
+    <p class="scale-note">作为参照：一个 70 亿参数的语言模型，大约是这四个加起来的 <b>1,200 倍</b>。</p>
+  </section>
+
+  <div class="entries" id="entries"></div>
+</main>
+
+<footer><div class="wrap">
+  <span>Copyright © 2026 narrastory · MIT 许可证</span>
+  <span>模型、训练代码和网页全部开源 · <a href="https://github.com/narrastory/ming-board-game-room" target="_blank" rel="noopener">github.com/narrastory/ming-board-game-room</a></span>
+</div></footer>
+
+<script>
+const games = [
+  { key: 'reversi', name: '黑白棋', detail: '8 × 8 · 翻转棋子，争夺盘面', model: 'Ming-Reversi h1', params: 838998, wan: '84', size: '1.9', think: '黑方走：AI 在 4 个落点中挑出了最好的一个' },
+  { key: 'gomoku', name: '五子棋', detail: '15 × 15 · 落子交叉点，连成五子', model: 'Ming-Gomoku', params: 1490700, wan: '149', size: '6.7', think: '黑方走：AI 正在比较几个候选点' },
+  { key: 'xiangqi', name: '中国象棋', detail: '9 × 10 · 楚河汉界，将死对方', model: 'Ming-Xiangqi', params: 2937527, wan: '294', size: '12.0', think: '红方走：AI 推荐马八进七' },
+  { key: 'quoridor', name: '步步为营', detail: '9 × 9 · 筑墙拦路，先到对岸者胜', model: 'Ming-Quoridor', params: 631010, wan: '63', size: '3.1', think: '白方走：AI 在走兵和放墙之间权衡' },
+];
+const maxParams = Math.max(...games.map(g => g.params));
+
+/* ---------- reversi: replay the hub's sample record ---------- */
+function reversi() {
+  const b = Array(64).fill(0); // 1 black, 2 white; index = row*8+col, row 0 = rank 1 (top)
+  const at = s => (Number(s[1]) - 1) * 8 + (s.charCodeAt(0) - 97);
+  b[at('d4')] = 2; b[at('e5')] = 2; b[at('e4')] = 1; b[at('d5')] = 1;
+  const dirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  const flips = (i, p) => {
+    if (b[i]) return [];
+    const out = [], r0 = i >> 3, c0 = i & 7;
+    for (const [dr, dc] of dirs) {
+      const line = []; let r = r0 + dr, c = c0 + dc;
+      while (r >= 0 && r < 8 && c >= 0 && c < 8 && b[r * 8 + c] === 3 - p) { line.push(r * 8 + c); r += dr; c += dc; }
+      if (line.length && r >= 0 && r < 8 && c >= 0 && c < 8 && b[r * 8 + c] === p) out.push(...line);
+    }
+    return out;
+  };
+  const legal = p => b.map((_, i) => i).filter(i => flips(i, p).length);
+  let p = 1;
+  for (const m of 'd3c3f5d2d1e3b2g6f4d6c5f3g3c2f6e2c7g5h4h3'.match(/../g)) {
+    if (!legal(p).length) p = 3 - p;
+    const i = at(m); flips(i, p).forEach(j => b[j] = p); b[i] = p; p = 3 - p;
+  }
+  if (!legal(p).length) p = 3 - p;
+  const moves = legal(p);
+  const values = [57, 52, 49, 44, 41, 38, 36, 33];
+  const marks = new Map(moves.slice(0, 4).map((sq, k) => [sq, { v: values[k], best: k === 0, i: k }]));
+  let html = '<div class="rv">';
+  for (let i = 0; i < 64; i++) {
+    const dark = ((i >> 3) + (i & 7)) % 2;
+    const m = marks.get(i);
+    html += `<span class="${dark ? 'd' : ''}">${b[i] ? `<i class="disc ${b[i] === 1 ? 'b' : 'w'}"></i>` : ''}${m ? `<em class="mk${m.best ? ' best' : ''}" style="--i:${m.i}">${m.v}%</em>` : ''}</span>`;
+  }
+  return html + '</div>';
+}
+
+/* ---------- shared svg helpers ---------- */
+const wood = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--wood-1)"/><stop offset="1" stop-color="var(--wood-2)"/></linearGradient></defs>`;
+function pill(x, y, text, best, i, size) {
+  const w = size * (text.length * .62 + .9), h = size * 1.45;
+  return `<g class="mk" style="--i:${i}"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${best ? 'var(--brass)' : 'var(--ivory)'}" stroke="var(--wood-line)" stroke-width="${size * .08}"/>` +
+    `<text x="${x}" y="${y + size * .36}" font-size="${size}" text-anchor="middle" fill="${best ? 'var(--brass-ink)' : 'var(--ink)'}">${text}</text></g>`;
+}
+
+/* ---------- gomoku ---------- */
+function gomoku() {
+  const rec = 'H8 I9 I8 J8 G7 I7 H7 G9 H9 K8 G8 F8 F7 I6 H6 H5'.split(' ');
+  const S = 10, O = 10, X = c => O + c * S;
+  const pos = s => [s.charCodeAt(0) - 65, Number(s.slice(1)) - 1];
+  let svg = `<svg viewBox="0 0 160 160" width="226" height="226" role="img" aria-label="五子棋示例局面">${wood('gw')}<rect width="160" height="160" rx="2" fill="url(#gw)"/>`;
+  for (let k = 0; k < 15; k++) svg += `<line x1="${X(0)}" y1="${X(k)}" x2="${X(14)}" y2="${X(k)}" stroke="var(--wood-line)" stroke-width=".4"/><line x1="${X(k)}" y1="${X(0)}" x2="${X(k)}" y2="${X(14)}" stroke="var(--wood-line)" stroke-width=".4"/>`;
+  for (const [c, r] of [[3,3],[11,3],[7,7],[3,11],[11,11]]) svg += `<circle cx="${X(c)}" cy="${X(r)}" r="1" fill="var(--wood-line)"/>`;
+  rec.forEach((s, n) => { const [c, r] = pos(s); svg += `<circle cx="${X(c)}" cy="${X(r)}" r="4.3" fill="${n % 2 ? 'var(--ivory)' : 'var(--ink)'}"/>`; });
+  [['G6', 61, true], ['J6', 54], ['F6', 48], ['G10', 45]].forEach(([s, v, best], i) => { const [c, r] = pos(s); svg += pill(X(c), X(r), v + '%', best, i, 5.6); });
+  return svg + '</svg>';
+}
+
+/* ---------- xiangqi: start position + the hub's sample moves ---------- */
+function xiangqi() {
+  const rows = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR'.split('/');
+  const g = rows.map(r => { const out = []; for (const ch of r) /\d/.test(ch) ? out.push(...Array(+ch).fill('')) : out.push(ch); return out; });
+  const sq = s => [s.charCodeAt(0) - 97, 9 - Number(s[1])]; // [col, row] with row 0 = black's back rank
+  for (const m of 'h2e2 h9g7 h0g2 i9h9 i0h0 g6g5 h0h6 b9c7'.split(' ')) {
+    const [c1, r1] = sq(m.slice(0, 2)), [c2, r2] = sq(m.slice(2));
+    g[r2][c2] = g[r1][c1]; g[r1][c1] = '';
+  }
+  const names = { K: '帅', A: '仕', B: '相', N: '马', R: '车', C: '炮', P: '兵', k: '将', a: '士', b: '象', n: '马', r: '车', c: '炮', p: '卒' };
+  const S = 10, O = 6, X = c => O + c * S;
+  let svg = `<svg viewBox="0 0 92 102" width="204" height="226" role="img" aria-label="中国象棋示例局面">${wood('xw')}<rect width="92" height="102" rx="2" fill="url(#xw)"/>`;
+  const L = (a, b, c, d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--wood-line)" stroke-width=".45"/>`;
+  for (let r = 0; r < 10; r++) svg += L(X(0), X(r), X(8), X(r));
+  for (let c = 0; c < 9; c++) svg += c === 0 || c === 8 ? L(X(c), X(0), X(c), X(9)) : L(X(c), X(0), X(c), X(4)) + L(X(c), X(5), X(c), X(9));
+  svg += L(X(3), X(0), X(5), X(2)) + L(X(5), X(0), X(3), X(2)) + L(X(3), X(7), X(5), X(9)) + L(X(5), X(7), X(3), X(9));
+  svg += `<text x="${X(1.5)}" y="${X(4.5) + 1.6}" font-size="4.4" fill="var(--wood-line)" opacity=".7" font-family="Noto Serif SC">楚 河</text><text x="${X(5.5)}" y="${X(4.5) + 1.6}" font-size="4.4" fill="var(--wood-line)" opacity=".7" font-family="Noto Serif SC">漢 界</text>`;
+  // arrow for the best move b0c2 (under the pieces' labels, over the board)
+  const [ac1, ar1] = sq('b0'), [ac2, ar2] = sq('c2');
+  svg += `<defs><marker id="ah" viewBox="0 0 6 6" refX="4" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="var(--brass)"/></marker></defs>`;
+  for (let r = 0; r < 10; r++) for (let c = 0; c < 9; c++) {
+    const p = g[r][c]; if (!p) continue;
+    const red = p === p.toUpperCase();
+    svg += `<circle cx="${X(c)}" cy="${X(r)}" r="4.4" fill="#f3e6c8" stroke="${red ? 'var(--red-piece)' : '#2a2a2a'}" stroke-width=".5"/><text x="${X(c)}" y="${X(r) + 1.75}" font-size="5" text-anchor="middle" font-family="Noto Serif SC" font-weight="700" fill="${red ? 'var(--red-piece)' : '#1c1c1c'}">${names[p]}</text>`;
+  }
+  svg += `<g class="mk" style="--i:0"><line x1="${X(ac1)}" y1="${X(ar1)}" x2="${X(ac2) - 0.9}" y2="${X(ar2) + 2.6}" stroke="var(--brass)" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/></g>`;
+  [['c2', 55, true], ['g4', 52], ['g6', 50]].forEach(([s, v, best], i) => { const [c, r] = sq(s); svg += pill(X(c), X(r), v + '%', best, i + 1, 4.6); });
+  return svg + '</svg>';
+}
+
+/* ---------- quoridor: hub sample record, shown with north (black) at the bottom ---------- */
+function quoridor() {
+  const rec = 'e8 e2 e6h d2 e5v f3v e3h d5v e7h d4h c3h b5v f8 c2 g8 b2 g7'.split(' ');
+  const pawns = [[0, 4], [8, 4]]; const walls = [];
+  rec.forEach((m, n) => {
+    const col = m.charCodeAt(0) - 97, rank = Number(m[1]);
+    if (m.length === 2) pawns[n % 2] = [9 - rank, col];
+    else walls.push({ r: 8 - rank, c: col, h: m[2] === 'h' });
+  });
+  const flipSq = ([r, c]) => [8 - r, 8 - c];
+  let svg = `<svg viewBox="-1.5 -1.5 47 47" width="226" height="226" role="img" aria-label="步步为营示例局面">${wood('qw')}<rect x="-1.5" y="-1.5" width="47" height="47" rx=".6" fill="url(#qw)"/>`;
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) svg += `<rect x="${5 * c}" y="${5 * r}" width="4" height="4" rx=".25" fill="var(--cell)"/>`;
+  svg += `<rect x="0" y="-1.1" width="44" height=".5" fill="var(--ivory)"/><rect x="0" y="44.6" width="44" height=".5" fill="var(--ink)"/>`;
+  for (const w of walls) {
+    const k = 7 - w.r, j = 7 - w.c;
+    svg += w.h ? `<rect x="${5 * j + .1}" y="${5 * k + 4}" width="8.8" height="1" rx=".2" fill="#2b1d10"/>` : `<rect x="${5 * j + 4}" y="${5 * k + .1}" width="1" height="8.8" rx=".2" fill="#2b1d10"/>`;
+  }
+  pawns.forEach((p, n) => { const [r, c] = flipSq(p); svg += `<circle cx="${5 * c + 2}" cy="${5 * r + 2}" r="1.5" fill="${n ? 'var(--ivory)' : 'var(--ink)'}" stroke="${n ? '#8a7a5a' : 'none'}" stroke-width=".15"/>`; });
+  // white (south) to move: candidate pawn steps and one wall
+  const step = (name, v, best, i) => { const rank = Number(name[1]), col = name.charCodeAt(0) - 97; const [r, c] = flipSq([9 - rank, col]); return pill(5 * c + 2, 5 * r + 2, v + '%', best, i, 1.9); };
+  svg += step('b3', 58, true, 0) + step('a2', 47, false, 2);
+  const wr = 8 - 6, wc = 'f'.charCodeAt(0) - 97, wk = 7 - wr, wj = 7 - wc; // a horizontal wall at f6h
+  svg += `<g class="mk" style="--i:1"><rect x="${5 * wj + .1}" y="${5 * wk + 4}" width="8.8" height="1" rx=".2" fill="var(--brass)" opacity=".55"/></g>` + pill(5 * wj + 4.5, 5 * wk + 4.5, '53%', false, 1, 1.9);
+  return svg + '</svg>';
+}
+
+const draw = { reversi, gomoku, xiangqi, quoridor };
+document.getElementById('entries').innerHTML = games.map(g => `
+  <a class="entry" href="#${g.key}" aria-label="${g.name}">
+    <div class="thumb" aria-hidden="true">${draw[g.key]()}</div>
+    <div class="cap">
+      <div class="cap-head"><h2>${g.name}</h2><span class="arrow" aria-hidden="true">↗</span></div>
+      <p>${g.detail}</p>
+      <span class="modes">对战 AI · 棋局分析 · 双人对战</span>
+      <div class="model">
+        <div class="model-id num"><code>${g.model}</code><span class="dot">·</span><span>${g.wan} 万参数</span><span class="dot">·</span><span>${g.size} MB</span></div>
+        <div class="bar" title="参数量，以四个模型中最大的为满格"><i style="width:${(g.params / maxParams * 100).toFixed(1)}%"></i></div>
+        <span class="thinking-line">${g.think}</span>
+      </div>
+    </div>
+  </a>`).join('');
+document.querySelectorAll('.entry').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>

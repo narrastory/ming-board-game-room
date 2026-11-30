@@ -1,7 +1,34 @@
 let context: AudioContext | undefined;
 let unlocked: Promise<void> | undefined;
+const listeners = new Set<() => void>();
+let soundOn = true;
+try {
+  soundOn = localStorage.getItem('sound') !== 'off';
+} catch {
+  // Storage can be unavailable in a private or embedded browser.
+}
+
+export function isSoundOn() { return soundOn; }
+
+export function setSoundOn(on: boolean) {
+  if (soundOn === on) return;
+  soundOn = on;
+  try {
+    localStorage.setItem('sound', on ? 'on' : 'off');
+  } catch {
+    // Keep the preference for the current session.
+  }
+  if (on) unlockAudio();
+  listeners.forEach(listener => listener());
+}
+
+export function subscribeSound(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
 
 export function unlockAudio() {
+  if (!soundOn) return;
   try {
     context ??= new AudioContext();
     if (context.state === 'suspended') unlocked = context.resume().catch(() => undefined);
@@ -23,9 +50,9 @@ function tone(audio: AudioContext, frequency: number, volume: number, start: num
 
 function withAudio(play: (audio: AudioContext) => void) {
   const audio = context;
-  if (!audio) return;
+  if (!soundOn || !audio) return;
   if (audio.state === 'running') play(audio);
-  else void unlocked?.then(() => { if (audio.state === 'running') play(audio); });
+  else void unlocked?.then(() => { if (soundOn && audio.state === 'running') play(audio); });
 }
 
 function moveSound(audio: AudioContext) {
@@ -48,9 +75,25 @@ function moveSound(audio: AudioContext) {
 
 export function playMoveSound() { withAudio(moveSound); }
 
-export function playEndSound() {
+export function playEndSound(kind: 'win' | 'loss' | 'neutral') {
   withAudio(audio => {
-    tone(audio, 523, 0.1, audio.currentTime, 0.25);
-    tone(audio, 659, 0.1, audio.currentTime + 0.08, 0.25);
+    const start = audio.currentTime;
+    if (kind === 'win') {
+      tone(audio, 523, 0.1, start, 0.25);
+      tone(audio, 659, 0.1, start + 0.08, 0.25);
+    } else if (kind === 'loss') {
+      tone(audio, 392, 0.07, start, 0.3);
+      tone(audio, 330, 0.07, start + 0.10, 0.3);
+    } else {
+      tone(audio, 440, 0.07, start, 0.3);
+    }
+  });
+}
+
+export function playCheckSound() {
+  withAudio(audio => {
+    const start = audio.currentTime + 0.06;
+    tone(audio, 880, 0.06, start, 0.06);
+    tone(audio, 880, 0.06, start + 0.09, 0.06);
   });
 }

@@ -1,21 +1,34 @@
 /* Board on the left, a ruled side column on the right. */
 .play {
   /* The board column is as wide as the screen height allows, so the whole board is visible without scrolling. */
-  --board: clamp(360px, calc(100dvh - 200px), 640px);
-  display: grid; grid-template-columns: minmax(0, var(--board)) minmax(300px, 380px);
+  --board-column: clamp(360px, calc(100dvh - 200px), 640px);
+  --board: var(--board-column);
+  display: grid; grid-template-columns: minmax(0, var(--board-column)) minmax(300px, 380px);
   grid-template-areas: 'board score' 'board side'; grid-template-rows: auto 1fr;
   justify-content: center; align-items: start; column-gap: clamp(32px, 5vw, 72px);
 }
 .play > .scoreboard { grid-area: score; margin-bottom: 20px; }
-.play-board { grid-area: board; position: sticky; top: 16px; display: grid; gap: 10px; min-width: 0; }
+.play-board { grid-area: board; position: sticky; top: 16px; display: grid; gap: 10px; min-width: 0; width: 100%; max-width: var(--board); justify-self: center; }
 .analysis-page .play { --board: clamp(360px, calc(100dvh - 250px), 640px); }
 .side { grid-area: side; min-width: 0; }
+
+@media (max-width: 760px), (hover: none) and (max-width: 768px) {
+  .play { grid-template: 'score' auto 'board' auto 'side' auto / minmax(0, 1fr); gap: 16px; }
+  .play > .scoreboard { margin-bottom: 0; }
+  .play-board { position: static; max-width: none; }
+}
 
 /* Sections are separated by drawn lines, like the board; no boxes. */
 .section { padding: 20px 0; border-top: 1px solid var(--rule); }
 .section > h2 { font-size: var(--step--1); font-weight: 500; color: var(--mist); margin-bottom: 12px; }
 .section > h2 + .hint-text { margin-top: -6px; }
 .hint-text { color: var(--mist); font-size: var(--step--1); margin-top: 8px; }
+.settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.settings-heading h2 { font-size: var(--step--1); color: var(--mist); font-weight: 500; }
+.settings-heading .btn { min-height: 30px; padding: 4px 8px; }
+.settings-summary { color: var(--ivory); font-size: var(--step-0); }
+.settings-summary span { color: var(--mist-2); }
+.settings-note { margin: 0 0 12px; }
 
 /* ---------- scoreboard ---------- */
 .scoreboard { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
@@ -73,6 +86,17 @@
 /* ---------- navigator under the board ---------- */
 .navigator { display: flex; align-items: center; justify-content: center; gap: 6px; padding-left: 22px; }
 .ply { min-width: 9em; text-align: center; color: var(--mist); }
+.navigator-end { display: flex; align-items: center; gap: 6px; }
+.navigator-end::before { content: ''; width: 1px; height: 20px; background: var(--rule); }
+.flip-row { display: flex; justify-content: flex-end; }
+.board-toast.action.branch-toast {
+  left: calc(50% + var(--coord, 0px) / 2); top: auto; bottom: 12px; translate: -50% 0;
+  display: flex; align-items: center; text-align: left; padding: 8px 12px;
+  font-size: var(--step--1);
+}
+.branch-toast .btn { flex-shrink: 0; }
+.dialog:has(.over-actions) { width: min(460px, calc(100vw - 32px)); }
+.dialog .over-actions .btn { padding-inline: 12px; }
 
 /* ---------- loading ---------- */
 .loading { display: grid; gap: 8px; text-align: left; min-width: min(320px, 70vw); }
@@ -80,7 +104,12 @@
 .loading .bar span { display: block; height: 100%; background: var(--brass); transition: width .2s linear; }
 .loading .bar .indeterminate { width: 30%; animation: slide 1.2s ease-in-out infinite; }
 .loading.failed .btn { justify-self: start; }
-.loader-toast { text-align: left; }
+.board-toast.loader-toast { text-align: left; max-width: calc(100% - var(--coord) - 24px); }
+.loader-toast .loading { min-width: 0; }
+.loader-toast .loading p { overflow-wrap: anywhere; }
+.engine-board { position: relative; min-width: 0; }
+.engine-board > [inert] { filter: brightness(.62); }
+.engine-board > .loader-toast { --coord: 0px; }
 .engine-ready { display: flex; align-items: center; gap: 10px; color: var(--mist); }
 .engine-ready .disc { width: 10px; height: 10px; background: var(--brass); }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }

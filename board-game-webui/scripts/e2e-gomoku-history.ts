@@ -38,12 +38,14 @@ try {
     await page.setViewportSize({ width, height });
     await page.getByRole('button', { name: 'New game', exact: true }).click();
     const measure = () => page.evaluate(() => {
-      const button = document.querySelector('.gomoku-page .side .btn-row .primary')!;
+      const button = document.querySelector('.gomoku-page .side > .btn-row')!;
       const board = document.querySelector('.gomoku-grid')!.getBoundingClientRect();
       const root = document.documentElement;
       return { height: root.scrollHeight, width: root.clientWidth, buttonY: button.getBoundingClientRect().bottom, x: board.x, y: board.y, size: board.width };
     });
     const opening = await measure();
+    const historySection = page.locator('.gomoku-history');
+    const openingHistoryHeight = await historySection.evaluate(section => section.clientHeight);
     const history = page.locator('.gomoku-record');
     for (const [index, square] of black.slice(0, 27).entries()) {
       await page.locator(`.gomoku-grid [data-point="${square}"]`).click();
@@ -51,7 +53,14 @@ try {
       if (index === 2) {
         assert.ok(await history.evaluate(list => list.scrollHeight <= list.clientHeight + 1),
           'Six moves should fit without clipping the first row');
+        assert.ok(await historySection.evaluate(section => section.clientHeight) > openingHistoryHeight);
         await page.screenshot({ path: `shots/gomoku/review-ai-${width}x${height}.png` });
+        await page.getByRole('button', { name: 'Adjust', exact: true }).click();
+        await page.getByRole('radiogroup', { name: 'You play' }).waitFor();
+        const expanded = await measure();
+        assert.equal(expanded.height, height, 'Expanded settings should stay inside the desktop frame');
+        assert.ok(expanded.buttonY <= height);
+        await page.getByRole('button', { name: 'Done', exact: true }).click();
       }
     }
     const full = await measure();

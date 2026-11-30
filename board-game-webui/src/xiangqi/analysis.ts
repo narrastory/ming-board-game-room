@@ -1,10 +1,14 @@
 import { moveFrom, moveTo, parseIccs, squareName, type Move } from './actions';
 import { fromFen, play, START_FEN, type Position } from './board';
 import { formatMove } from './notation';
-import type { SearchInfo } from './search';
+import type { SearchInfo, SearchOptions } from './search';
 import type { XiangqiPreview } from './XiangqiBoard';
 
-export const defaultCandidateCount = 8;
+export const ANALYSIS_VISITS = 256;
+export const analysisOptions = (limit: number): SearchOptions => ({
+  sims: limit + 1, rootVisitLimit: limit, timeMs: Infinity, allCandidates: true,
+});
+
 export const positionKey = (position: Position) => position.moves.join(',');
 export const sideName = (side: Position['turn']) => 'xiangqi.' + side;
 

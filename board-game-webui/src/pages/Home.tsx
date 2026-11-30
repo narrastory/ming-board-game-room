@@ -2,17 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Board } from '../components/board/Board';
+import { HOME_MODES } from '../config';
 import { BLACK, squareName } from '../engine/board';
 import { useGame } from '../game/useGame';
 import '../styles/home.css';
 
 /* The four ways to play are the four legal opening moves for black. */
-const modes = [
-  { square: 19, path: 'ai' },        // d3
-  { square: 26, path: 'analysis' },  // c4
-  { square: 37, path: 'pvp' },       // f5
-  { square: 44, path: 'learn' },     // e6
-] as const;
+const squares = { ai: 19, analysis: 26, pvp: 37, learn: 44 };
+const modes = HOME_MODES.map(path => ({ path, square: squares[path] }));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export default function Home() {
@@ -42,7 +39,7 @@ export default function Home() {
           preview={opening && hover !== null ? [{ square: hover, side: BLACK }] : undefined} />
       </div>
       <div className="home-text">
-        <h1>{t('site.name')}</h1>
+        <h1>{t('site.shortName')}</h1>
         <p className="lede">{t('home.lede')}</p>
         <nav aria-label={t('home.modes')}>
           <ul className="modes">

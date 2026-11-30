@@ -5,13 +5,18 @@ import { stoneColor, type Frame } from '../../game/state';
 import { Board } from './Board';
 import type { ComponentProps, ReactNode } from 'react';
 
-interface Props extends ComponentProps<typeof Board> { passedSide?: number }
+interface Props extends ComponentProps<typeof Board> { passedSide?: number; humanSide?: number }
 
 /** The playing board plus the transient "X passes" notice. */
-export function GameBoard({ passedSide, ...props }: Props) {
+export function GameBoard({ passedSide, humanSide, ...props }: Props) {
   const { t } = useTranslation();
-  return <Board {...props} overlay={passedSide === undefined ? props.overlay :
-    <div className="board-toast" role="status">{t('common.pass', { side: t('common.' + stoneColor(passedSide)) })}</div>} />;
+  return <Board {...props} overlay={<>
+    {props.overlay}
+    {passedSide !== undefined && <div className="board-toast" role="status">
+      {humanSide === undefined ? t('common.pass', { side: t('common.' + stoneColor(passedSide)) })
+        : t(passedSide === humanSide ? 'ai.youPass' : 'ai.aiPass')}
+    </div>}
+  </>} />;
 }
 
 /** Disc counts as large numerals; the side to move is underlined in brass. */

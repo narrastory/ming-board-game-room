@@ -14,7 +14,7 @@ try {
   const record = 'd3c3f5d2d1e3b2g6f4d6c5f3g3c2f6e2c7g5h4h3b1b6f1a1b4d8b3h5c1g4f2a3h6h7a4g7a7e1f7a2c4b5a6e7';
   const beginImport = async () => {
     await page.getByRole('button', { name: 'Import', exact: true }).click();
-    await page.getByLabel('Move record').fill(record);
+    await page.getByLabel('Paste a game record').fill(record);
     await page.getByRole('dialog').getByRole('button', { name: 'Import', exact: true }).click();
   };
   await beginImport();

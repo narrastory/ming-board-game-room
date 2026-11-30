@@ -1,17 +1,24 @@
-import { ArrowDownUp, ClipboardCopy, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowDownUp, ChartLine, ClipboardCopy, RotateCcw, Undo2 } from 'lucide-react';
 import { Slider } from 'radix-ui';
-import { lazy, Suspense, useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { playEndSound, playMoveSound } from '../audio/sound';
-import { MoveNavigator } from '../components/board/MoveNavigator';
-import { EngineLine } from '../components/EngineLoader';
+import { CandidatePanel, CandidateStats, ScoreNumber, ScorePanel, TrendPanel } from '../components/AnalysisSections';
+import { MoveNavigator, useMoveShortcuts } from '../components/board/MoveNavigator';
+import { BranchToast } from '../components/BranchToast';
+import { EngineBoard, EngineReady } from '../components/EngineLoader';
 import { PageHeader } from '../components/layout/AppShell';
+import { PlaySettings, SettingsSummary } from '../components/PlaySettings';
 import { Modal } from '../components/ui/Modal';
+import { HOME_MODES } from '../config';
 import { levels } from '../engine/levels';
 import { useQuoridorEngine } from '../engine/loader';
+import { precedingAnalysis } from '../game/analysis';
+import { useAnalysisReview } from '../game/useAnalysisReview';
+import { useBranchUndo } from '../game/useBranchUndo';
 import { actionName, parseAction, sideIndex, type Action, type Player } from './actions';
-import { exportRecord, importRecord, mergeAnalysisResult, positionKey, pruneAnalysisResults, variation, winRate } from './analysis';
+import { ANALYSIS_VISITS, analysisOptions, candidateLabel, exportRecord, importRecord, mergeAnalysisResult, positionKey, pruneAnalysisResults, variation, winRate } from './analysis';
 import { goalDistance, initial, play, type Position } from './board';
 import { QuoridorBoard, WallIntentText, type Intent, type Mark } from './QuoridorBoard';
 import { ActionLabel, QuoridorRecord } from './QuoridorRecord';
@@ -20,15 +27,12 @@ import '../styles/home.css';
 import '../styles/analysis.css';
 
 const opening = initial();
-const modes = ([
-  ['ai', 'e8'], ['pvp', 'd9'], ['learn', 'f9'], ['analysis', 'd1h'],
-] as const).map(([route, move]) => ({ route, action: parseAction(move) }));
+const movesByMode = { ai: 'e8', analysis: 'd1h', pvp: 'd9', learn: 'f9' };
+const modes = HOME_MODES.map(route => ({ route, action: parseAction(movesByMode[route]) }));
 const openingChoices = modes.map(({ action }) => ({ action, step: 0 }));
 const allowOpening = (action: Action) => modes.some(mode => mode.action === action);
 const players = ['north', 'south'] as const;
 const sideKey = (side: Player) => side === 'north' ? 'quoridor.black' : 'quoridor.white';
-const Trend = lazy(() => import('../components/AnalysisTrend'));
-const defaultVisits = 512;
 
 export function QuoridorHome() {
   const { t } = useTranslation(), navigate = useNavigate();
@@ -61,6 +65,8 @@ function Scoreboard({ board, intent, resultTitle, human, thinking, hint }: {
   human?: Player; thinking?: boolean; hint?: boolean;
 }) {
   const { t } = useTranslation();
+  const status = board.winner ? t(resultTitle) : thinking ? t('ai.thinking') : human === board.turn ? t('ai.yourTurn') :
+    t('quoridor.toMove', { side: t(sideKey(board.turn)) });
   return <div className="scoreboard">
     {players.map(side => {
       const n = board.stock[sideIndex(side)];
@@ -77,8 +83,7 @@ function Scoreboard({ board, intent, resultTitle, human, thinking, hint }: {
       </div>;
     })}
     <p className={'turn' + (thinking ? ' thinking' : '')} aria-live="polite">
-      {intent?.kind === 'wall' ? <WallIntentText intent={intent} turn={board.turn} /> :
-        board.winner ? t(resultTitle) : thinking ? t('ai.thinking') : t('quoridor.toMove', { side: t(sideKey(board.turn)) })}
+      {intent?.kind === 'wall' ? <WallIntentText intent={intent} turn={board.turn} /> : status}
       {hint && !intent && !board.winner && !thinking && board.moves.length < 2 && <span className="quoridor-opening-hint">
         <span className="quoridor-pointer-hint">{t('quoridor.hint')}</span>
         <span className="quoridor-touch-hint">{t('quoridor.touchHint')}</span>
@@ -104,6 +109,7 @@ function SearchSlider({ id, title, label, value, min, max, step, ticks, onChange
 
 export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const { t } = useTranslation();
+  const goTo = useNavigate();
   const ai = mode === 'ai', analysis = mode === 'analysis';
   const load = useQuoridorEngine(ai || analysis);
   const engine = load.state.phase === 'ready' ? load.state.engine : undefined;
@@ -121,8 +127,8 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const [results, setResults] = useState<Record<string, SearchInfo>>({});
   const [paused, setPaused] = useState(false);
   const [analysing, setAnalysing] = useState(false);
-  const [visitSetting, setVisitSetting] = useState(defaultVisits);
-  const [visitTarget, setVisitTarget] = useState(defaultVisits);
+  const [visitSetting, setVisitSetting] = useState(ANALYSIS_VISITS);
+  const [visitTarget, setVisitTarget] = useState(ANALYSIS_VISITS);
   const [showAll, setShowAll] = useState(false);
   const [pointed, setPointed] = useState<Action | null>(null);
   const [focused, setFocused] = useState<Action | null>(null);
@@ -130,6 +136,8 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
   const [draft, setDraft] = useState('');
   const [importError, setImportError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
+  const branchUndo = useBranchUndo<{ frames: Position[]; results: Record<string, SearchInfo> }>();
+  const { review, clearReview } = useAnalysisReview(analysis, loadRecord);
   const board = frames[cursor], total = frames.length - 1, key = positionKey(board);
   const info = results[key], ready = Boolean(engine && !failed);
   const aiTurn = ai && board.turn !== human && !board.winner;
@@ -139,19 +147,34 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
     setPointed(null); setFocused(null); setIntent(null); setCopyStatus('');
   }
   function reset(next: Position[] = [opening], side = human) {
+    branchUndo.clear(); clearReview();
     setFrames(next); setCursor(next.length - 1); setHuman(side);
     setDismissed(false); setFailed(false); setConfirmSide(null); setConfirmReset(false);
     setResults({}); setPaused(false); setAnalysing(false); setShowAll(false);
     clearPreview();
   }
   function apply(a: Action) {
+    if (analysis && a === frames[cursor + 1]?.moves[cursor]) {
+      navigate(cursor + 1);
+      return;
+    }
     const next = play(board, a);
     if (!next) return;
+    if (analysis && cursor < total) branchUndo.remember({ frames, results }, cursor, total - cursor);
+    else branchUndo.clear();
     const line = [...frames.slice(0, cursor + 1), next];
     setFrames(line); setCursor(cursor + 1); setAnalysing(false);
     if (analysis) setResults(previous => pruneAnalysisResults(previous, line));
     clearPreview();
-    if (next.winner) playEndSound(); else playMoveSound();
+    if (next.winner) playEndSound(ai ? next.winner === human ? 'win' : 'loss' : 'neutral');
+    else playMoveSound();
+  }
+  function undoBranch() {
+    const ply = branchUndo.branch?.ply;
+    const previous = branchUndo.restore();
+    if (!previous || ply === undefined) return;
+    setFrames(previous.frames); setResults(previous.results); setCursor(ply); setAnalysing(false);
+    clearPreview();
   }
   function undo() {
     const ply = Math.max(floor, cursor - (ai && board.turn === human ? 2 : 1));
@@ -159,23 +182,28 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
     clearPreview();
   }
   function navigate(ply: number) {
-    setCursor(Math.min(total, Math.max(0, ply))); setAnalysing(false); clearPreview();
+    const next = Math.min(total, Math.max(0, ply));
+    if (next === cursor) return;
+    branchUndo.clear();
+    setCursor(next); setAnalysing(false); clearPreview();
   }
-  const browse = useEffectEvent(navigate);
+  useMoveShortcuts(cursor, total, navigate, analysis);
 
   const applyAI = useEffectEvent(apply);
+  const playSettings = useEffectEvent(() => ({ level: levels[level], time }));
   useEffect(() => {
     if (!aiTurn || !engine || failed) return;
+    const { level, time } = playSettings();
     let stale = false;
-    const request = engine.search({ moves: board.moves }, playSearchOptions(levels[level], time));
+    const request = engine.search({ moves: board.moves }, playSearchOptions(level, time));
     void request.promise.then(result => {
       if (stale) return;
-      const move = choosePlayMove(board, result, levels[level]);
+      const move = choosePlayMove(board, result, level);
       if (move !== null && play(board, move)) applyAI(move);
       else setFailed(true);
     }, () => { if (!stale) setFailed(true); });
     return () => { stale = true; engine.stop(request.id); };
-  }, [engine, board, failed, aiTurn, level, time]);
+  }, [engine, board, failed, aiTurn]);
 
   const cached = useEffectEvent(() => results[key]);
   useEffect(() => {
@@ -186,7 +214,7 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
     const update = (result: SearchInfo) => {
       if (!stale) setResults(old => mergeAnalysisResult(old, key, result));
     };
-    const request = engine.search({ moves: board.moves }, { sims: visitTarget, rootVisitLimit: visitTarget, timeMs: Infinity }, update);
+    const request = engine.search({ moves: board.moves }, analysisOptions(visitTarget), update);
     const timer = window.setTimeout(() => { if (!stale) setAnalysing(true); }, 0);
     void request.promise.then(result => {
       window.clearTimeout(timer);
@@ -198,44 +226,43 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
     return () => { stale = true; window.clearTimeout(timer); engine.stop(request.id); };
   }, [analysis, engine, board, key, paused, failed, visitTarget]);
 
-  useEffect(() => {
-    if (!analysis) return;
-    function keydown(event: KeyboardEvent) {
-      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey ||
-          (event.target as Element | null)?.closest?.('input, textarea, [role="dialog"], [role="slider"], .quoridor-grid')) return;
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault();
-        browse(cursor + (event.key === 'ArrowLeft' ? -1 : 1));
-      }
-    }
-    window.addEventListener('keydown', keydown);
-    return () => window.removeEventListener('keydown', keydown);
-  }, [analysis, cursor]);
-
-  function importMoves() {
+  function loadRecord(record: string) {
     try {
-      reset(importRecord(draft)); setShowImport(false); setImportError('');
-    } catch (error) { setImportError((error as Error).message); }
+      reset(importRecord(record)); setShowImport(false); setImportError('');
+      return true;
+    } catch (error) {
+      setImportError((error as Error).message);
+      return false;
+    }
   }
   function copy() {
+    branchUndo.clear();
     if (!navigator.clipboard) { setCopyStatus('analysis.copyError'); return; }
     void navigator.clipboard.writeText(exportRecord(frames[total].moves))
       .then(() => setCopyStatus('analysis.copied'), () => setCopyStatus('analysis.copyError'));
   }
   const title = ai && board.winner ? board.winner === human ? 'over.youWin' : 'over.youLose' :
     board.winner === 'south' ? 'quoridor.whiteWins' : 'quoridor.blackWins';
-  const candidates = info?.moves.filter(candidate => candidate.visits || candidate.exact) ?? [];
-  const shown = showAll ? candidates : candidates.slice(0, 8);
-  const hoveredCandidate = shown.find(candidate => candidate.action === (pointed ?? focused));
-  const marks: Mark[] = (hoveredCandidate ? [hoveredCandidate] : candidates.slice(0, 3)).map(candidate => ({
-    action: candidate.action, label: String(winRate(candidate.value)), kind: candidate.action === info?.best ? 'best' : 'other',
+  const earlier = analysis && !info && !board.winner
+    ? precedingAnalysis(cursor, ply => results[positionKey(frames[ply])]) : undefined;
+  const displayBoard = earlier ? frames[earlier.ply] : board;
+  const displayInfo = info ?? earlier?.info;
+  const recommendations = displayInfo?.moves.filter(candidate => candidate.visits || candidate.exact) ?? [];
+  const candidates = recommendations.toSorted((a, b) => b.visits - a.visits);
+  const shortlistSize = 4;
+  const shown = showAll ? candidates : candidates.slice(0, shortlistSize);
+  const hoveredCandidate = earlier ? undefined : shown.find(candidate => candidate.action === (pointed ?? focused));
+  const marks: Mark[] = (earlier ? [] : hoveredCandidate ? [hoveredCandidate] : recommendations.slice(0, 3)).map(candidate => ({
+    action: candidate.action, label: candidateLabel(candidate.value), kind: candidate.action === info?.best ? 'best' : 'other',
   }));
   const ghosts = hoveredCandidate ? variation(board, hoveredCandidate.line, 4) : undefined;
-  const moverWin = info ? winRate(info.value) : null;
+  const moverWin = displayInfo ? winRate(displayInfo.value) : null;
   const black = board.winner ? board.winner === 'north' ? 100 : 0 :
-    moverWin === null ? null : board.turn === 'north' ? moverWin : 100 - moverWin;
-  const flip = <button type="button" className="btn icon quiet" aria-label={t('quoridor.flip')} title={t('quoridor.flip')}
-    aria-pressed={bottom === 'south'} onClick={() => setBottom(bottom === 'north' ? 'south' : 'north')}><ArrowDownUp size={18} /></button>;
+    moverWin === null ? null : displayBoard.turn === 'north' ? moverWin : 100 - moverWin;
+  const flip = <button type="button" className={'btn quiet' + (analysis ? ' icon' : '')}
+    aria-label={t('quoridor.flip')} title={t('quoridor.flip')} aria-pressed={bottom === 'south'} onClick={() => {
+      branchUndo.clear(); setBottom(bottom === 'north' ? 'south' : 'north');
+    }}><ArrowDownUp size={analysis ? 18 : 16} />{!analysis && t('quoridor.flip')}</button>;
   function retry(key: string) {
     return failed && <p role="alert" className="quoridor-retry">{t(key)} <button type="button" className="btn" onClick={() => setFailed(false)}>{t('ai.retry')}</button></p>;
   }
@@ -246,15 +273,19 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
       <Scoreboard board={board} intent={intent} resultTitle={title}
         human={ai ? human : undefined} thinking={Boolean(aiTurn && ready)} hint={!analysis} />
       <div className="play-board">
-        <QuoridorBoard position={board} bottom={ai ? human : bottom} onAction={apply} onIntent={setIntent}
-          disabled={Boolean(aiTurn || board.winner)} marks={analysis ? marks : undefined} preview={analysis ? ghosts : undefined} />
-        {!ai && <div className="quoridor-board-actions">
-          {analysis && <MoveNavigator cursor={cursor} total={total} onNavigate={navigate} />}{flip}
-        </div>}
+        <EngineBoard load={ai || analysis ? load : undefined} game="quoridor">
+          <QuoridorBoard position={board} bottom={ai ? human : bottom} onAction={apply} onIntent={setIntent}
+            disabled={Boolean(aiTurn || board.winner)} marks={analysis ? marks : undefined} preview={analysis ? ghosts : undefined}
+            overlay={<BranchToast branch={branchUndo.branch} onUndo={undoBranch} />} />
+        </EngineBoard>
+        {analysis && <MoveNavigator cursor={cursor} total={total} onNavigate={navigate} endAction={flip} />}
+        {mode === 'pvp' && <div className="flip-row">{flip}</div>}
       </div>
       <aside className="side">
-        {ai && !ready && <section className="section">{!engine && <EngineLine load={load} game="quoridor" />}{retry('ai.error')}</section>}
-        {ai && <>
+        {ai && failed && <section className="section">{retry('ai.error')}</section>}
+        {ai && <PlaySettings collapsed={cursor > 0} summary={<SettingsSummary items={[
+          t(human === 'north' ? 'ai.sideBlack' : 'ai.sideWhite'), t('ai.levels.' + levels[level]), t('ai.perMove', { n: time }),
+        ]} />}>
           <section className="section">
             <h2>{t('ai.youPlay')}</h2>
             <div className="choice" role="radiogroup" aria-label={t('ai.youPlay')}>
@@ -276,84 +307,94 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
           </section>
           <section className="section"><SearchSlider id="quoridor-time" title={t('ai.maxTime')} label={t('ai.seconds', { n: time })}
             value={time} min={1} max={30} step={1} ticks={[1, 10, 20, 30]} onChange={setTime} /></section>
-        </>}
+        </PlaySettings>}
         {analysis && <>
-          <section className="section"><h2>{t('analysis.winrate')}</h2>
-            {black === null ? <p className="muted">{t('analysis.empty')}</p> : <>
-              <div className="odds quoridor-odds num">
-                <span><i className="quoridor-pawn black" />{t('quoridor.black')} <strong>{black}%</strong></span>
-                <span><strong>{100 - black}%</strong> {t('quoridor.white')}<i className="quoridor-pawn white" /></span>
-              </div>
-              <div className="odds-bar" aria-hidden="true"><span style={{ width: black + '%' }} /></div>
-              {info?.solved && info.value > 0 && <p className="hint-text">{t('quoridor.proven')}</p>}
-            </>}
-          </section>
-          <section className="section"><h2>{t('analysis.candidates')}</h2>
-            {shown.length ? <>
-              <p className="quoridor-candidate-perspective">{t('quoridor.candidateScore', { side: t(sideKey(board.turn)) })}</p>
+          <ScorePanel title="analysis.winrate" previousPly={earlier?.ply} currentPly={cursor}
+            note={black === null ? t('analysis.empty') : info?.solved && info.value > 0 ? t('quoridor.proven') : undefined}>
+            <div className="odds quoridor-odds num">
+              <span><i className="quoridor-pawn black" />{t('quoridor.black')} <ScoreNumber value={black === null ? '—' : black + '%'} /></span>
+              <span><ScoreNumber value={black === null ? '—' : (100 - black) + '%'} /> {t('quoridor.white')}<i className="quoridor-pawn white" /></span>
+            </div>
+            <div className="odds-bar" aria-hidden="true" data-pending={black === null || undefined}>
+              {black !== null && <span style={{ width: black + '%' }} />}
+            </div>
+          </ScorePanel>
+          <CandidatePanel perspective={t('quoridor.candidateScore', { side: t(sideKey(displayBoard.turn)) })}
+            sorted={candidates.some(candidate => !candidate.exact)}
+            previousPly={shown.length ? earlier?.ply : undefined} controls={candidates.length > shortlistSize ?
+              <button type="button" className="btn" aria-expanded={showAll} aria-controls="quoridor-candidates" onClick={() => {
+                branchUndo.clear(); setShowAll(!showAll); setPointed(null); setFocused(null);
+              }}>
+                {t(showAll ? 'analysis.showTop' : 'analysis.showAll', { n: candidates.length })}
+              </button> : undefined}>
+            {shown.length ?
               <ul id="quoridor-candidates" className="candidates quoridor-candidates">
-                {shown.map((candidate, i) => <li key={candidate.action} data-move={candidate.action}
-                  className={(i === 0 ? 'top ' : '') + (hoveredCandidate === candidate ? 'previewing' : '')}
+                {shown.map(candidate => <li key={candidate.action} data-move={candidate.action}
+                  className={(candidate.action === displayInfo?.best ? 'top ' : '') + (hoveredCandidate === candidate ? 'previewing' : '')}
                   onPointerEnter={() => setPointed(candidate.action)} onPointerLeave={() => setPointed(null)}>
-                  <button type="button" onClick={() => apply(candidate.action)}
+                  <button type="button" className="candidate-move" onClick={() => apply(candidate.action)}
                     onFocus={() => setFocused(candidate.action)} onBlur={() => setFocused(null)}>
                     <span className="cand-sq"><ActionLabel action={candidate.action} /></span>
-                    <span className="cand-value num"><span>{winRate(candidate.value)}%</span>
-                      <small>{t('quoridor.visits', { n: candidate.visits })}</small></span>
-                    <span className="cand-line">{candidate.line.slice(1, 6).map((a, step) =>
-                      <span key={step}><ActionLabel action={a} />{' '}</span>)}{candidate.line.length > 6 ? '…' : ''}</span>
+                    <span className="cand-value num">{candidateLabel(candidate.value)}</span>
+                    <span className="cand-line" title={candidate.line.slice(0, 12).map(actionName).join(' ')}>
+                      {candidate.line.slice(1, 12).map((a, step) => <span key={step}><ActionLabel action={a} />{' '}</span>)}
+                      {candidate.line.length > 12 ? '…' : ''}</span>
+                    <CandidateStats visits={candidate.visits} maxVisits={candidates[0].visits} exact={candidate.exact} />
                   </button>
                 </li>)}
-              </ul>
-              {candidates.length > 8 && <button type="button" className="btn quoridor-candidate-toggle" aria-expanded={showAll}
-                aria-controls="quoridor-candidates" onClick={() => { setShowAll(!showAll); setPointed(null); setFocused(null); }}>
-                {t(showAll ? 'quoridor.showTop' : 'quoridor.showAll', { n: candidates.length })}
-              </button>}
-            </> : <p className="muted">{t('analysis.noMoves')}</p>}
-          </section>
-          {total > 1 && <Suspense fallback={null}><Trend title="quoridor.trendTitle" cursor={cursor} navigate={navigate}
-            points={frames.slice(1).map((frame, i) => {
+              </ul> : <p className="muted">{t(!info && !board.winner ? 'analysis.empty' : 'analysis.noMoves')}</p>}
+          </CandidatePanel>
+          <TrendPanel title="quoridor.trendTitle" cursor={cursor} navigate={navigate} review={review}
+            points={frames.map((frame, ply) => {
               const evaluation = results[positionKey(frame)];
               const rate = frame.winner ? frame.winner === 'north' ? 100 : 0 :
                 evaluation ? winRate(frame.turn === 'north' ? evaluation.value : -evaluation.value) : null;
-              return { ply: i + 1, winRate: rate };
-            })} /></Suspense>}
+              return { ply, winRate: rate, exact: Boolean(frame.winner || evaluation?.solved) };
+            })} />
         </>}
         <section className="section quoridor-history"><h2 id="quoridor-history-title">{t('common.history')}</h2>
           {total ? <QuoridorRecord moves={frames[total].moves} cursor={cursor} onNavigate={analysis ? navigate : undefined} /> :
-            <p className="muted">{t(mode === 'pvp' ? 'quoridor.pvpHint' : 'common.noMoves')}</p>}
+            <p className="muted">{t(mode === 'pvp' ? 'quoridor.noMoves' : 'common.noMoves')}</p>}
           {analysis && <div className="quoridor-record-actions">
-            <button type="button" className="btn" onClick={() => { setDraft(''); setImportError(''); setShowImport(true); }}>{t('analysis.import')}</button>
+            <button type="button" className="btn" onClick={() => {
+              branchUndo.clear(); setDraft(''); setImportError(''); setShowImport(true);
+            }}>{t('analysis.import')}</button>
             <button type="button" className="btn" disabled={!total} onClick={copy}><ClipboardCopy size={15} />{t('analysis.copy')}</button>
-            <button type="button" className="btn" onClick={() => { if (total) setConfirmReset(true); else reset(); }}>
+            <button type="button" className="btn" onClick={() => {
+              branchUndo.clear(); if (total) setConfirmReset(true); else reset();
+            }}>
               <RotateCcw size={16} />{t('analysis.reset')}</button>
           </div>}
           {copyStatus && <p className="hint-text" role="status">{t(copyStatus)}</p>}
         </section>
         {analysis ? <section className="section quoridor-analysis-engine">
-          <EngineLine load={load} game="quoridor" />{retry('analysis.failed')}
+          <EngineReady load={load} />{retry('analysis.failed')}
           <SearchSlider id="quoridor-analysis-visits" title={t('quoridor.analysisVisits')}
             label={t('analysis.searches', { n: visitSetting })} value={visitSetting} min={128} max={4096} step={128}
             ticks={[128, 512, 4096]} onChange={setVisitSetting} onCommit={value => {
-              setVisitTarget(value); setPaused(false); setAnalysing(false);
+              branchUndo.clear(); setVisitTarget(value); setPaused(false); setAnalysing(false);
             }} />
           {ready && <><div className="engine-row quoridor-search-status">
             <span className={'run' + (analysing && !paused ? ' running' : '')}><i />
               {t(paused ? 'analysis.paused' : analysing ? 'analysis.running' : 'analysis.done')}</span>
             {!board.winner && !info?.solved && (analysing || paused) && <button type="button" className="btn"
-              onClick={() => { setPaused(!paused); setAnalysing(false); }}>{t(paused ? 'analysis.resume' : 'analysis.pause')}</button>}
+              onClick={() => { branchUndo.clear(); setPaused(!paused); setAnalysing(false); }}>{t(paused ? 'analysis.resume' : 'analysis.pause')}</button>}
           </div><p className="hint-text quoridor-visit-progress">{info?.solved || board.winner ?
             t('analysis.searches', { n: info?.visits ?? 0 }) : t('quoridor.visitProgress', { n: info?.visits ?? 0, target: visitTarget })}</p></>}
         </section> : <section className="section btn-row">
           <button type="button" className="btn" disabled={cursor <= floor} onClick={undo}><Undo2 size={16} />{t('common.undo')}</button>
-          <button type="button" className="btn primary" onClick={() => reset()}><RotateCcw size={16} />{t('common.newGame')}</button>
+          <button type="button" className={'btn' + (board.winner && dismissed ? ' primary' : '')} onClick={() => reset()}>
+            <RotateCcw size={16} />{t(board.winner ? 'over.again' : 'common.newGame')}</button>
         </section>}
       </aside>
     </div>
     <Modal open={!analysis && !!board.winner && !dismissed} title={t(title)} onOpenChange={show => { if (!show) setDismissed(true); }}>
       {board.winner && <p>{t('quoridor.reached', { side: t(sideKey(board.winner)) })}</p>}
-      <div className="btn-row">
+      <div className="btn-row over-actions">
         <button type="button" className="btn" onClick={() => setDismissed(true)}>{t('over.view')}</button>
+        <button type="button" className="btn" onClick={() => void goTo('/quoridor/analysis', {
+          state: { review: { record: exportRecord(frames[total].moves) } },
+        })}><ChartLine size={16} />{t('over.review')}</button>
         <button type="button" className="btn primary" onClick={() => reset()}>{t('over.again')}</button>
       </div>
     </Modal>
@@ -371,12 +412,17 @@ export function QuoridorPlay({ mode }: { mode: 'ai' | 'pvp' | 'analysis' }) {
       </div>
     </Modal>
     <Modal open={showImport} title={t('analysis.import')} onOpenChange={setShowImport}>
-      <form className="import" onSubmit={event => { event.preventDefault(); importMoves(); }}>
-        <label htmlFor="quoridor-import">{t('quoridor.recordHelp')}</label>
-        <textarea id="quoridor-import" rows={4} value={draft} onChange={event => setDraft(event.target.value)} aria-invalid={!!importError} />
+      <form className="import" onSubmit={event => { event.preventDefault(); loadRecord(draft); }}>
+        <label htmlFor="quoridor-import">{t('analysis.importLabel')}</label>
+        <p id="quoridor-record-help" className="hint-text">{t('quoridor.recordHelp')}</p>
+        <textarea id="quoridor-import" rows={4} value={draft} placeholder="e8 e2 e6h d2" aria-describedby="quoridor-record-help"
+          onChange={event => setDraft(event.target.value)} aria-invalid={!!importError} />
         {importError && <p className="error" role="alert">{importError.startsWith('token:') ?
           t('quoridor.tokenError', { token: importError.slice(6) }) : t('analysis.importError', { n: importError })}</p>}
-        <button type="submit" className="btn primary">{t('analysis.import')}</button>
+        <div className="btn-row">
+          <button type="button" className="btn" onClick={() => setShowImport(false)}>{t('common.cancel')}</button>
+          <button type="submit" className="btn primary">{t('analysis.import')}</button>
+        </div>
       </form>
     </Modal>
   </div>;
