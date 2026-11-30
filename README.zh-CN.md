@@ -6,6 +6,8 @@
 
 <p align="center"><strong>小模型，大智慧。静态网页运行！</strong></p>
 
+<p align="center"><a href="https://narrastory.github.io/ming-board-game-room/"><strong>在线试玩 ↗</strong></a></p>
+
 <p align="center">
   <strong>4</strong> 个棋类模型 &nbsp;·&nbsp;
   合计约 <strong>590 万</strong>参数 &nbsp;·&nbsp;

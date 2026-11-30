@@ -6,6 +6,8 @@
 
 <p align="center"><strong>Small models, big brains. All in a static website!</strong></p>
 
+<p align="center"><a href="https://narrastory.github.io/ming-board-game-room/"><strong>Play online ↗</strong></a></p>
+
 <p align="center">
   <strong>4</strong> game-specific models &nbsp;·&nbsp;
   <strong>5.9M</strong> parameters in total &nbsp;·&nbsp;
